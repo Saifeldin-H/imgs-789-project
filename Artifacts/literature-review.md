@@ -66,6 +66,10 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Cite the dataset and scoring protocol. A custom split of the 2,594 training images requires a separate description. Its scores are not directly comparable with the official test leaderboard.
 
+![ISIC 2018 challenge segmentation failure fractions](paper-notes/Codella-2019-ISIC-2018-Challenge-page-10.png)
+
+*Source evidence: Codella et al. [1], PDF p. 10, Tables 1–2. Table 1 reports the segmentation results discussed above.*
+
 ## 2.2 Ronneberger et al. — U-Net [2]
 
 **Purpose and method.** U-Net targets precise biomedical segmentation with few annotated images. Its encoder extracts context, while its decoder combines upsampled features with corresponding encoder features. Elastic augmentation and cell-border weighting support training [pp. 2–6].
@@ -77,6 +81,10 @@ The contribution is evidence about reliability, workload, and cost under control
 **Limits.** No uncertainty calibration, mask review, or dermoscopy experiment appears. Training dropout does not constitute an MC dropout evaluation. Original U-Net uses unpadded convolutions and feature cropping. A padded model with a pretrained encoder is an adaptation.
 
 **Project use.** Specify the actual encoder, pretraining, padding, loss, dropout placement, and augmentation. Hold those choices consistent across uncertainty comparisons where feasible.
+
+![Original U-Net encoder-decoder architecture](paper-notes/Ronneberger-2015-U-Net-page-02.png)
+
+*Source evidence: Ronneberger et al. [2], PDF p. 2, Figure 1. The original architecture uses unpadded convolutions and feature cropping.*
 
 ## 2.3 Gal and Ghahramani — MC Dropout [3]
 
@@ -90,6 +98,10 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Average sigmoid probabilities across stochastic passes. Validate dropout configuration and pass count. Keep batch-normalization statistics fixed during stochastic inference; activate only the intended dropout layers. This implementation rule is a project recommendation.
 
+![MC dropout predictive inference equations](paper-notes/Gal-2016-MC-Dropout-page-4.png)
+
+*Source evidence: Gal and Ghahramani [3], PDF p. 4. These equations describe approximate predictive inference; they do not validate segmentation calibration.*
+
 ## 2.4 Lakshminarayanan et al. — Deep Ensembles [4]
 
 **Purpose and method.** Independently initialized probabilistic networks train on the full dataset. Their predicted probabilities form an equally weighted mixture. Bootstrap resampling is not required in the proposed recipe [pp. 4–5].
@@ -101,6 +113,10 @@ The contribution is evidence about reliability, workload, and cost under control
 **Limits.** The experiments concern regression and classification. Unknown-class inputs differ from corrupted examples of known lesions. Confidence filtering is illustrated without reporting coverage [p. 9, Figure 6]. The result cannot establish superiority at equal review workload.
 
 **Project use.** Use independently trained U-Nets and average probabilities. Record ensemble size, training cost, inference cost, and storage. A small ensemble is a practical comparator; five members are a starting configuration, not an established optimum.
+
+![Deep ensemble ImageNet results and unfamiliar-input uncertainty](paper-notes/Lakshminarayanan-2017-Deep-Ensembles-page-08.png)
+
+*Source evidence: Lakshminarayanan et al. [4], PDF p. 8, Figures 3–5. Figure 4 contains the ImageNet results. Preserve the displayed Brier scaling.*
 
 ## 2.5 Czolbe et al. — Is Segmentation Uncertainty Useful? [5]
 
@@ -114,6 +130,10 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Treat this study as the central comparator. Include deterministic entropy, then test whether stochastic methods improve image-level ranking beyond that baseline.
 
+![Segmentation uncertainty grouped by prediction correctness](paper-notes/Czolbe-2021-Segmentation-Uncertainty-page-7.png)
+
+*Source evidence: Czolbe et al. [5], PDF p. 7, Figure 4. Correct skin predictions can retain high MC dropout entropy.*
+
 ## 2.6 Mehrtash et al. — Calibration in Medical Segmentation [6]
 
 **Purpose and method.** The authors compare cross-entropy and Dice training, MC dropout, and probability ensembles in brain, cardiac, and prostate MRI. Their reduced-width 2D U-Net supports ensembles with up to 50 members. MC dropout averages 50 passes [pp. 3–6].
@@ -125,6 +145,10 @@ The contribution is evidence about reliability, workload, and cost under control
 **Limits.** MRI findings do not establish dermoscopy transfer. Calibration benefits vary by task and metric. The local manuscript contains duplicated table entries and contradictory general statements. Correlations pool classes or acquisition domains in some analyses. Predicted-foreground averaging can miss confidently omitted lesions; empty-mask handling is unspecified.
 
 **Project use.** Evaluate calibration globally and within relevant regions. Compare foreground entropy with other aggregation rules. Specify empty-mask behavior before test evaluation. Do not claim that ensembling improves every calibration metric.
+
+![MRI segmentation accuracy and probability-quality comparisons](paper-notes/Mehrtash-2020-Segmentation-Calibration-page-07.png)
+
+*Source evidence: Mehrtash et al. [6], PDF p. 7, Table II and Figure 2. Interpret each task and metric separately; the local manuscript contains reporting conflicts.*
 
 ## 2.7 Mirikharaji et al. — D-LEMA [7]
 
@@ -138,6 +162,10 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Explain why annotation ambiguity matters. State that a single-reference U-Net comparison does not reproduce D-LEMA. Its image-level uncertainty weights model fusion; it does not defer whole images for review.
 
+![D-LEMA overlap and probability scores across three datasets](paper-notes/Mirikharaji-2021-D-LEMA-page-6.png)
+
+*Source evidence: Mirikharaji et al. [7], PDF p. 6, Tables 1–2. Jaccard percentages and decimal probability scores use different scales.*
+
 ## 2.8 Singh et al. — SkiNet [8]
 
 **Purpose and method.** SkiNet combines Bayesian MultiResUNet segmentation with Bayesian DenseNet-169 classification. MC dropout and test-time augmentation generate predictions. Entropy of averaged probabilities supplies a normalized uncertainty score [pp. 6–13].
@@ -150,6 +178,10 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Cite the threshold-based workflow as precedent. Define a reproducible image score and select any threshold on validation data. Do not transfer SkiNet's numeric thresholds to another setup.
 
+![SkiNet segmentation comparisons and example uncertainty maps](paper-notes/Singh-2022-SkiNet-page-15.png)
+
+*Source evidence: Singh et al. [8], PDF p. 15, Figures 5–6. These selected examples do not establish population-level mask-review performance.*
+
 ## 2.9 Kutlu and Çolak — UncerKAN-Mamba [9]
 
 **Purpose and method.** The model combines an EfficientNet-B4 encoder, UNet++ decoder, Mamba blocks, and a KAN head. Uncertainty combines a learned component with variation across spline degrees 1–5 [pp. 5–8]. Degree variation measures structural sensitivity; it is not posterior weight sampling.
@@ -161,6 +193,10 @@ The contribution is evidence about reliability, workload, and cost under control
 **Limits.** Runtime and ECE values conflict across sections. MC dropout configurations change between analyses. The paper reconstructs Table 8 paired bootstrap observations from summary statistics with assumed correlation 0.85 [p. 15]. Those tests cannot recover the observed pairing. Nonsignificant difference tests do not establish statistical equivalence.
 
 **Project use.** Treat this study as evidence that recent work already covers uncertainty, boundary behavior, calibration, noise, and cost. Cite specific tables with their protocols. Do not claim clinical readiness or uniform superiority.
+
+![UncerKAN-Mamba uncertainty comparison with dropout and ensembles](paper-notes/Kutlu-2026-UncerKAN-Mamba-page-14.png)
+
+*Source evidence: Kutlu and Çolak [9], PDF p. 14, Table 8. Pixel uncertainty metrics differ from whole-image review metrics.*
 
 # 3. Synthesis across the papers
 
