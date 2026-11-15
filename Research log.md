@@ -10,7 +10,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Published: the literature-review materials and image correction reached `main` through PRs #1 and #2.
 - Project documentation: the root research question, research log, and agent guide. Publication and cleanup are tracked below.
 - Experiments: no dataset preparation, model training, corruption evaluation, or experimental results are recorded in this session.
-- Review assessment: the 2026-11-15 source audit supports the controlled-evaluation question and assignment compliance; targeted review revisions are committed and pushed on `review-validation`. See steps 14–16.
+- Review assessment: the 2026-11-15 source audit supports the controlled-evaluation question and assignment compliance; targeted review revisions are published through [PR #4](https://github.com/Saifeldin-H/imgs-789-project/pull/4). See steps 14–17; the PR records merge status.
 - Remaining research: finalize remaining protocol parameters, implement the comparison, and test its hypotheses. No new experiments are complete.
 
 ## Sequential record
@@ -159,3 +159,12 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Verification: `git diff --check` passed before the commit; Git confirmed creation of the remote branch and upstream tracking. The PDF and citation verification from step 15 remains applicable because the review content did not change.
 - Publication record: this log update accompanies the completed branch publication in a separate documentation commit.
 - Remaining: no pull request or merge was requested. Keep the worktree in place; the main checkout remains untouched.
+
+### 17. 2026-11-15 — Prepare the authorized merge
+
+- Request: merge the assessment revisions.
+- Work and result: opened [PR #4](https://github.com/Saifeldin-H/imgs-789-project/pull/4) from `review-validation` into `main`. This entry accompanies the authorized merge preparation; the PR records the final merge outcome.
+- Access limitation: the GitHub connector returned HTTP 404. The authenticated GitHub CLI successfully created the pull request.
+- Verification: the branch was clean and synchronized before publication. The PDF, citation, and whitespace checks in step 15 remain applicable; no review content changed during merge preparation.
+- Files: the five project files listed in step 15, including this publication record.
+- Remaining at this checkpoint: execute and verify the authorized merge. Record the resulting merge hash in the existing assessment artifact. Preserve the worktree and the main checkout’s existing local edits.
