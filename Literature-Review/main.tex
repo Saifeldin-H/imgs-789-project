@@ -1,33 +1,42 @@
 \documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{balance}
 
 \title{Uncertainty-Aware Skin Lesion Segmentation:\\ Literature Review}
 \author{\IEEEauthorblockN{Saifeldin Hassan}
 \IEEEauthorblockA{IMGS-789 Final Project}}
 
+\brokenpenalty=10000
+
 \begin{document}
 \maketitle
 
 \section{Research Problem}
-% State the problem and review question. Define the task as binary mask prediction.
-% Explain why a good overlap score does not tell you when an individual mask fails.
-[Define the research problem and review question.]~\cite{codella2019isic}
+Skin lesion segmentation identifies lesion pixels in dermoscopic images. Low contrast, illumination variation, occlusion, and ambiguous boundaries can produce inaccurate masks. Average overlap does not reveal every individual failure. In the ISIC 2018 challenge, the leading segmentation submission achieved mean Jaccard of 0.838, but 9.3\% of masks fell below 0.65~\cite[Table~1]{codella2019isic}. The challenge assigned zero to masks below that threshold. This convention motivates explicit failure analysis, although the threshold does not establish clinical acceptability.
+
+The proposed project investigates whether predictive uncertainty can identify poor masks for additional review. Its central question is: at equal retained-image coverage, do Monte Carlo (MC) dropout or deep ensembles reduce segmentation error beyond deterministic U-Net confidence under controlled image degradation? The comparison separates mask accuracy, probability calibration, and image selection. Computational cost provides an additional practical consideration. The objective concerns segmentation reliability rather than diagnostic accuracy.
 
 \section{Methodological Foundations}
-% Explain the U-Net baseline, test-time MC dropout, and independently trained ensembles.
-% Define the difference between predictive uncertainty, calibration, and selective risk.
-[Summarize the baseline and uncertainty methods.]~\cite{ronneberger2015unet,gal2016dropout,lakshminarayanan2017ensembles}
+U-Net combines a contracting path for context with an expanding path for localization. Connections between corresponding feature maps preserve spatial detail~\cite{ronneberger2015unet}. A U-Net with a pretrained encoder provides the proposed baseline, rather than an exact reproduction of the original architecture. Gal and Ghahramani interpret dropout training as approximate Bayesian inference~\cite{gal2016dropout}. MC dropout retains dropout during inference and averages repeated stochastic probability predictions. Deep ensembles instead average probabilities from independently trained networks~\cite{lakshminarayanan2017ensembles}. These ensembles provide a complementary non-Bayesian comparator and require additional training and storage.
+
+Predictive entropy measures uncertainty in the averaged class probabilities. Variance across stochastic predictions measures disagreement between passes or models. The quantities differ: identical predictions near probability 0.5 produce high binary entropy and zero between-prediction variance. Neither quantity alone identifies a complete separation of epistemic uncertainty from data ambiguity. Probability calibration concerns agreement between predicted probabilities and observed outcomes. Selective review instead ranks whole images for additional attention. Coverage is the fraction accepted without review; retained risk is their mean mask loss. These outcomes require separate measurements, even when they use the same predictions. Epistemic uncertainty concerns limited model knowledge, while aleatoric uncertainty concerns variation or ambiguity in the data. A single reference mask does not identify all acceptable annotations. Evaluation can therefore measure agreement with that reference without fully measuring annotation uncertainty.
 
 \section{Evidence Across Studies}
-% Compare findings by theme. Identify the dataset, evidence, and limit of each study.
-% Separate pixel error localization, image-level deferral, and annotator disagreement.
-[Compare the studies and explain what each result supports.]~\cite{czolbe2021useful,mirikharaji2021dlema,singh2022skinet,mehrtash2020calibration,kutlu2026uncerkan}
+\textit{Uncertainty, error, and annotation ambiguity.}
+Czolbe et al. compare deterministic U-Net, ensembles, MC dropout, and probabilistic U-Net on skin lesions and lung nodules~\cite{czolbe2021useful}. Pixel entropy associates with segmentation error, but MC dropout retains high uncertainty on some correct skin predictions. Deterministic probabilities also provide an uncertainty signal, which supports including a confidence baseline. Their uncertainty-based active learning shows no advantage over random acquisition. However, selecting training labels differs from reviewing test predictions. D-LEMA addresses another uncertainty source: conflicting lesion annotations~\cite{mirikharaji2021dlema}. Five networks use annotation subsets to guide spatial reweighting. Equal fusion improves reported ISIC Archive Jaccard from 68.00\% to 72.11\%. These results concern annotation-aware learning, rather than ordinary ensembling alone. Together, the studies distinguish model error from reference ambiguity. A single-reference experiment cannot establish the full distribution of acceptable lesion contours. The comparison also needs consistent supervision: gains from multiple annotations cannot be attributed solely to stochastic inference. Conversely, the presence of useful deterministic entropy means additional model complexity needs an explicit benefit. The relevant comparison concerns error detection under common data and evaluation conditions.
 
+\textit{Accuracy and probability calibration.}
+Mehrtash et al. compare cross-entropy training, Dice training, MC dropout, and probability ensembles across three MRI segmentation tasks~\cite{mehrtash2020calibration}. For prostate segmentation, their Dice ensemble improves reported Dice from 0.88 to 0.90 and foreground-box calibration error from 5.72\% to 2.02\%. Mean predicted-foreground entropy also correlates inversely with logit-transformed Dice. These findings motivate calibration assessment and candidate mask-quality scores. However, MRI results do not establish dermoscopy performance, and correlation does not establish effective review at fixed coverage. D-LEMA also reports lower negative log-likelihood and Brier scores than individual dropout models~\cite{mirikharaji2021dlema}. These proper scoring rules assess overall probability quality; improvements do not isolate calibration. Consequently, overlap, probability calibration, and image ranking remain distinct evaluation targets. Reported gains also depend on the task, metric, and uncertainty configuration. Whole-image calibration scores can emphasize easy background pixels. Region-specific assessment can expose different behavior, but any reference-based evaluation region must remain separate from an operational review score. A deployable score must use predictions available without the reference mask.
+
+\textit{Review decisions, robustness, and computation.}
+SkiNet combines uncertainty-aware segmentation with classification~\cite{singh2022skinet}. Its segmentation uncertainty threshold determines whether classification receives the segmented image or the original image. A separate classification threshold requests physician review. This design provides precedent for uncertainty-based routing, but does not directly evaluate retained segmentation error. Missing split details and pixel-to-image aggregation rules also restrict reproducibility. UncerKAN-Mamba extends the comparison to deterministic uncertainty from a learned head and variation across spline degrees~\cite{kutlu2026uncerkan}. The study evaluates boundaries, calibration, pixel-error ranking, runtime, and a mild Gaussian-noise condition. Its pixel sparsification removes uncertain pixels within each image; that operation differs from deferring whole masks. Reported uncertainty protocols and runtime values also vary across analyses. Thus, recent work already addresses noise and computation, while leaving the proposed whole-image decision unresolved. Useful pixel maps, classification routing, and active learning cannot substitute for direct mask-review evaluation. Aggregating uncertainty introduces another decision: averaging over an entire image, predicted foreground, or boundary can produce different rankings. Foreground-only scores can miss confidently omitted regions. Comparing methods therefore requires a stated aggregation rule and consistent treatment of empty predictions. Ensemble training cost also differs from repeated inference through one dropout model.
+
+\balance
 \section{Gap and Project Rationale}
-% State what the proposed comparison adds and what the experiment cannot establish.
-% Link the gap to held-out corruption tests, risk at equal coverage, and inference cost.
-[Explain the project contribution and its limits.]
+Within the reviewed studies, the unresolved issue is whether image-level uncertainty consistently reduces retained mask error across several corruption types and severities. Pixel error association does not establish whole-image ranking. Better calibration also does not guarantee better selection. The proposed contribution is therefore a controlled evaluation of reliability and cost, rather than a new combination of established architectures. The review supports this bounded rationale without establishing literature-wide novelty.
 
-% Keep the report body within two pages. References start on a separate page.
+The experiment will compare deterministic U-Net confidence, MC dropout, and independent ensembles on the same held-out ISIC 2018 images. Training, validation, and test data will remain separate. Validation data will determine calibration parameters, uncertainty aggregation, and any review thresholds. Clean images and controlled noise, blur, contrast reduction, and illumination changes will test degradation sensitivity. Evaluation will include Dice, IoU, a defined boundary measure, probability calibration, and retained risk at matched coverage. Mean loss among accepted masks, such as one minus Dice, will define risk. Runtime measurements will account for repeated passes and ensemble size under common hardware settings. These measurements will test whether uncertainty improves mask selection beyond deterministic confidence. Synthetic degradation and single reference masks will not establish clinical benefit or fully characterize observer disagreement.
+
 \clearpage
 \bibliographystyle{IEEEtran}
 \bibliography{references}
