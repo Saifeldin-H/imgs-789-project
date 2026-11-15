@@ -10,7 +10,8 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Published: the literature-review materials and image correction reached `main` through PRs #1 and #2.
 - Project documentation: the root research question, research log, and agent guide. Publication and cleanup are tracked below.
 - Experiments: no dataset preparation, model training, corruption evaluation, or experimental results are recorded in this session.
-- Remaining research: implement the proposed comparison and test its hypotheses. The draft remains subject to the student’s review.
+- Review assessment: the 2026-11-15 source audit supports the controlled-evaluation question and assignment compliance; targeted review revisions are published through [PR #4](https://github.com/Saifeldin-H/imgs-789-project/pull/4). See steps 14–17; the PR records merge status.
+- Remaining research: finalize remaining protocol parameters, implement the comparison, and test its hypotheses. No new experiments are complete.
 
 ## Sequential record
 
@@ -124,3 +125,46 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Publication: committed and pushed the three root documents; opened [PR #3](https://github.com/Saifeldin-H/imgs-789-project/pull/3) into `main`.
 - Final cleanup: after the pull request merges, fast-forward the main checkout and remove `research-question` with `git wt rm`.
 - Preservation: retain the main checkout, repository contents, and published history. Do not force removal of uncommitted or unpublished work.
+
+### 14. 2026-11-15 — Review the draft and validate the research question
+
+- Request: assess the two-page literature review against the original abstract, assignment criteria, and repository sources. Use subagents for mechanical tasks only.
+- Work and result: the primary agent assessed alignment, evidence strength, research gaps, and experimental interpretation. One subagent checked PDF structure, source-text consistency, and citation resolution.
+- Findings: the draft meets the two-page body requirement and synthesizes five substantive studies with four supporting sources. The question supports a controlled evaluation; a positive result and literature-wide novelty remain unestablished.
+- Proposed revisions: distinguish mask accuracy from selection quality through within-model random-retention references; specify calibration; identify Czolbe as the closest comparison; state Mehrtash’s 50-model ensemble size; strengthen the UncerKAN-Mamba limitations.
+- Source limitations: UncerKAN-Mamba describes reconstructed paired statistics with an assumed correlation on PDF page 15 and excludes MC dropout from Figure 9 on page 26. Its pixel-removal protocol does not test whole-image deferral.
+- Files reviewed: [abstract](<Project - main.md>), [research question](<Research question.md>), [draft PDF](Artifacts/literature-review-draft.pdf), [LaTeX source](Literature-Review/main.tex), [bibliography](Literature-Review/references.bib), and nine PDFs in [Resources](Resources/).
+- Review artifact: `/Users/saif/Documents/ai-reports/Final project/2026-11-15-review-validation/review.md`.
+- Verification: inspected all three rendered draft pages; checked cited numerical results against source tables; confirmed nine resolved references and matching committed LaTeX body. Selected source pages received visual checks. No layout defects appeared.
+- Existing change: the main checkout has uncommitted author-block edits in `Literature-Review/main.tex`. The reviewed PDF predates those edits. Those edits remain untouched.
+- Workflow: created branch and worktree `review-validation` through `git wt add`. Only this research log changed in the worktree. The review, abstract, question, and PDF remain unchanged.
+- Remaining: user review of the assessment; proposed document revisions and experimental protocol decisions. No model experiments, broader novelty search, commit, push, or merge occurred.
+
+### 15. 2026-11-15 — Apply the assessment revisions
+
+- Request: perform the assessment revisions.
+- Work and result: revised the four-section literature review and saved research question. Added within-model random-retention references, explicit Dice-loss risk, full-coverage risk, clean-validation temperature scaling, paired image-level evaluation, and separate operational-threshold evaluation.
+- Evidence revisions: identified Czolbe’s existing ISIC18 comparison, qualified its active-learning result, added the loss-function tradeoff and Mehrtash’s 50-model ensemble size, and specified UncerKAN-Mamba’s reconstructed statistics and excluded MC dropout comparator. Added citations beside foundational definitions and reduced repeated distinctions.
+- Calibration decision: propose one scalar temperature per method, fitted on clean validation data by negative log-likelihood. Apply scaling after stochastic probability averaging. Compare calibrated and uncalibrated outputs; keep raw prediction variance separate. This is a proposed protocol, not a completed experiment.
+- Author details: carried the main checkout’s existing student-ID and Assignment 3 wording into the worktree source and compiled PDF. The main checkout remains untouched.
+- Files: [LaTeX review](Literature-Review/main.tex), [compiled PDF](Artifacts/literature-review-draft.pdf), [research question and controls](<Research question.md>), [review README](Literature-Review/README.md), and this log. Existing bibliography keys and the original abstract remain unchanged.
+- Verification: Tectonic 0.17.0 compiled successfully. The PDF has two body pages and one reference page. All three pages received visual inspection; no clipping or overlap appeared. Underfull-box spacing and font-substitution warnings remain, without overfull boxes or visible defects. The mechanical check confirmed nine cited and resolved references, matching author details, and matching research-question wording. Git whitespace checks passed.
+- Remaining: choose aggregation and empty-mask rules, boundary metric, calibration bins and regions, corruption severity grids, training budgets, and sampling counts before experiments. No training, commit, push, or merge occurred.
+
+### 16. 2026-11-15 — Commit and push assessment revisions
+
+- Request: commit and push the revised files.
+- Work and result: committed the five revised project files as `55aa290` (`Revise literature review evidence and evaluation controls`) and pushed branch `review-validation` to `origin`.
+- Files: the review source, compiled PDF, README, research question, and research log from step 15.
+- Verification: `git diff --check` passed before the commit; Git confirmed creation of the remote branch and upstream tracking. The PDF and citation verification from step 15 remains applicable because the review content did not change.
+- Publication record: this log update accompanies the completed branch publication in a separate documentation commit.
+- Remaining: no pull request or merge was requested. Keep the worktree in place; the main checkout remains untouched.
+
+### 17. 2026-11-15 — Prepare the authorized merge
+
+- Request: merge the assessment revisions.
+- Work and result: opened [PR #4](https://github.com/Saifeldin-H/imgs-789-project/pull/4) from `review-validation` into `main`. This entry accompanies the authorized merge preparation; the PR records the final merge outcome.
+- Access limitation: the GitHub connector returned HTTP 404. The authenticated GitHub CLI successfully created the pull request.
+- Verification: the branch was clean and synchronized before publication. The PDF, citation, and whitespace checks in step 15 remain applicable; no review content changed during merge preparation.
+- Files: the five project files listed in step 15, including this publication record.
+- Remaining at this checkpoint: execute and verify the authorized merge. Record the resulting merge hash in the existing assessment artifact. Preserve the worktree and the main checkout’s existing local edits.
