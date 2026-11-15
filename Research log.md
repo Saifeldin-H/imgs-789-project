@@ -121,6 +121,6 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Work and result: checked every registered worktree for tracked, untracked, and ignored files before removal.
 - Verification: both literature-review worktrees were clean and had no extra files. Their exact heads matched merged PRs #1 and #2.
 - Cleanup completed: removed `literature-review-artifact` and `literature-review-images` with `git wt rm`, including their local branches.
-- Publication: prepare the root question, log, and agent guide for a pull request into `main`.
+- Publication: committed and pushed the three root documents; opened [PR #3](https://github.com/Saifeldin-H/imgs-789-project/pull/3) into `main`.
 - Final cleanup: after the pull request merges, fast-forward the main checkout and remove `research-question` with `git wt rm`.
 - Preservation: retain the main checkout, repository contents, and published history. Do not force removal of uncommitted or unpublished work.
