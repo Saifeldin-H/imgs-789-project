@@ -1,0 +1,46 @@
+# macOS and local worktrees
+.DS_Store
+/.worktrees/
+
+# Python environments, caches, and notebook state
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# ISIC downloads and generated training data
+/data/raw/
+/data/processed/
+/datasets/
+ISIC2018_Task*_*/
+ISIC2018_Task*_*.zip
+
+# Model weights and experiment outputs
+*.pt
+*.pth
+*.ckpt
+/checkpoints/
+/runs/
+/wandb/
+/outputs/
+
+# LaTeX build products
+/Literature-Review/*.aux
+/Literature-Review/*.bbl
+/Literature-Review/*.blg
+/Literature-Review/*.fdb_latexmk
+/Literature-Review/*.fls
+/Literature-Review/*.log
+/Literature-Review/*.out
+/Literature-Review/*.synctex.gz
+/Literature-Review/main.pdf

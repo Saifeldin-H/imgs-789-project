@@ -1,0 +1,15 @@
+**Student:** Saifeldin Hassan (814000896)
+
+# **Title:** Uncertainty-Aware Skin Lesion Segmentation Using Bayesian Deep Learning
+
+## **Abstract:**
+
+Accurate segmentation of skin lesions is a crucial component for dermatological computer-assisted image analysis. Deep learning systems are well suited for identification of lesion boundaries in dermoscopic images with high accuracy. However the segmentation process faces issues when the image suffers from poor contrast, lighting variation, occlusion or ambiguous boundaries. These issues provide a challenging environment for segmentation tasks which can affect image analysis, and standard models may also provide incorrect diagnosis.
+
+Current approaches include U-Net, Convolutional Neural Networks (CNNs), transformer based architecture, and foundational models adapted for medical imaging applications. There is also ongoing work investigating Bayesian neural networks, Monte Carlo dropout, and deep ensemble to quantify predictive uncertainty. These approaches estimate variation in prediction rather than relying on exclusively deterministic outputs, however these uncertainty estimates can be poorly calibrated and a misleading higher segmentation accuracy does not necessarily imply reliable confidence. Computation requirements are also add a layer of complexity to practical deployment of uncertainty aware segmentation models.
+
+This project proposes an uncertainty-aware segmentation framework that combines a pre-trained U-Net architecture with Monte Carlo dropout and confidence calibration. Adding Repeated stochastic forward passes to produce multiple segmentation predictions. The variability will be used to estimate pixel-level uncertainty, particularly near ambiguous lesion boundaries where a lesion-level reliability score will also identify images which require human intervention or additional review. A deep ensemble will serve as a comparative uncertainty estimation method.
+
+The experiments will utilize ISIC 2018 lesion boundary segmentation dataset. Training and validation data will be split before model development and the initial stage will establish a deterministic U-Net baseline. Monte Carlo dropout and ensemble-based uncertainty estimation will be added later. The evaluation will contain clean images and controlled modifications such as: Image noise, blur, contrast reduction, and illumination changes. Metrics will include dice coefficient, intersection over union, boundary accuracy, calibration error, and risk-coverage performance.
+
+The expected outcome of this work is to improve identification of unreliable segmentation predictions and stronger correspondence between estimated uncertainty and actual segmentation errors. The project will quantify the computation cost of uncertainty estimation and identify if selective review can reduce the frequency of accepted inaccurate segmentations. The final outcome will be a reproducible experiment and evaluation of the practical advantages and limitations of Bayesian uncertainty estimation in medical image segmentation.

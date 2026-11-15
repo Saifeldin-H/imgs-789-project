@@ -1,0 +1,34 @@
+\documentclass[conference]{IEEEtran}
+
+\title{Uncertainty-Aware Skin Lesion Segmentation:\\ Literature Review}
+\author{\IEEEauthorblockN{Saifeldin Hassan}
+\IEEEauthorblockA{IMGS-789 Final Project}}
+
+\begin{document}
+\maketitle
+
+\section{Research Problem}
+% State the problem and review question. Define the task as binary mask prediction.
+% Explain why a good overlap score does not tell you when an individual mask fails.
+[Define the research problem and review question.]~\cite{codella2019isic}
+
+\section{Methodological Foundations}
+% Explain the U-Net baseline, test-time MC dropout, and independently trained ensembles.
+% Define the difference between predictive uncertainty, calibration, and selective risk.
+[Summarize the baseline and uncertainty methods.]~\cite{ronneberger2015unet,gal2016dropout,lakshminarayanan2017ensembles}
+
+\section{Evidence Across Studies}
+% Compare findings by theme. Identify the dataset, evidence, and limit of each study.
+% Separate pixel error localization, image-level deferral, and annotator disagreement.
+[Compare the studies and explain what each result supports.]~\cite{czolbe2021useful,mirikharaji2021dlema,singh2022skinet,mehrtash2020calibration,kutlu2026uncerkan}
+
+\section{Gap and Project Rationale}
+% State what the proposed comparison adds and what the experiment cannot establish.
+% Link the gap to held-out corruption tests, risk at equal coverage, and inference cost.
+[Explain the project contribution and its limits.]
+
+% Keep the report body within two pages. References start on a separate page.
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
