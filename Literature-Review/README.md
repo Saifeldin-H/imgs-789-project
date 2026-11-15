@@ -1,6 +1,6 @@
 # IMGS-789 literature review
 
-Edit `main.tex`. Replace the bracketed prompts with your analysis. Use `\cite{key}` for numbered citations and keep only the citations that support the final text. The body has a two-page limit, excluding references. A page break starts references on a separate page. The template does not enforce body length.
+`main.tex` contains the literature review draft. Edit the analysis there and use `\cite{key}` for numbered citations. Keep only citations that support the text. The body has a two-page limit, excluding references. A page break starts references on a separate page. The template does not enforce body length.
 
 Build with `latexmk -pdf -halt-on-error main.tex` from this folder. Use a TeX installation with IEEEtran and BibTeX, or open `main.tex` and `references.bib` together in Overleaf.
 
