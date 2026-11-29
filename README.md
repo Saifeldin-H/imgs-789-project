@@ -26,4 +26,4 @@ This project compares deterministic U-Net confidence, Monte Carlo (MC) dropout, 
 1. **Experiment:** prepare the data in `data/`, implement `src/uncertainty_seg/`, define runs in `configs/`, and run them with `scripts/`. Outputs go to `results/`.
 2. **Analysis:** read `results/` in `analysis/` and write the final figures to `analysis/figures/`.
 3. **Presentation:** build the final slides in `presentation/` from `analysis/figures/`.
-4. **Report:** write the final report in `report/main.tex`, with the figures from `analysis/figures/` and the bibliography in `literature/review-latex/references.bib`.
+4. **Report:** write the final report in the section files under `report/sections/` (included by `report/main.tex`), with the figures from `analysis/figures/` and the bibliography in `literature/review-latex/references.bib`.
