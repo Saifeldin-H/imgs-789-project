@@ -4,7 +4,7 @@
 
 Hüseyin Kutlu and Cemil Çolak. **“UncerKAN-Mamba: A Clinically Robust, Transparent, and Explainable AI Framework for Low-Latency Skin Lesion Segmentation with Deterministic Single-Pass Uncertainty Estimation.”** *Machine Learning and Knowledge Extraction*, 8, article 153, published 3 June 2026. DOI: [10.3390/make8060153](https://doi.org/10.3390/make8060153).
 
-Source: `Resources/Kutlu-2026-UncerKAN-Mamba.pdf`, 35 pages. All PDF pages match printed page numbers. I read all pages, including captions, discussion, declarations, and references. Only the local PDF supplies evidence. Linked supplements and code were not inspected. The publication-formatted file contains revision remnants and inconsistent protocols; numbers below retain their specific locations. Project context came from `Project - main.md`, `reading order.md`, and `Literature-Review/README.md`.
+Source: `literature/papers/Kutlu-2026-UncerKAN-Mamba.pdf`, 35 pages. All PDF pages match printed page numbers. I read all pages, including captions, discussion, declarations, and references. Only the local PDF supplies evidence. Linked supplements and code were not inspected. The publication-formatted file contains revision remnants and inconsistent protocols; numbers below retain their specific locations. Project context came from `proposal/abstract.md`, `literature/reading-order.md`, and `literature/review-latex/README.md`.
 
 ## Research question and method
 

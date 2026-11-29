@@ -4,9 +4,9 @@
 
 **Olaf Ronneberger, Philipp Fischer, and Thomas Brox. _U-Net: Convolutional Networks for Biomedical Image Segmentation_. arXiv:1505.04597v1 [cs.CV], 18 May 2015.** University of Freiburg, Computer Science Department and BIOSS Centre (PDF p. 1).
 
-Source: local `Resources/Ronneberger-2015-U-Net.pdf`, eight pages. The first-page stamp identifies the arXiv version. PDF metadata records creation on 19 May 2015. The local file does not provide the final proceedings citation or publication pagination. Treat these notes as evidence from the preprint, not a verified comparison with the published version. PDF page numbers and printed page numbers agree; the first page has no printed number.
+Source: local `literature/papers/Ronneberger-2015-U-Net.pdf`, eight pages. The first-page stamp identifies the arXiv version. PDF metadata records creation on 19 May 2015. The local file does not provide the final proceedings citation or publication pagination. Treat these notes as evidence from the preprint, not a verified comparison with the published version. PDF page numbers and printed page numbers agree; the first page has no printed number.
 
-I read all eight pages, including captions, tables, footnotes, conclusion, and references. I visually checked Figure 1, both equations, Figure 3, Table 1, Figure 4, and Table 2. Retained page images accompany this note. Linked supplementary material and implementation were not inspected. Project context came from `Project - main.md`, `reading order.md`, and `Literature-Review/README.md`; empirical evidence below comes only from the assigned PDF.
+I read all eight pages, including captions, tables, footnotes, conclusion, and references. I visually checked Figure 1, both equations, Figure 3, Table 1, Figure 4, and Table 2. Retained page images accompany this note. Linked supplementary material and implementation were not inspected. Project context came from `proposal/abstract.md`, `literature/reading-order.md`, and `literature/review-latex/README.md`; empirical evidence below comes only from the assigned PDF.
 
 ## Research question and method
 

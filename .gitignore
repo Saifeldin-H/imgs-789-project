@@ -18,9 +18,9 @@ __pycache__/
 .env.*
 !.env.example
 
-# ISIC downloads and generated training data
-/data/raw/
-/data/processed/
+# ISIC downloads and generated training data (keep only data/README.md)
+/data/**
+!/data/README.md
 /datasets/
 ISIC2018_Task*_*/
 ISIC2018_Task*_*.zip
@@ -34,13 +34,30 @@ ISIC2018_Task*_*.zip
 /wandb/
 /outputs/
 
+# Run outputs (keep only results/README.md)
+/results/**
+!/results/README.md
+
 # LaTeX build products
-/Literature-Review/*.aux
-/Literature-Review/*.bbl
-/Literature-Review/*.blg
-/Literature-Review/*.fdb_latexmk
-/Literature-Review/*.fls
-/Literature-Review/*.log
-/Literature-Review/*.out
-/Literature-Review/*.synctex.gz
-/Literature-Review/main.pdf
+/literature/review-latex/*.aux
+/literature/review-latex/*.bbl
+/literature/review-latex/*.blg
+/literature/review-latex/*.fdb_latexmk
+/literature/review-latex/*.fls
+/literature/review-latex/*.log
+/literature/review-latex/*.out
+/literature/review-latex/*.synctex.gz
+/literature/review-latex/*.toc
+/literature/review-latex/*.xdv
+/literature/review-latex/main.pdf
+/report/*.aux
+/report/*.bbl
+/report/*.blg
+/report/*.fdb_latexmk
+/report/*.fls
+/report/*.log
+/report/*.out
+/report/*.synctex.gz
+/report/*.toc
+/report/*.xdv
+/report/main.pdf

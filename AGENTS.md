@@ -6,23 +6,34 @@ This repository supports Saifeldin Hassan’s IMGS-789 final project: uncertaint
 
 The research question is recorded in [Research question.md](<Research question.md>). The project compares deterministic U-Net confidence, MC dropout, and deep ensembles under controlled image degradation.
 
-Measure mask accuracy, probability calibration, image-level selective review, and computational cost separately. The project currently contains literature and proposal materials. Model training and experimental results are not yet recorded.
+Measure mask accuracy, probability calibration, image-level selective review, and computational cost separately. The project contains proposal and literature materials and placeholder scaffolding for the experiment. Model training and experimental results are not yet recorded.
 
 ## Repository map
 
 | Path | Purpose |
 |---|---|
-| `Project - main.md` | Project proposal and intended experiment |
-| `Research question.md` | Current research question |
+| `README.md` | Project summary, folder map, and workflow phases |
+| `Research question.md` | Current research question and proposed evaluation controls |
 | `Research log.md` | Sequential record of work, decisions, verification, and remaining tasks |
-| `Resources/` | Nine source-paper PDFs |
-| `reading order.md` | Suggested reading sequence |
-| `Literature-Review/main.tex` | Editable literature review draft |
-| `Literature-Review/references.bib` | Bibliography and established citation keys |
-| `Literature-Review/README.md` | Review scope and build instructions |
-| `Artifacts/literature-review.md` | Extended synthesis with embedded source evidence |
-| `Artifacts/literature-review-draft.pdf` | Compiled draft: two body pages and one reference page |
-| `Artifacts/paper-notes/` | Detailed paper notes and source-page images |
+| `proposal/abstract.md` | Project proposal and intended experiment |
+| `proposal/IMGS789_Project_Proposal_Saifeldin_Hassan.pdf` | Submitted proposal PDF |
+| `literature/papers/` | Nine source-paper PDFs |
+| `literature/notes/` | Detailed paper notes and source-page images |
+| `literature/literature-review.md` | Extended synthesis with embedded source evidence |
+| `literature/reading-order.md` | Suggested reading sequence |
+| `literature/review-latex/main.tex` | Editable two-page literature review |
+| `literature/review-latex/references.bib` | Bibliography and established citation keys, shared with the report |
+| `literature/review-latex/README.md` | Review scope and build instructions |
+| `literature/IMGS789-Assignment3-Saifeldin_Hassan.pdf` | Compiled literature review (Assignment 3): two body pages and one reference page |
+| `src/uncertainty_seg/` | Python package: `data/`, `models/`, `uncertainty/`, `evaluation/` (placeholders) |
+| `configs/` | One YAML file per experiment |
+| `scripts/` | Train, evaluate, and corrupt entry points |
+| `tests/` | Unit tests for the package |
+| `data/` | ISIC 2018 Task 1 data (gitignored except `README.md`) |
+| `results/` | Run outputs: metrics, checkpoint references, logs (gitignored except `README.md`) |
+| `analysis/` | Notebooks and figure scripts; final figures in `analysis/figures/` |
+| `presentation/` | Final presentation |
+| `report/` | Final report LaTeX source |
 
 ## Required research-log updates
 
@@ -73,6 +84,6 @@ Follow the user’s global branch and worktree rules. Use a dedicated branch and
 
 Merge only when the user authorizes a merge. Keep worktrees until the user requests removal.
 
-Keep permanent project documentation at the repository root. The user requested literature-review deliverables and supporting evidence in `Artifacts/`.
+Keep permanent project documentation (agent guide, research question, research log, README) at the repository root. Keep each phase in its folder: proposal materials in `proposal/`, literature-review deliverables and supporting evidence in `literature/`, code in `src/`, `configs/`, `scripts/` and `tests/`, analysis and final figures in `analysis/`, the presentation in `presentation/`, and the final report in `report/`.
 
 Keep downloaded datasets, model weights, training outputs, temporary environments, and LaTeX intermediates out of Git. Follow `.gitignore`.

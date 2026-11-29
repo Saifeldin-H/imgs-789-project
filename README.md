@@ -1,0 +1,29 @@
+# IMGS-789 final project: uncertainty-aware skin lesion segmentation
+
+This project compares deterministic U-Net confidence, Monte Carlo (MC) dropout, and deep ensembles for skin lesion segmentation on ISIC 2018 Task 1. It tests the methods on clean images and under controlled degradation (noise, blur, contrast reduction, and illumination change). It measures mask accuracy, probability calibration, image-level selective review (risk at matched coverage), and computational cost separately. The [research question](<Research question.md>) gives the exact question and the proposed evaluation controls. The [research log](<Research log.md>) records all work and its current status.
+
+## Folder map
+
+| Path | Contents |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Rules for agents that work in this repository |
+| [`Research question.md`](<Research question.md>) | Research question, definitions, and proposed evaluation controls |
+| [`Research log.md`](<Research log.md>) | Sequential record of work, decisions, and verification |
+| [`proposal/`](proposal/) | Project abstract and the submitted proposal PDF |
+| [`literature/`](literature/) | Source papers, paper notes, extended review, reading order, and the two-page LaTeX review |
+| [`src/uncertainty_seg/`](src/uncertainty_seg/) | Python package: `data`, `models`, `uncertainty`, `evaluation` |
+| [`configs/`](configs/) | One YAML file per experiment |
+| [`scripts/`](scripts/) | Train, evaluate, and corrupt entry points |
+| [`tests/`](tests/) | Unit tests |
+| [`data/`](data/) | ISIC 2018 Task 1 data (not in Git) |
+| [`results/`](results/) | Run outputs (not in Git) |
+| [`analysis/`](analysis/) | Notebooks, figure scripts, and final figures |
+| [`presentation/`](presentation/) | Final presentation |
+| [`report/`](report/) | Final report LaTeX source |
+
+## Workflow phases
+
+1. **Experiment:** prepare the data in `data/`, implement `src/uncertainty_seg/`, define runs in `configs/`, and run them with `scripts/`. Outputs go to `results/`.
+2. **Analysis:** read `results/` in `analysis/` and write the final figures to `analysis/figures/`.
+3. **Presentation:** build the final slides in `presentation/` from `analysis/figures/`.
+4. **Report:** write the final report in `report/main.tex`, with the figures from `analysis/figures/` and the bibliography in `literature/review-latex/references.bib`.
