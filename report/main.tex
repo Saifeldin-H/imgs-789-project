@@ -1,7 +1,12 @@
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
-\graphicspath{{../analysis/figures/}}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{cite}
+
+% Report-only figures live in figures/; final analysis figures in ../analysis/figures/.
+\graphicspath{{figures/}{../analysis/figures/}}
 
 \title{Uncertainty-Aware Skin Lesion Segmentation:\\ Final Report}
 \author{\IEEEauthorblockN{Saifeldin Hassan}
@@ -10,34 +15,26 @@
 \begin{document}
 \maketitle
 
-\section{Introduction}
-% Problem, research question, and contribution (controlled evaluation).
-To be written.
+% One file per section, in reading order.
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/methods}
+\input{sections/experimental-setup}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
 
-\section{Related Work}
-% Summarize from ../literature/review-latex/main.tex.
-To be written. Placeholder citations: U-Net~\cite{ronneberger2015unet}, MC dropout~\cite{gal2016dropout}, deep ensembles~\cite{lakshminarayanan2017ensembles}, and ISIC 2018~\cite{codella2019isic}.
+% Core references, listed even before the text cites them. BibTeX fails on an
+% empty bibliography, so keep at least one until the sections contain \cite{}.
+\nocite{ronneberger2015unet,gal2016dropout,lakshminarayanan2017ensembles,codella2019isic}
 
-\section{Methods}
-% Models, uncertainty scores, calibration, and selective review.
-To be written.
-
-\section{Experiments}
-% Data splits, corruptions, training budgets, and evaluation protocol.
-To be written.
-
-\section{Results}
-% Accuracy, calibration, risk--coverage, and cost.
-To be written.
-
-\section{Discussion}
-% Interpretation and limitations.
-To be written.
-
-\section{Conclusion}
-To be written.
-
+% Shared bibliography with the literature review; keep its citation keys.
 \bibliographystyle{IEEEtran}
 \bibliography{../literature/review-latex/references}
+
+% Optional appendix: uncomment to include.
+% \appendices
+% \input{sections/appendix}
 
 \end{document}
