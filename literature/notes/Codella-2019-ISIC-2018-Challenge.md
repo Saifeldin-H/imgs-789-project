@@ -6,7 +6,7 @@
 
 **Title:** *Skin Lesion Analysis Toward Melanoma Detection 2018: A Challenge Hosted by the International Skin Imaging Collaboration (ISIC).* **Local version:** arXiv:1902.03368v2, dated 29 March 2019 on PDF page 1. The challenge occurred at MICCAI 2018 in Granada. Treat the supplied file as an arXiv challenge report; publication venue details beyond that are not established here.
 
-**Source:** `Resources/Codella-2019-ISIC-2018-Challenge.pdf`. All 12 pages were read, including references, supplementary tables, plots, and captions. PDF page numbers match printed numbers from page 2 onward. Page 1 has no printed page number. No external source was used.
+**Source:** `literature/papers/Codella-2019-ISIC-2018-Challenge.pdf`. All 12 pages were read, including references, supplementary tables, plots, and captions. PDF page numbers match printed numbers from page 2 onward. Page 1 has no printed page number. No external source was used.
 
 Visual evidence: [page 5, metric comparison](Codella-2019-ISIC-2018-Challenge-page-05.png) and [page 10, Tables 1–2](Codella-2019-ISIC-2018-Challenge-page-10.png).
 
