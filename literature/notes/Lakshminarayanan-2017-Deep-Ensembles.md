@@ -4,7 +4,7 @@
 
 **Balaji Lakshminarayanan, Alexander Pritzel, and Charles Blundell.** “Simple and Scalable Predictive Uncertainty Estimation using Deep Ensembles.” *31st Conference on Neural Information Processing Systems (NIPS 2017)*, Long Beach, California. The authors list DeepMind as their affiliation (PDF p. 1). Proceedings volume, proceedings page range, and DOI are not stated in this local file.
 
-**Source:** `Resources/Lakshminarayanan-2017-Deep-Ensembles.pdf`. All 12 PDF pages were read, including captions, Table 1, the Figure 4 numerical table, discussion, and references. PDF page numbers match printed numbers on pp. 2–12; the first page has no printed number. No external source supplied evidence.
+**Source:** `literature/papers/Lakshminarayanan-2017-Deep-Ensembles.pdf`. All 12 PDF pages were read, including captions, Table 1, the Figure 4 numerical table, discussion, and references. PDF page numbers match printed numbers on pp. 2–12; the first page has no printed number. No external source supplied evidence.
 
 **Version caveat:** This file contains nine substantive pages and three reference pages. Referenced Appendices A and B, Table 2, and Figures 10–12 are absent. Their results cannot be verified here. Section 3.4 calls the ImageNet results “Table 4,” but the displayed numerical table has the caption **Figure 4** (pp. 7–8). Retained visual evidence: `Lakshminarayanan-2017-Deep-Ensembles-page-06.png`, `...-page-08.png`, and `...-page-09.png` in this directory.
 

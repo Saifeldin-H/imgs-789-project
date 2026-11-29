@@ -4,7 +4,7 @@
 
 **Yarin Gal and Zoubin Ghahramani.** “Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning.” *Proceedings of the 33rd International Conference on Machine Learning*, New York, 2016, JMLR: W&CP, volume 48.
 
-Source: `Resources/Gal-2016-MC-Dropout.pdf`. All evidence below comes from this local PDF. The file contains ten pages: eight main-text pages and two reference pages. The PDF repeatedly cites an appendix, but the appendix is absent. Thus, detailed proofs, solar-irradiance results, and some experimental settings cannot be checked. Proceedings article pagination is not printed; all locators below use **1-based PDF pages**. PDF metadata dates the file to 25 May 2016.
+Source: `literature/papers/Gal-2016-MC-Dropout.pdf`. All evidence below comes from this local PDF. The file contains ten pages: eight main-text pages and two reference pages. The PDF repeatedly cites an appendix, but the appendix is absent. Thus, detailed proofs, solar-irradiance results, and some experimental settings cannot be checked. Proceedings article pagination is not printed; all locators below use **1-based PDF pages**. PDF metadata dates the file to 25 May 2016.
 
 I read all ten pages, including captions, Table 1, conclusions, and references. I visually checked equations on page 4 and figures/tables on pages 5–8. Retained evidence: [page 4](Gal-2016-MC-Dropout-page-4.png), [page 5](Gal-2016-MC-Dropout-page-5.png), [page 6](Gal-2016-MC-Dropout-page-6.png), [page 7](Gal-2016-MC-Dropout-page-7.png), and [page 8](Gal-2016-MC-Dropout-page-8.png).
 

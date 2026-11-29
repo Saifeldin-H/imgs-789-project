@@ -4,9 +4,9 @@
 
 **Citation:** Zahra Mirikharaji, Kumar Abhishek, Saeed Izadi, and Ghassan Hamarneh. “D-LEMA: Deep Learning Ensembles from Multiple Annotations - Application to Skin Lesion Segmentation.” *IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops*, 2021.
 
-**Source:** `Resources/Mirikharaji-2021-D-LEMA.pdf`. All ten PDF pages, including references, were read. PDF pages equal printed pages 1–10. The first-page watermark identifies the CVF Open Access version of the accepted CVPR 2021 workshop paper. The watermark directs readers to IEEE Xplore for the final proceedings version. Proceedings pagination and DOI are not supplied in this local PDF; neither was independently verified. PDF metadata names the authors and workshop venue. Evidence below comes only from this PDF.
+**Source:** `literature/papers/Mirikharaji-2021-D-LEMA.pdf`. All ten PDF pages, including references, were read. PDF pages equal printed pages 1–10. The first-page watermark identifies the CVF Open Access version of the accepted CVPR 2021 workshop paper. The watermark directs readers to IEEE Xplore for the final proceedings version. Proceedings pagination and DOI are not supplied in this local PDF; neither was independently verified. PDF metadata names the authors and workshop venue. Evidence below comes only from this PDF.
 
-Project context came from `Project - main.md`, `reading order.md`, and `Literature-Review/README.md`. Retained visual evidence: [method and equations](Mirikharaji-2021-D-LEMA-page-4.png), [data and implementation](Mirikharaji-2021-D-LEMA-page-5.png), and [both numerical tables](Mirikharaji-2021-D-LEMA-page-6.png). These renders were visually checked. Figures 1, 3, and 4 were also visually inspected.
+Project context came from `proposal/abstract.md`, `literature/reading-order.md`, and `literature/review-latex/README.md`. Retained visual evidence: [method and equations](Mirikharaji-2021-D-LEMA-page-4.png), [data and implementation](Mirikharaji-2021-D-LEMA-page-5.png), and [both numerical tables](Mirikharaji-2021-D-LEMA-page-6.png). These renders were visually checked. Figures 1, 3, and 4 were also visually inspected.
 
 ## Research question
 

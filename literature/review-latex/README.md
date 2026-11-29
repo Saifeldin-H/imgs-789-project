@@ -6,7 +6,7 @@ Build with `latexmk -pdf -halt-on-error main.tex` from this folder. Use a TeX in
 
 ## Core studies to synthesize
 
-All PDFs are in the sibling `Resources/` folder. BibTeX cites the published versions where available.
+All PDFs are in [`../papers/`](../papers/). BibTeX cites the published versions where available.
 
 | Study | Use in the review | Evidence limit |
 |---|---|---|
@@ -28,7 +28,7 @@ Treat the project as a controlled comparison. Prior work already covers the mode
 
 ## Revised evaluation controls
 
-The [research question](<../Research question.md>) defines retained risk as mean per-image one-minus-Dice loss. Compare methods at matched whole-image coverage. Report each method’s full-coverage risk and random retention of its own predictions. Lower retained risk alone does not identify better ranking.
+The [research question](<../../Research question.md>) defines retained risk as mean per-image one-minus-Dice loss. Compare methods at matched whole-image coverage. Report each method’s full-coverage risk and random retention of its own predictions. Lower retained risk alone does not identify better ranking.
 
 The proposed calibration step uses one positive scalar temperature per method, fitted by minimizing negative log-likelihood on clean validation data. For stochastic methods, average probabilities before scaling. Compare calibration and entropy-based ranking before and after scaling. Keep raw between-prediction variance separate.
 
