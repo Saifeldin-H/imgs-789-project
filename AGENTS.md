@@ -33,7 +33,9 @@ Measure mask accuracy, probability calibration, image-level selective review, an
 | `results/` | Run outputs: metrics, checkpoint references, logs (gitignored except `README.md`) |
 | `analysis/` | Notebooks and figure scripts; final figures in `analysis/figures/` |
 | `presentation/` | Final presentation |
-| `report/` | Final report LaTeX source |
+| `report/main.tex` | Final report preamble; `\input`s each section |
+| `report/sections/` | One `.tex` file per report section (abstract through conclusion, optional appendix) |
+| `report/figures/` | Report-only figures (analysis figures stay in `analysis/figures/`) |
 
 ## Required research-log updates
 
