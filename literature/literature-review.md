@@ -2,7 +2,7 @@
 
 **Project:** IMGS-789 Final Project  
 **Date:** 15 November 2026  
-**Scope:** All nine papers supplied in `Resources/`
+**Scope:** All nine papers supplied in `literature/papers/`
 
 ## Main conclusion
 
@@ -66,7 +66,7 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Cite the dataset and scoring protocol. A custom split of the 2,594 training images requires a separate description. Its scores are not directly comparable with the official test leaderboard.
 
-![ISIC 2018 challenge segmentation failure fractions](paper-notes/Codella-2019-ISIC-2018-Challenge-page-10.png)
+![ISIC 2018 challenge segmentation failure fractions](notes/Codella-2019-ISIC-2018-Challenge-page-10.png)
 
 *Source evidence: Codella et al. [1], PDF p. 10, Tables 1–2. Table 1 reports the segmentation results discussed above.*
 
@@ -82,7 +82,7 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Specify the actual encoder, pretraining, padding, loss, dropout placement, and augmentation. Hold those choices consistent across uncertainty comparisons where feasible.
 
-![Original U-Net encoder-decoder architecture](paper-notes/Ronneberger-2015-U-Net-page-02.png)
+![Original U-Net encoder-decoder architecture](notes/Ronneberger-2015-U-Net-page-02.png)
 
 *Source evidence: Ronneberger et al. [2], PDF p. 2, Figure 1. The original architecture uses unpadded convolutions and feature cropping.*
 
@@ -98,7 +98,7 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Average sigmoid probabilities across stochastic passes. Validate dropout configuration and pass count. Keep batch-normalization statistics fixed during stochastic inference; activate only the intended dropout layers. This implementation rule is a project recommendation.
 
-![MC dropout predictive inference equations](paper-notes/Gal-2016-MC-Dropout-page-4.png)
+![MC dropout predictive inference equations](notes/Gal-2016-MC-Dropout-page-4.png)
 
 *Source evidence: Gal and Ghahramani [3], PDF p. 4. These equations describe approximate predictive inference; they do not validate segmentation calibration.*
 
@@ -114,7 +114,7 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Use independently trained U-Nets and average probabilities. Record ensemble size, training cost, inference cost, and storage. A small ensemble is a practical comparator; five members are a starting configuration, not an established optimum.
 
-![Deep ensemble ImageNet results and unfamiliar-input uncertainty](paper-notes/Lakshminarayanan-2017-Deep-Ensembles-page-08.png)
+![Deep ensemble ImageNet results and unfamiliar-input uncertainty](notes/Lakshminarayanan-2017-Deep-Ensembles-page-08.png)
 
 *Source evidence: Lakshminarayanan et al. [4], PDF p. 8, Figures 3–5. Figure 4 contains the ImageNet results. Preserve the displayed Brier scaling.*
 
@@ -130,7 +130,7 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Treat this study as the central comparator. Include deterministic entropy, then test whether stochastic methods improve image-level ranking beyond that baseline.
 
-![Segmentation uncertainty grouped by prediction correctness](paper-notes/Czolbe-2021-Segmentation-Uncertainty-page-7.png)
+![Segmentation uncertainty grouped by prediction correctness](notes/Czolbe-2021-Segmentation-Uncertainty-page-7.png)
 
 *Source evidence: Czolbe et al. [5], PDF p. 7, Figure 4. Correct skin predictions can retain high MC dropout entropy.*
 
@@ -146,7 +146,7 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Evaluate calibration globally and within relevant regions. Compare foreground entropy with other aggregation rules. Specify empty-mask behavior before test evaluation. Do not claim that ensembling improves every calibration metric.
 
-![MRI segmentation accuracy and probability-quality comparisons](paper-notes/Mehrtash-2020-Segmentation-Calibration-page-07.png)
+![MRI segmentation accuracy and probability-quality comparisons](notes/Mehrtash-2020-Segmentation-Calibration-page-07.png)
 
 *Source evidence: Mehrtash et al. [6], PDF p. 7, Table II and Figure 2. Interpret each task and metric separately; the local manuscript contains reporting conflicts.*
 
@@ -162,7 +162,7 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Explain why annotation ambiguity matters. State that a single-reference U-Net comparison does not reproduce D-LEMA. Its image-level uncertainty weights model fusion; it does not defer whole images for review.
 
-![D-LEMA overlap and probability scores across three datasets](paper-notes/Mirikharaji-2021-D-LEMA-page-6.png)
+![D-LEMA overlap and probability scores across three datasets](notes/Mirikharaji-2021-D-LEMA-page-6.png)
 
 *Source evidence: Mirikharaji et al. [7], PDF p. 6, Tables 1–2. Jaccard percentages and decimal probability scores use different scales.*
 
@@ -178,7 +178,7 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Cite the threshold-based workflow as precedent. Define a reproducible image score and select any threshold on validation data. Do not transfer SkiNet's numeric thresholds to another setup.
 
-![SkiNet segmentation comparisons and example uncertainty maps](paper-notes/Singh-2022-SkiNet-page-15.png)
+![SkiNet segmentation comparisons and example uncertainty maps](notes/Singh-2022-SkiNet-page-15.png)
 
 *Source evidence: Singh et al. [8], PDF p. 15, Figures 5–6. These selected examples do not establish population-level mask-review performance.*
 
@@ -194,7 +194,7 @@ The contribution is evidence about reliability, workload, and cost under control
 
 **Project use.** Treat this study as evidence that recent work already covers uncertainty, boundary behavior, calibration, noise, and cost. Cite specific tables with their protocols. Do not claim clinical readiness or uniform superiority.
 
-![UncerKAN-Mamba uncertainty comparison with dropout and ensembles](paper-notes/Kutlu-2026-UncerKAN-Mamba-page-14.png)
+![UncerKAN-Mamba uncertainty comparison with dropout and ensembles](notes/Kutlu-2026-UncerKAN-Mamba-page-14.png)
 
 *Source evidence: Kutlu and Çolak [9], PDF p. 14, Table 8. Pixel uncertainty metrics differ from whole-image review metrics.*
 
@@ -348,23 +348,23 @@ These cautions concern the supplied files. Final publisher versions, supplements
 
 The original BibTeX keys remain unchanged below. Detailed notes include numerical findings, evidence locations, author-stated limitations, critical assessments, and claims to avoid. Retained source-page images accompany the notes.
 
-1. **Codella, N., et al. (2019).** *Skin Lesion Analysis Toward Melanoma Detection 2018: A Challenge Hosted by the International Skin Imaging Collaboration (ISIC).* Local arXiv:1902.03368v2. Key: `codella2019isic`. [Detailed evidence](paper-notes/Codella-2019-ISIC-2018-Challenge.md).
-2. **Ronneberger, O., Fischer, P., and Brox, T. (2015).** *U-Net: Convolutional Networks for Biomedical Image Segmentation.* Local arXiv:1505.04597v1. Project bibliography identifies MICCAI 2015. Key: `ronneberger2015unet`. [Detailed evidence](paper-notes/Ronneberger-2015-U-Net.md).
-3. **Gal, Y., and Ghahramani, Z. (2016).** *Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning.* ICML, volume 48. Key: `gal2016dropout`. [Detailed evidence](paper-notes/Gal-2016-MC-Dropout.md).
-4. **Lakshminarayanan, B., Pritzel, A., and Blundell, C. (2017).** *Simple and Scalable Predictive Uncertainty Estimation Using Deep Ensembles.* NIPS 2017. Key: `lakshminarayanan2017ensembles`. [Detailed evidence](paper-notes/Lakshminarayanan-2017-Deep-Ensembles.md).
-5. **Czolbe, S., Arnavaz, K., Krause, O., and Feragen, A. (2021).** *Is Segmentation Uncertainty Useful?* Local arXiv:2103.16265v1. Project bibliography identifies IPMI 2021. Key: `czolbe2021useful`. [Detailed evidence](paper-notes/Czolbe-2021-Segmentation-Uncertainty.md).
-6. **Mehrtash, A., Wells, W. M. III, Tempany, C. M., Abolmaesumi, P., and Kapur, T. (2020).** *Confidence Calibration and Predictive Uncertainty Estimation for Deep Medical Image Segmentation.* Local arXiv:1911.13273v2. Project bibliography identifies IEEE TMI 2020. Key: `mehrtash2020calibration`. [Detailed evidence](paper-notes/Mehrtash-2020-Segmentation-Calibration.md).
-7. **Mirikharaji, Z., Abhishek, K., Izadi, S., and Hamarneh, G. (2021).** *D-LEMA: Deep Learning Ensembles From Multiple Annotations – Application to Skin Lesion Segmentation.* CVPR Workshops accepted open-access version. Key: `mirikharaji2021dlema`. [Detailed evidence](paper-notes/Mirikharaji-2021-D-LEMA.md).
-8. **Singh, R. K., Gorantla, R., Allada, S. G. R., and Narra, P. (2022).** *SkiNet: A Deep Learning Framework for Skin Lesion Diagnosis With Uncertainty Estimation and Explainability.* PLOS ONE 17(10), e0276836. DOI: 10.1371/journal.pone.0276836. Key: `singh2022skinet`. [Detailed evidence](paper-notes/Singh-2022-SkiNet.md).
-9. **Kutlu, H., and Çolak, C. (2026).** *UncerKAN-Mamba: A Clinically Robust, Transparent, and Explainable AI Framework for Low-Latency Skin Lesion Segmentation With Deterministic Single-Pass Uncertainty Estimation.* Machine Learning and Knowledge Extraction 8, article 153. DOI: 10.3390/make8060153. Key: `kutlu2026uncerkan`. [Detailed evidence](paper-notes/Kutlu-2026-UncerKAN-Mamba.md).
+1. **Codella, N., et al. (2019).** *Skin Lesion Analysis Toward Melanoma Detection 2018: A Challenge Hosted by the International Skin Imaging Collaboration (ISIC).* Local arXiv:1902.03368v2. Key: `codella2019isic`. [Detailed evidence](notes/Codella-2019-ISIC-2018-Challenge.md).
+2. **Ronneberger, O., Fischer, P., and Brox, T. (2015).** *U-Net: Convolutional Networks for Biomedical Image Segmentation.* Local arXiv:1505.04597v1. Project bibliography identifies MICCAI 2015. Key: `ronneberger2015unet`. [Detailed evidence](notes/Ronneberger-2015-U-Net.md).
+3. **Gal, Y., and Ghahramani, Z. (2016).** *Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning.* ICML, volume 48. Key: `gal2016dropout`. [Detailed evidence](notes/Gal-2016-MC-Dropout.md).
+4. **Lakshminarayanan, B., Pritzel, A., and Blundell, C. (2017).** *Simple and Scalable Predictive Uncertainty Estimation Using Deep Ensembles.* NIPS 2017. Key: `lakshminarayanan2017ensembles`. [Detailed evidence](notes/Lakshminarayanan-2017-Deep-Ensembles.md).
+5. **Czolbe, S., Arnavaz, K., Krause, O., and Feragen, A. (2021).** *Is Segmentation Uncertainty Useful?* Local arXiv:2103.16265v1. Project bibliography identifies IPMI 2021. Key: `czolbe2021useful`. [Detailed evidence](notes/Czolbe-2021-Segmentation-Uncertainty.md).
+6. **Mehrtash, A., Wells, W. M. III, Tempany, C. M., Abolmaesumi, P., and Kapur, T. (2020).** *Confidence Calibration and Predictive Uncertainty Estimation for Deep Medical Image Segmentation.* Local arXiv:1911.13273v2. Project bibliography identifies IEEE TMI 2020. Key: `mehrtash2020calibration`. [Detailed evidence](notes/Mehrtash-2020-Segmentation-Calibration.md).
+7. **Mirikharaji, Z., Abhishek, K., Izadi, S., and Hamarneh, G. (2021).** *D-LEMA: Deep Learning Ensembles From Multiple Annotations – Application to Skin Lesion Segmentation.* CVPR Workshops accepted open-access version. Key: `mirikharaji2021dlema`. [Detailed evidence](notes/Mirikharaji-2021-D-LEMA.md).
+8. **Singh, R. K., Gorantla, R., Allada, S. G. R., and Narra, P. (2022).** *SkiNet: A Deep Learning Framework for Skin Lesion Diagnosis With Uncertainty Estimation and Explainability.* PLOS ONE 17(10), e0276836. DOI: 10.1371/journal.pone.0276836. Key: `singh2022skinet`. [Detailed evidence](notes/Singh-2022-SkiNet.md).
+9. **Kutlu, H., and Çolak, C. (2026).** *UncerKAN-Mamba: A Clinically Robust, Transparent, and Explainable AI Framework for Low-Latency Skin Lesion Segmentation With Deterministic Single-Pass Uncertainty Estimation.* Machine Learning and Knowledge Extraction 8, article 153. DOI: 10.3390/make8060153. Key: `kutlu2026uncerkan`. [Detailed evidence](notes/Kutlu-2026-UncerKAN-Mamba.md).
 
 ## Source and artifact record
 
-- Original PDFs: `Resources/` in the IMGS-789 Final project folder.
-- Project context: `Project - main.md`, `reading order.md`, and `Literature-Review/README.md`.
-- Proposal context: `Artifacts/IMGS789_Project_Proposal_Saifeldin_Hassan.pdf`.
-- Main document: `Artifacts/literature-review.md`.
-- Detailed notes and retained source images: the adjacent `paper-notes/` directory.
+- Original PDFs: `literature/papers/` in the IMGS-789 Final project folder.
+- Project context: `proposal/abstract.md`, `literature/reading-order.md`, and `literature/review-latex/README.md`.
+- Proposal context: `proposal/IMGS789_Project_Proposal_Saifeldin_Hassan.pdf`.
+- Main document: `literature/literature-review.md`.
+- Detailed notes and retained source images: the adjacent [`notes/`](notes/) directory.
 - The LaTeX template and the original bibliography remain unchanged.
 
 The integrated draft is a starting text for the course review. It has not been typeset or verified against the template's two-page body limit.

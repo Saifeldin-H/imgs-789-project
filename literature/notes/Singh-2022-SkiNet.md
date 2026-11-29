@@ -4,7 +4,7 @@
 
 Rajeev Kumar Singh, Rohan Gorantla, Sai Giridhar Rao Allada, and Pratap Narra. **“SkiNet: A deep learning framework for skin lesion diagnosis with uncertainty estimation and explainability.”** *PLOS ONE* 17(10), e0276836, published October 31, 2022. DOI: 10.1371/journal.pone.0276836 (p. 1).
 
-Source: local `Resources/Singh-2022-SkiNet.pdf`, 26 pages. PDF and printed page numbers agree. The document has published PLOS formatting. No external version comparison was performed. All pages were read, including captions, discussion, conclusion, and references. Project context came from `Project - main.md`, `reading order.md`, and `Literature-Review/README.md`.
+Source: local `literature/papers/Singh-2022-SkiNet.pdf`, 26 pages. PDF and printed page numbers agree. The document has published PLOS formatting. No external version comparison was performed. All pages were read, including captions, discussion, conclusion, and references. Project context came from `proposal/abstract.md`, `literature/reading-order.md`, and `literature/review-latex/README.md`.
 
 Retained visual checks: [entropy equation, p. 8](Singh-2022-SkiNet-page-08.png), [metric equations, p. 13](Singh-2022-SkiNet-page-13.png), [Table 1, p. 14](Singh-2022-SkiNet-page-14.png), [Figures 5–6, p. 15](Singh-2022-SkiNet-page-15.png), and [Table 7, p. 18](Singh-2022-SkiNet-page-18.png).
 

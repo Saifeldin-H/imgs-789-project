@@ -7,10 +7,11 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Topic: uncertainty-aware skin lesion segmentation using Bayesian deep learning.
 - Research question: [Research question.md](<Research question.md>).
 - Completed: nine-paper reading, extended synthesis, report planning, and a cited two-page literature review draft.
-- Published: the literature-review materials and image correction reached `main` through PRs #1 and #2.
-- Project documentation: the root research question, research log, and agent guide. Publication and cleanup are tracked below.
-- Experiments: no dataset preparation, model training, corruption evaluation, or experimental results are recorded in this session.
-- Review assessment: the 2026-11-15 source audit supports the controlled-evaluation question and assignment compliance; targeted review revisions are published through [PR #4](https://github.com/Saifeldin-H/imgs-789-project/pull/4). See steps 14–17; the PR records merge status.
+- Published: the literature-review materials and image correction reached `main` through PRs #1 and #2. The review revisions reached `main` through [PR #4](https://github.com/Saifeldin-H/imgs-789-project/pull/4), merged as `26f8e4f` (step 18).
+- Project documentation: the root [README](README.md), research question, research log, and agent guide.
+- Repository layout: a restructure into `proposal/`, `literature/`, code scaffolding, `data/`, `results/`, `analysis/`, `presentation/`, and `report/` is in progress on branch `restructure-repo` (step 19). It is not merged.
+- Experiments: no dataset preparation, model training, corruption evaluation, or experimental results are recorded. The code folders contain placeholders only.
+- Review assessment: the 2026-11-15 source audit supports the controlled-evaluation question and assignment compliance. See steps 14–18.
 - Remaining research: finalize remaining protocol parameters, implement the comparison, and test its hypotheses. No new experiments are complete.
 
 ## Sequential record
@@ -19,7 +20,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 
 - Request: read every paper in `Resources/` and prepare material for a literature review.
 - Work and result: inspected the proposal, reading order, review README, LaTeX template, bibliography, and proposal PDF.
-- Files: [proposal](<Project - main.md>), [reading order](<reading order.md>), [review instructions](Literature-Review/README.md), and [proposal PDF](Artifacts/IMGS789_Project_Proposal_Saifeldin_Hassan.pdf).
+- Files: [proposal](proposal/abstract.md), [reading order](literature/reading-order.md), [review instructions](literature/review-latex/README.md), and [proposal PDF](proposal/IMGS789_Project_Proposal_Saifeldin_Hassan.pdf).
 - Verification: identified nine local source-paper PDFs. The template and original bibliography already existed before this work.
 - Remaining: read and compare the papers.
 
@@ -34,7 +35,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 ### 3. 2026-11-15 — Produce detailed paper evidence notes
 
 - Work and result: collected nine evidence notes covering questions, methods, data, metrics, findings, limitations, and citation boundaries.
-- Files: [paper notes](Artifacts/paper-notes/), with 38 retained source-page images.
+- Files: [paper notes](literature/notes/), with 38 retained source-page images.
 - Verification: workers reported complete readings and visual checks. Notes distinguish local preprint versions from unverified publisher versions.
 - Important limits: several papers contain inconsistent counts, equations, metrics, or protocols. The notes preserve those qualifications.
 - Remaining: combine the findings into an integrated review.
@@ -42,7 +43,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 ### 4. 2026-11-15 — Write the extended literature review
 
 - Work and result: produced an approximately 4,900-word review with summaries of all nine papers, thematic synthesis, and project recommendations.
-- File: [extended literature review](Artifacts/literature-review.md).
+- File: [extended literature review](literature/literature-review.md).
 - Initial destination: `/Users/saif/Documents/ai-reports/Final project/2026-11-15-literature-review/`.
 - Verification: checked central numerical claims against source text, nine evidence-note links, and all existing BibTeX keys.
 - Decision: separate mask accuracy, probability calibration, whole-image review, and computational cost.
@@ -75,8 +76,8 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 ### 8. 2026-11-15 — Write and verify the LaTeX draft
 
 - Request: create the two-page draft using the existing LaTeX structure and cite every source used.
-- Work and result: replaced placeholders in [main.tex](Literature-Review/main.tex). Preserved Research Problem, Methodological Foundations, Evidence Across Studies, and Gap and Project Rationale.
-- Files: [LaTeX source](Literature-Review/main.tex), [build instructions](Literature-Review/README.md), and [compiled draft](Artifacts/literature-review-draft.pdf).
+- Work and result: replaced placeholders in [main.tex](literature/review-latex/main.tex). Preserved Research Problem, Methodological Foundations, Evidence Across Studies, and Gap and Project Rationale.
+- Files: [LaTeX source](literature/review-latex/main.tex), [build instructions](literature/review-latex/README.md), and [compiled draft](literature/IMGS789-Assignment3-Saifeldin_Hassan.pdf).
 - Build: used temporary Tectonic 0.17.0 because no TeX compiler was initially available on the shell path.
 - Verification: the final PDF contains two body pages and one reference page. All nine citations resolve. All three pages received visual inspection.
 - Formatting: added font encoding, balanced columns, and avoided broken words across page boundaries. The final build had no text overflow.
@@ -94,7 +95,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 
 - Request: make images visible in `Artifacts/literature-review.md`.
 - Work and result: created branch `literature-review-images`. Embedded one existing source-page image beneath each of the nine paper summaries.
-- File: [extended literature review](Artifacts/literature-review.md), with captions, attribution, and page references.
+- File: [extended literature review](literature/literature-review.md), with captions, attribution, and page references.
 - Verification: all nine image paths resolved to valid PNG files. `git diff --check` passed.
 - Publication: squash-merged [PR #2](https://github.com/Saifeldin-H/imgs-789-project/pull/2) as `a1b7b3b`.
 - Verification: local `main` became clean and current. The two-page LaTeX draft did not change.
@@ -133,7 +134,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Findings: the draft meets the two-page body requirement and synthesizes five substantive studies with four supporting sources. The question supports a controlled evaluation; a positive result and literature-wide novelty remain unestablished.
 - Proposed revisions: distinguish mask accuracy from selection quality through within-model random-retention references; specify calibration; identify Czolbe as the closest comparison; state Mehrtash’s 50-model ensemble size; strengthen the UncerKAN-Mamba limitations.
 - Source limitations: UncerKAN-Mamba describes reconstructed paired statistics with an assumed correlation on PDF page 15 and excludes MC dropout from Figure 9 on page 26. Its pixel-removal protocol does not test whole-image deferral.
-- Files reviewed: [abstract](<Project - main.md>), [research question](<Research question.md>), [draft PDF](Artifacts/literature-review-draft.pdf), [LaTeX source](Literature-Review/main.tex), [bibliography](Literature-Review/references.bib), and nine PDFs in [Resources](Resources/).
+- Files reviewed: [abstract](proposal/abstract.md), [research question](<Research question.md>), [draft PDF](literature/IMGS789-Assignment3-Saifeldin_Hassan.pdf), [LaTeX source](literature/review-latex/main.tex), [bibliography](literature/review-latex/references.bib), and nine PDFs in [Resources](literature/papers/).
 - Review artifact: `/Users/saif/Documents/ai-reports/Final project/2026-11-15-review-validation/review.md`.
 - Verification: inspected all three rendered draft pages; checked cited numerical results against source tables; confirmed nine resolved references and matching committed LaTeX body. Selected source pages received visual checks. No layout defects appeared.
 - Existing change: the main checkout has uncommitted author-block edits in `Literature-Review/main.tex`. The reviewed PDF predates those edits. Those edits remain untouched.
@@ -147,7 +148,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Evidence revisions: identified Czolbe’s existing ISIC18 comparison, qualified its active-learning result, added the loss-function tradeoff and Mehrtash’s 50-model ensemble size, and specified UncerKAN-Mamba’s reconstructed statistics and excluded MC dropout comparator. Added citations beside foundational definitions and reduced repeated distinctions.
 - Calibration decision: propose one scalar temperature per method, fitted on clean validation data by negative log-likelihood. Apply scaling after stochastic probability averaging. Compare calibrated and uncalibrated outputs; keep raw prediction variance separate. This is a proposed protocol, not a completed experiment.
 - Author details: carried the main checkout’s existing student-ID and Assignment 3 wording into the worktree source and compiled PDF. The main checkout remains untouched.
-- Files: [LaTeX review](Literature-Review/main.tex), [compiled PDF](Artifacts/literature-review-draft.pdf), [research question and controls](<Research question.md>), [review README](Literature-Review/README.md), and this log. Existing bibliography keys and the original abstract remain unchanged.
+- Files: [LaTeX review](literature/review-latex/main.tex), [compiled PDF](literature/IMGS789-Assignment3-Saifeldin_Hassan.pdf), [research question and controls](<Research question.md>), [review README](literature/review-latex/README.md), and this log. Existing bibliography keys and the original abstract remain unchanged.
 - Verification: Tectonic 0.17.0 compiled successfully. The PDF has two body pages and one reference page. All three pages received visual inspection; no clipping or overlap appeared. Underfull-box spacing and font-substitution warnings remain, without overfull boxes or visible defects. The mechanical check confirmed nine cited and resolved references, matching author details, and matching research-question wording. Git whitespace checks passed.
 - Remaining: choose aggregation and empty-mask rules, boundary metric, calibration bins and regions, corruption severity grids, training budgets, and sampling counts before experiments. No training, commit, push, or merge occurred.
 
@@ -168,3 +169,28 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Verification: the branch was clean and synchronized before publication. The PDF, citation, and whitespace checks in step 15 remain applicable; no review content changed during merge preparation.
 - Files: the five project files listed in step 15, including this publication record.
 - Remaining at this checkpoint: execute and verify the authorized merge. Record the resulting merge hash in the existing assessment artifact. Preserve the worktree and the main checkout’s existing local edits.
+
+### 18. 2026-11-29 — Record the PR #4 merge (correction to step 17)
+
+- Request: record the merge outcome that step 17 left open.
+- Work and result: [PR #4](https://github.com/Saifeldin-H/imgs-789-project/pull/4) merged into `main` as `26f8e4f` (`Clarify literature review evidence and evaluation controls (#4)`) on 2026-11-15.
+- Correction: step 17 recorded the PR as open at that checkpoint. That entry stays as it was; this entry records the final outcome.
+- Later change on `main`: commit `5423d16` renamed `Artifacts/literature-review-draft.pdf` to `Artifacts/IMGS789-Assignment3-Saifeldin_Hassan.pdf`. Earlier links to the draft PDF now point to the renamed file (step 19).
+- Verification: `git log` on `origin/main` shows `26f8e4f` dated 2026-11-15 and `5423d16` as a pure rename.
+- Remaining: none for PR #4.
+
+### 19. 2026-11-29 — Restructure the repository for the next project phases
+
+- Request: change the repository layout for the experiment, analysis, presentation, and final-report phases. Keep Git history and do not merge.
+- Work and result: created branch and worktree `restructure-repo` from `origin/main` with `git wt add`. Moved all files with `git mv`:
+  - `Project - main.md` → [proposal/abstract.md](proposal/abstract.md); the proposal PDF → [proposal/](proposal/).
+  - `Resources/*.pdf` → [literature/papers/](literature/papers/); `Artifacts/paper-notes/` → [literature/notes/](literature/notes/).
+  - `Artifacts/literature-review.md` → [literature/literature-review.md](literature/literature-review.md); `reading order.md` → [literature/reading-order.md](literature/reading-order.md).
+  - `Literature-Review/` → [literature/review-latex/](literature/review-latex/); the Assignment 3 PDF → [literature/](literature/IMGS789-Assignment3-Saifeldin_Hassan.pdf).
+  - Removed the empty `Artifacts/`, `Resources/`, and `Literature-Review/` folders.
+- New files: [README.md](README.md); placeholder package [src/uncertainty_seg/](src/uncertainty_seg/) with `data`, `models`, `uncertainty`, and `evaluation` subpackages; [pyproject.toml](pyproject.toml); README files in [configs/](configs/README.md), [scripts/](scripts/README.md), [data/](data/README.md), [results/](results/README.md), [analysis/](analysis/README.md), [presentation/](presentation/README.md), and [report/](report/README.md); `tests/.gitkeep`; `analysis/figures/.gitkeep`; the report skeleton [report/main.tex](report/main.tex); and the link checker [scripts/check_links.py](scripts/check_links.py).
+- Reference updates: changed relative link targets in all Markdown files, including earlier log entries, so that they resolve. The text of earlier entries is unchanged. Updated source-path mentions in the paper notes and the extended review. Replaced the stale draft-PDF references with the Assignment 3 PDF.
+- Configuration: `.gitignore` now ignores `data/**` and `results/**` except their README files, and the LaTeX build files in `literature/review-latex/` and `report/`. Other rules are unchanged. [AGENTS.md](AGENTS.md) has a new repository map and folder rule; other rules are unchanged.
+- Verification: `scripts/check_links.py` found 0 broken relative links. Python imported all five package modules, and the TOML parser read `pyproject.toml`. `git status` showed the moves as renames. `git diff --check` passed.
+- Not verified: no TeX compiler (Tectonic, latexmk, or pdflatex) was available on this machine. Neither `literature/review-latex/main.tex` nor `report/main.tex` was compiled. The review source is unchanged except for its path, but the report skeleton and its bibliography path remain unverified.
+- Remaining: user review and merge of the pull request; compile both LaTeX files when a TeX compiler is available; start the experiment phase.

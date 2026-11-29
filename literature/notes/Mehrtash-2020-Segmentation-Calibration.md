@@ -4,7 +4,7 @@
 
 Alireza Mehrtash, William M. Wells III, Clare M. Tempany, Purang Abolmaesumi, and Tina Kapur. **Confidence Calibration and Predictive Uncertainty Estimation for Deep Medical Image Segmentation**. Local version: arXiv:1911.13273v2, 29 June 2020, 21 pages, including references and Appendices A-F. The project identifies the publication as *IEEE Transactions on Medical Imaging* (2020), DOI: 10.1109/TMI.2020.3006437. Journal pagination and final-version corrections are not verified from this PDF. All findings below use the local manuscript, not a publisher copy.
 
-Source: `Resources/Mehrtash-2020-Segmentation-Calibration.pdf`. PDF pages and printed pages agree. Supplementary tables and figures restart numbering; appendix names therefore accompany those citations. The full PDF and the three assigned project-context files were read.
+Source: `literature/papers/Mehrtash-2020-Segmentation-Calibration.pdf`. PDF pages and printed pages agree. Supplementary tables and figures restart numbering; appendix names therefore accompany those citations. The full PDF and the three assigned project-context files were read.
 
 ## Question and methods
 
