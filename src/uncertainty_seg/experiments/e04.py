@@ -17,11 +17,12 @@ from ..guard import TestGuard
 from ..predictors import load_prediction
 from ..predictors.base import Prediction
 from ..train import git_sha
-from .e03 import (DIR01, DIR02, DIR03, DIR04, Ctx, done_marker, precheck, ensemble_size, mc_info, member_dir, metric,
+from .e03 import (DIR01, DIR02, DIR03, DIR04, Ctx, done_marker, precheck, ensemble_size, mc_headline_dir, mc_info, member_dir, metric,
                   paired_diff, read_json, run_cli, select_families, test_data, val_data, write_headline,
                   write_json, load_analysis, aurc_rows)
 
 MC_SEEDS = (1, 2, 3)
+HEADLINE_MODELS = ("baseline_seed1", "mc_dropout_seed1", "ensemble")  # decide H04; other seeds are context
 
 
 def model_dirs(root: Path, M: int, split: str) -> dict[str, Path]:
@@ -29,6 +30,7 @@ def model_dirs(root: Path, M: int, split: str) -> dict[str, Path]:
     _, _, mc_dir = mc_info(root)
     cand = {f"baseline_seed{k}": member_dir(root, k) for k in range(1, M + 1)}
     cand.update({f"mc_dropout_seed{k}": mc_dir / f"seed{k}" for k in MC_SEEDS})
+    cand["mc_dropout_seed1"] = mc_headline_dir(root)  # the chosen seed-1 run (may be the lr fallback run)
     cand["ensemble"] = root / DIR03 / f"ensemble_m{M}"
     return {k: d for k, d in cand.items() if (d / split / f"logits_{split}.npy").exists()}
 
@@ -51,7 +53,7 @@ def stage_fit(ctx: Ctx) -> None:
         taus[key] = tau
         before[key] = nll_at(pred.logits, refs, 1.0)
         after[key] = nll_at(pred.logits, refs, tau)
-        cal = Prediction(ids=pred.ids, logits=apply_temperature(pred.logits, tau))
+        cal = Prediction(ids=pred.ids, logits=apply_temperature(pred.logits, tau), variance=pred.variance)
         selections[key] = {"before": select_families(ev.read_rows(d / "val" / "per_image_val.csv")),
                            "after": select_families(ev.per_image_rows(cal, refs))}  # calibrated val scores
     write_json(out / "val" / "score_selection_models.json", selections)
@@ -137,7 +139,7 @@ def stage_test(ctx: Ctx) -> None:
         pred = load_prediction(dirs[key] / "test", "test")
         if pred.ids != data.ids:
             raise ValueError(f"saved test ids of {key} differ from the test split")
-        cal = Prediction(ids=pred.ids, logits=apply_temperature(pred.logits, tau))
+        cal = Prediction(ids=pred.ids, logits=apply_temperature(pred.logits, tau), variance=pred.variance)
         masks_equal = bool(np.array_equal(pred.logits > 0, cal.logits > 0))
         st_b, st_a = calib_stats(pred.logits, refs), calib_stats(pred.logits, refs, tau)
         rows_b, rows_a = ev.per_image_rows(pred, refs), ev.per_image_rows(cal, refs)
@@ -154,6 +156,12 @@ def stage_test(ctx: Ctx) -> None:
     refuted = []
     metrics: dict[str, dict] = {}
     for key, r in results.items():
+        decisive = key in HEADLINE_MODELS  # other seeds are context only
+        if not decisive:
+            metrics[f"{key}_aurc_delta"] = r["aurc_delta"]
+            metrics[f"{key}_nll_change"] = metric(r["nll_image_after"] - r["nll_image_before"])
+            metrics[f"{key}_ece_change"] = metric(r["ece_image_after"] - r["ece_image_before"])
+            continue
         if r["nll_image_after"] > r["nll_image_before"]:
             refuted.append(f"{key}: NLL worse")
         if r["ece_image_after"] > r["ece_image_before"]:

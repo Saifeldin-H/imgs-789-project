@@ -12,9 +12,9 @@ from uncertainty_seg.experiments import e03 as e03mod
 from test_e03 import ROOT_DIRS, build_world, run as run03, spy  # noqa: F401
 
 
-def run(mod, stage, w, *extra):
+def run(mod, stage, w, *extra, device="cpu"):
     return mod.main(["--stage", stage, "--config", str(w.cfg),
-                     "--results-root", str(w.res), "--device", "cpu", "--resamples", "50",
+                     "--results-root", str(w.res), *(["--device", device] if device else []), "--resamples", "50",
                      "--fig-dir", str(w.res / "figs"), *extra])
 
 
@@ -181,3 +181,86 @@ def test_verdict_refuted_when_ratio_off_by_more_than_2():
     assert e05.verdict(ok)[0] == "supported"
     bad = {"methods": {"baseline": m(1, 1, 1), "mc_dropout": m(20, 5, 1), "ensemble_m5": m(5, 6, 5)}}
     assert e05.verdict(bad)[0].startswith("refuted") and "mc_dropout" in e05.verdict(bad)[0]
+
+
+# ---- review round 1: B1, B2, S1, S2, S3
+
+def test_device_default_without_flag_when_train_is_not_a_dict(tmp_path, monkeypatch):
+    w = prepare_world_train_none(tmp_path, monkeypatch)
+    assert run(e04, "fit", w, device=None) == 0  # `train: none` in the config, no --device
+
+
+def prepare_world_train_none(tmp_path, monkeypatch):
+    w = build_world(tmp_path, monkeypatch, M=3, train_none=True)
+    assert run03("val", w) == 0 and run03("test", w) == 0
+    return w
+
+
+def test_ctx_setup_on_real_04_and_05_configs_without_device():
+    import argparse
+    for name in ("04-temperature-scaling", "05-inference-cost"):
+        a = argparse.Namespace(config=None, results_root="/tmp/x", fig_dir=None, device=None, resamples=None)
+        c = e03.Ctx(a, f"configs/{name}.yaml")
+        c.setup()
+        assert c.device.type == "mps" and c.B == 10000
+
+
+def test_bad_config_writes_status_failed(tmp_path, monkeypatch):
+    w = build_world(tmp_path, monkeypatch)
+    assert e03.main(["--stage", "val", "--config", str(tmp_path / "missing.yaml"),
+                     "--results-root", str(w.res)]) == 1
+    st = json.loads((w.res / ROOT_DIRS[2] / "val" / "status.json").read_text())
+    assert st["state"] == "failed" and st["exit_code"] == 1 and "missing.yaml" in st["error"]
+
+
+def test_headline_dir_is_used_by_03_04_05(tmp_path, monkeypatch):
+    w = build_world(tmp_path, monkeypatch, M=3, headline_dir="p0.5/seed1_lr1e-5")
+    assert not (w.res / ROOT_DIRS[1] / "p0.5" / "seed1").exists()  # the fallback path would fail
+    assert run03("val", w) == 0 and run03("test", w) == 0
+    assert run(e04, "fit", w) == 0
+    models = json.loads((w.res / "04-temperature-scaling" / "tau_models.json").read_text())
+    assert models["dirs"]["mc_dropout_seed1"].endswith("p0.5/seed1_lr1e-5")
+    assert e03.mc_headline_dir(w.res) == w.res / ROOT_DIRS[1] / "p0.5" / "seed1_lr1e-5"
+    assert e04.model_dirs(w.res, 3, "val")["mc_dropout_seed2"].name == "seed2"
+
+
+def test_headline_dir_falls_back_to_p_seed1(tmp_path, monkeypatch):
+    w = build_world(tmp_path, monkeypatch)
+    assert e03.mc_headline_dir(w.res) == w.res / ROOT_DIRS[1] / "p0.5" / "seed1"
+
+
+def test_stale_done_marker_removed_when_stage_fails(tmp_path, monkeypatch):
+    w = build_world(tmp_path, monkeypatch)
+    assert run03("val", w) == 0
+    marker = w.res / ROOT_DIRS[2] / "val.done.json"
+    assert marker.exists()
+    (w.res / ROOT_DIRS[2] / "ensemble_size.json").unlink()
+    assert run03("val", w) == 1
+    assert not marker.exists()
+
+
+def test_calibrated_rows_keep_variance_columns(tmp_path, monkeypatch):
+    w = prepare(tmp_path, monkeypatch)
+    seen = []
+    real = e04.ev.per_image_rows
+
+    def spy(pred, refs, *a, **k):
+        seen.append(pred.variance is not None)
+        return real(pred, refs, *a, **k)
+
+    monkeypatch.setattr(e04.ev, "per_image_rows", spy)
+    assert run(e04, "fit", w) == 0
+    assert sum(seen) == 4 and len(seen) == 7  # 3 MC seeds + ensemble have variance; 3 baselines do not
+
+
+def test_h04_decision_uses_only_headline_models(tmp_path, monkeypatch):
+    w = prepare(tmp_path, monkeypatch)
+    assert run(e04, "fit", w) == 0
+    f = w.res / "04-temperature-scaling" / "tau_models.json"
+    t = json.loads(f.read_text())
+    t["tau"]["baseline_seed3"] = 0.2  # a bad tau on a non-headline seed
+    f.write_text(json.dumps(t))
+    assert run(e04, "test", w) == 0
+    h = json.loads((w.res / "04-temperature-scaling" / "test" / "headline.json").read_text())
+    assert "baseline_seed3" not in h["decision"]
+    assert h["metrics"]["baseline_seed3_nll_change"]["value"] > 0  # kept as context
