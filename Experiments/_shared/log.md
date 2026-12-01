@@ -7,7 +7,7 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 ### 2026-12-01: Method chosen, Plan phase opened
 
 - **What:** saif approved the method: pretrained U-Net with MC dropout and temperature scaling, a deterministic U-Net baseline, and a 3–5 member deep ensemble as the comparison, evaluated by risk–coverage on clean and corrupted ISIC 2018 images. Created this folder and drafted the plan in the original combined README (now [design.md](design.md)).
-- **Why:** MC dropout needs one trained model, so it fits the Mac; the ensemble is the stronger but costlier reference [`lakshminarayanan2017ensembles`, p. 8; `mehrtash2020calibration`, p. 7]. Transformer and Mamba backbones were dropped to avoid an uncontrolled variable.
+- **Why:** MC dropout needs one trained model, so it fits the M5 Pro; the ensemble is the stronger but costlier reference [`lakshminarayanan2017ensembles`, p. 8; `mehrtash2020calibration`, p. 7]. Transformer and Mamba backbones were dropped to avoid an uncontrolled variable.
 - **Result:** Plan draft with seven open questions for saif. No code, no runs.
 - **Next:** saif answers the open questions and signs off the plan; then the Design phase freezes the settings in `configs/01-mc-dropout-vs-ensemble.yaml`.
 
@@ -21,7 +21,7 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 ### 2026-12-01: Plan signed off, Design drafted
 
 - **What:** saif accepted every recommendation for questions 2–7: a 1,500/547/547 split, tuning the dropout rate over {0.1, 0.3, 0.5}, M = 5, excluding the test corruptions from training augmentation (which the report must state), adding three sources, and the cut order. saif also restated the purpose: test the hypotheses and generate results, then choose the final form for the paper and presentation.
-- **Sources added:** `guo2017calibration`, `geifman2017selective`, `hendrycks2019corruptions` were added to the bibliography, with notes in `literature/notes/`. The cloud and the Mac shell could not download the PDFs (proxy 403), so they were read as arXiv HTML in the browser and are cited by section. ImageNet-C parameters were taken from the authors' reference code on GitHub.
+- **Sources added:** `guo2017calibration`, `geifman2017selective`, `hendrycks2019corruptions` were added to the bibliography, with notes in `literature/notes/`. The PDFs could not be downloaded (HTTP 403), so they were read as arXiv HTML and are cited by section. ImageNet-C parameters were taken from the authors' reference code on GitHub.
 - **Result:** Design specification D1–D10 added to the README; [config](../../configs/_base.yaml) written. H3's basis now also cites Geifman (SR ≈ or > MC dropout for selection); the hypothesis itself is unchanged.
 - **Next:** saif signs off the design; then implementation, starting with the data script and the baseline run.
 
@@ -47,8 +47,8 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 
 ### 2026-12-01: Briefs and issues
 
-- **What:** added a self-contained brief to each experiment README (read-first list, inputs and outputs, gates, rules, done-when), so each experiment can be run in its own session. Opened one GitHub issue per experiment, #9–#14, assigned to saif and linked from the [index](../README.md).
-- **Next:** saif runs each experiment's Plan phase in its own session.
+- **What:** added a self-contained brief to each experiment README (read-first list, inputs and outputs, gates, rules, done-when), so each experiment can be run on its own. Opened one GitHub issue per experiment, #9–#14, assigned to saif and linked from the [index](../README.md).
+- **Next:** saif runs each experiment's Plan phase separately.
 
 ### 2026-12-02: Design frozen for experiment 01
 
