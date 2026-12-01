@@ -29,3 +29,9 @@ def image_scores(logits: np.ndarray, band_px: int = 5) -> dict[str, float]:
     band_score = float(h[band].mean()) if band.any() else mean_all
     return {"score_mean": mean_all, "score_fg": fg, "score_band": band_score,
             "score_p95": float(np.percentile(h, 95))}
+
+
+def map_scores(pixel_map: np.ndarray, pred: np.ndarray, band_px: int = 5, prefix: str = "var") -> dict[str, float]:
+    """Scores (a)-(d) of a pixel map (for example variance), with the rules of `image_scores`.
+    `pred` is the predicted mask. Keys: <prefix>_mean, <prefix>_fg, <prefix>_band, <prefix>_p95."""
+    raise NotImplementedError("stream A")
