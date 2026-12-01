@@ -117,7 +117,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 
 ### 13. 2026-11-15 — Publish root documents and remove working branches
 
-- Request: push all current changes and delete the worktrees.
+- Request: push all current changes and delete the working copies.
 - Work and result: checked every working copy for tracked, untracked, and ignored files before removal.
 - Verification: both literature-review working copies were clean and had no extra files. Their exact heads matched merged PRs #1 and #2.
 - Cleanup completed: removed the `literature-review-artifact` and `literature-review-images` working copies, including their local branches.
