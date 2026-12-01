@@ -62,7 +62,7 @@ class World:
     pass
 
 
-def build_world(tmp_path, monkeypatch, M=3, with_mc_seeds=True):
+def build_world(tmp_path, monkeypatch, M=3, with_mc_seeds=True, headline_dir=None, train_none=False):
     monkeypatch.delenv("ISIC_DATA_ROOT", raising=False)
     w = World()
     proc = tmp_path / "data" / "processed" / "isic2018_256"
@@ -88,6 +88,7 @@ def build_world(tmp_path, monkeypatch, M=3, with_mc_seeds=True):
     cfg.write_text(yaml.safe_dump({
         "base": base, "experiment": ROOT_DIRS[2], "output_dir": str(res / ROOT_DIRS[2]),
         "data": {"root": str(tmp_path / "data"), "split_file": str(split)},
+        **({"train": "none"} if train_none else {}),
         "reuse": {"deterministic": ROOT_DIRS[0], "mc_dropout": ROOT_DIRS[1], "ensemble": ROOT_DIRS[2]}}))
     w.cfg, w.res, w.M, w.masks = cfg, res, M, masks
     w.ids = {p: sorted(i for i in masks if rows[int(i[-7:])].strip().endswith(p)) for p in ("val", "test")}
@@ -105,9 +106,11 @@ def build_world(tmp_path, monkeypatch, M=3, with_mc_seeds=True):
     (res / ROOT_DIRS[2] / "ensemble_size.json").write_text(json.dumps({"M": M, "reason": "test"}))
     # experiment 02: chosen p and T, MC dropout seeds (noise differs, variance present)
     (res / ROOT_DIRS[1]).mkdir(parents=True, exist_ok=True)
-    (res / ROOT_DIRS[1] / "selection.json").write_text(json.dumps({"p": 0.5, "T": 20}))
+    (res / ROOT_DIRS[1] / "selection.json").write_text(json.dumps(
+        {"p": 0.5, "T": 20, **({"headline_dir": headline_dir} if headline_dir else {})}))
     for s in ((1, 2, 3) if with_mc_seeds else (1,)):
-        write_model(w, res / ROOT_DIRS[1] / "p0.5" / f"seed{s}", seed=100 + s, variance=True)
+        name = headline_dir if (s == 1 and headline_dir) else f"p0.5/seed{s}"
+        write_model(w, res / ROOT_DIRS[1] / name, seed=100 + s, variance=True)
     return w
 
 

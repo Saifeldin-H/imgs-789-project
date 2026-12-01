@@ -85,6 +85,13 @@ def mc_info(root: Path) -> tuple[float, int, Path]:
     return p, T, root / DIR02 / f"p{p}"
 
 
+def mc_headline_dir(root: Path) -> Path:
+    """Run dir of the chosen seed-1 MC model: key `headline_dir` of 02 `selection.json`
+    (relative to the 02 root); `p<p>/seed1` if the key is absent."""
+    sel = read_json(root / DIR02 / "selection.json")
+    return root / DIR02 / sel.get("headline_dir", f"p{sel['p']}/seed1")
+
+
 def choose_score(rows: list[dict], candidates: list[str]) -> dict:
     """Lowest val AURC among `candidates`; a tie goes to the earlier candidate (order a, b, d, c).
 
@@ -220,16 +227,22 @@ def paired_diff(rows_a: list[dict], rows_b: list[dict], kind: str, col_a: str, c
 
 class Ctx:
     def __init__(self, args: argparse.Namespace, default_cfg: str):
+        """Cheap part only (no config read), so that a failure in `setup` can still write status.json."""
         self.args = args
-        self.cfg = load_config(resolve(args.config or default_cfg))
+        self.default_cfg = default_cfg
         root = args.results_root or os.environ.get("RESULTS_ROOT")
         self.root = Path(root) if root else REPO / "results"
-        self.device = torch.device(args.device or self.cfg["train"].get("device", "mps"))
-        self.fig_dir = Path(args.fig_dir) if args.fig_dir else REPO / "analysis" / "figures"
-        self.seed = int(self.cfg["statistics"]["bootstrap_seed"])
-        self.B = int(args.resamples or self.cfg["statistics"]["bootstrap_resamples"])
         self.run_dir: Path | None = None
-        self._fields: dict[str, Any] = {}
+
+    def setup(self) -> None:
+        a = self.args
+        self.cfg = load_config(resolve(a.config or self.default_cfg))
+        train = self.cfg.get("train")
+        dev = a.device or (train.get("device") if isinstance(train, dict) else None) or "mps"
+        self.device = torch.device(dev)
+        self.fig_dir = Path(a.fig_dir) if a.fig_dir else REPO / "analysis" / "figures"
+        self.seed = int(self.cfg["statistics"]["bootstrap_seed"])
+        self.B = int(a.resamples or self.cfg["statistics"]["bootstrap_resamples"])
 
     def begin(self, run_dir: Path, stage: str, argv: list[str]) -> None:
         """Write status.json with state running (plan 5.2); `step` updates it once per step."""
@@ -257,8 +270,10 @@ def run_cli(prog: str, default_cfg: str, exp: str, stages: dict[str, Callable[[C
         extra(p)
     a = p.parse_args(argv)
     ctx = Ctx(a, default_cfg)
+    (ctx.root / exp / f"{a.stage}.done.json").unlink(missing_ok=True)  # no stale marker from an earlier run
     ctx.begin(ctx.root / exp / a.stage, a.stage, [prog, *(argv if argv is not None else sys.argv[1:])])
     try:
+        ctx.setup()
         stages[a.stage](ctx)
     except TestSetLocked as e:
         print(f"ERROR: test set locked: {e}", file=sys.stderr)
@@ -313,14 +328,14 @@ def stage_val(ctx: Ctx) -> None:
 def method_table(root: Path, M: int) -> dict[str, tuple[list[dict], dict]]:
     """Per method: (test rows, score selection). Read from saved files; the ensemble rows are
     empty here. The frozen scores of 01 and 02 are chosen again on their val rows with the same rule."""
-    _, _, mc_dir = mc_info(root)
+    mc_head = mc_headline_dir(root)
     sel03 = read_json(root / DIR03 / "val" / "score_selection.json")["ensembles"]
 
     def load(d: Path, sel: dict | None = None) -> tuple[list[dict], dict]:
         return (ev.read_rows(d / "test" / "per_image_test.csv"),
                 sel or select_families(ev.read_rows(d / "val" / "per_image_val.csv")))
 
-    out = {"baseline": load(root / DIR01 / "seed1"), "mc_dropout": load(mc_dir / "seed1")}
+    out = {"baseline": load(root / DIR01 / "seed1"), "mc_dropout": load(mc_head)}
     for m in ensemble_sizes(M):  # test rows of the ensembles are made by the test stage, after the guard
         out[f"ensemble_m{m}"] = ([], sel03[f"ensemble_m{m}"])
     return out

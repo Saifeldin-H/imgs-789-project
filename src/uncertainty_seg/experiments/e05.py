@@ -14,7 +14,7 @@ from ..config import load_config
 from .. import predictors
 from ..timing import time_inference
 from ..train import REPO, resolve
-from .e03 import (DIR01, DIR02, DIR03, DIR05, Ctx, Data, done_marker, ensemble_size, load_analysis, mc_info,
+from .e03 import (DIR01, DIR02, DIR03, DIR05, Ctx, Data, done_marker, ensemble_size, load_analysis, mc_headline_dir, mc_info,
                   member_dir, metric, read_json, run_cli, val_data, write_headline, write_json)
 
 BATCHES = (1, 16)
@@ -30,15 +30,16 @@ def _size_mb(dirs: list[Path]) -> float:
 
 def timed_methods(root: Path, cfg: dict, M: int) -> dict[str, dict[str, Any]]:
     """Per method: predictor, the dirs of its members, passes (1 for a single pass)."""
-    p, T, mc_dir = mc_info(root)
+    p, T, _ = mc_info(root)
+    mc_head = mc_headline_dir(root)
     mc_cfg = copy.deepcopy(load_config(REPO / "configs" / "02-mc-dropout-vs-baseline.yaml"))
     mc_cfg.setdefault("model", {})["dropout_p"] = p
     b = member_dir(root, 1)
     out: dict[str, dict[str, Any]] = {
         "baseline": {"dirs": [b], "passes": 1,
                      "predictor": lambda: predictors.get_predictor("deterministic", ckpt=b / "best.pt", cfg=cfg)},
-        "mc_dropout": {"dirs": [mc_dir / "seed1"], "passes": T,
-                       "predictor": lambda: predictors.get_predictor("mc_dropout", ckpt=mc_dir / "seed1" / "best.pt",
+        "mc_dropout": {"dirs": [mc_head], "passes": T,
+                       "predictor": lambda: predictors.get_predictor("mc_dropout", ckpt=mc_head / "best.pt",
                                                           cfg=mc_cfg, T=T)},
     }
     for m in sorted({3, M}):
