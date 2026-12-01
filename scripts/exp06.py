@@ -30,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--rerun-reason", default=None)
     p.add_argument("--fig-dir", default="analysis/figures")
     a = p.parse_args(argv)
-    cfg = load_config(a.config)
+    cfg = load_config(e06.resolve(a.config))
     try:
         if a.stage == "thresholds":
             e06.run_thresholds(cfg, a.results_root)
@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
             device = a.device or ("mps" if torch.backends.mps.is_available() else "cpu")
             e06.run_test(cfg, a.results_root, a.rerun_reason, device)
         else:
-            e06.run_figures(cfg, a.results_root, a.fig_dir)
+            e06.run_figures(cfg, a.results_root, e06.resolve(a.fig_dir))
     except TestSetLocked as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2

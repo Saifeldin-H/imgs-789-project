@@ -41,6 +41,13 @@ from ..runstatus import write_status
 METHODS = ("deterministic", "mc_dropout", "ensemble")
 BASE, OTHER = "deterministic", "ensemble"  # H06 gap = AURC(baseline) - AURC(ensemble)
 EXP = "06-corruption-robustness"
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def resolve(path: str | Path) -> Path:
+    """Relative paths are relative to the repository root, so the CWD does not matter."""
+    p = Path(path)
+    return p if p.is_absolute() else REPO_ROOT / p
 
 
 # ---------------------------------------------------------------- run status
@@ -119,7 +126,7 @@ def conditions(cfg: dict) -> list[tuple[str, int]]:
 class Paths:
     def __init__(self, cfg: dict, results_root: str | Path | None = None):
         # --results-root, else env RESULTS_ROOT, else results/
-        self.root = Path(results_root or os.environ.get("RESULTS_ROOT") or "results")
+        self.root = resolve(results_root or os.environ.get("RESULTS_ROOT") or "results")
         self.out = self.root / EXP
         self.cfg = cfg
 
@@ -264,7 +271,7 @@ def make_predictor(paths: Paths, cfg_models: dict, method: str, factory: Callabl
 def _model_cfgs(paths: Paths) -> dict[str, dict]:
     from ..config import load_config
     inp = paths.cfg["inputs"]
-    cfgs = {m: load_config(inp[m]["config"]) for m in METHODS}
+    cfgs = {m: load_config(resolve(inp[m]["config"])) for m in METHODS}
     p = _read_json(paths.root / inp["mc_dropout"]["selection"]).get("p")
     if p is not None:
         cfgs["mc_dropout"].setdefault("model", {})["dropout_p"] = float(p)
@@ -284,6 +291,7 @@ def _read_scores(tau_path: Path, sel_path: Path) -> tuple[dict, dict]:
 
 def run_thresholds(cfg: dict, results_root: str | Path | None = None) -> dict:
     with tracked(Paths(cfg, results_root).out, "thresholds"):
+        (Paths(cfg, results_root).out / "thresholds.done.json").unlink(missing_ok=True)  # stale marker
         return _thresholds(cfg, results_root)
 
 
@@ -298,10 +306,10 @@ def _thresholds(cfg: dict, results_root: str | Path | None) -> dict:
     for m in METHODS:
         pred = load_prediction(paths.method_dir(m) / "val", "val")
         if refs is None:
-            ds = open_split(dcfg["split_file"], "val", processed_dir(dcfg["root"]))
-            if list(ds.ids) != list(pred.ids):
-                raise ValueError(f"val ids of {m} differ from the split order")
+            ds = open_split(resolve(dcfg["split_file"]), "val", processed_dir(resolve(dcfg["root"])))
             refs = refs_of(ds)
+        if list(ds.ids) != list(pred.ids):
+            raise ValueError(f"val ids of {m} differ from the split order")
         cal = Prediction(ids=pred.ids, logits=apply_tau(pred.logits, taus[m]), variance=pred.variance)
         rows = per_image_rows(cal, refs, int(cfg["scores"]["boundary_band_px"]))
         tab = _table(rows, cols[m])
@@ -347,18 +355,28 @@ def _test(cfg: dict, results_root, rerun_reason, device, B, predictor_factory) -
         for c in cks:
             if not c.is_file():
                 raise FileNotFoundError(c)
+    # Test-side inputs next, still before the lock: saved clean logits and the threshold methods.
+    missing_m = [m for m in METHODS if m not in thr]
+    if missing_m:
+        raise ValueError(f"thresholds.json has no entry for: {missing_m}")
+    for m in METHODS:
+        for name in ("logits_test.npy", "ids_test.txt"):
+            if not (paths.method_dir(m) / "test" / name).is_file():
+                raise FileNotFoundError(paths.method_dir(m) / "test" / name)
     preds = {m: make_predictor(paths, cfgs, m, predictor_factory) for m in METHODS}
 
     guard = TestGuard(frozen, paths.lock())
     guard.acquire(rerun_reason, {"stage": "06-test", "git_sha": git_sha(),
                                  "frozen_sha256": {str(p): sha256_file(p) for p in frozen}})
+    (paths.out / "test.done.json").unlink(missing_ok=True)  # the guard let this run start: drop the old marker
     dcfg = cfg["data"]
-    proc = processed_dir(dcfg["root"])
+    proc = processed_dir(resolve(dcfg["root"]))
+    split_file = resolve(dcfg["split_file"])
     dev = torch.device(device)
     band = int(cfg["scores"]["boundary_band_px"])
     cov = int(cfg["run"]["fixed_threshold_coverage_percent"])
     test_dir = paths.out / "test"
-    base_ds = open_split(dcfg["split_file"], "test", proc, guard)
+    base_ds = open_split(split_file, "test", proc, guard)
     refs = refs_of(base_ds)
 
     data: dict[tuple[str, str], dict[str, np.ndarray]] = {}
@@ -376,7 +394,7 @@ def _test(cfg: dict, results_root, rerun_reason, device, B, predictor_factory) -
                 if list(pred.ids) != list(base_ds.ids):
                     raise ValueError(f"test ids of {m} differ from the split order")
             else:
-                ds = CorruptedTestDataset(open_split(dcfg["split_file"], "test", proc, guard), *cond)
+                ds = CorruptedTestDataset(open_split(split_file, "test", proc, guard), *cond)
                 pred = preds[m].predict(_loader(ds, cfg), dev)
             cal = Prediction(ids=pred.ids, logits=apply_tau(pred.logits, taus[m]), variance=pred.variance)
             rows = per_image_rows(cal, refs, band)
@@ -408,6 +426,7 @@ def _test(cfg: dict, results_root, rerun_reason, device, B, predictor_factory) -
 
 def run_figures(cfg: dict, results_root: str | Path | None = None, fig_dir: str | Path = "analysis/figures") -> list[str]:
     with tracked(Paths(cfg, results_root).out, "figures"):
+        (Paths(cfg, results_root).out / "figures.done.json").unlink(missing_ok=True)  # stale marker
         return _figures(cfg, results_root, fig_dir)
 
 
