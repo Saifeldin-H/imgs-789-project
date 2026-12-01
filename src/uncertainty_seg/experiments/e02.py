@@ -274,7 +274,9 @@ def run_train_fallback(cfg: dict, cfg_path: str, root: Path, train_extra: list[s
         lr = {"chosen": "fallback" if use_fb else "default",
               "lr": float(_mc_cfg(cfg)["lr_fallback"]) if use_fb else default_lr,
               "val_dice_default": d_default, "val_dice_fallback": d_fallback}
-    _update_selection(root, lr=lr)
+    head = fallback_dir(root, p) if lr["chosen"] == "fallback" else rate_dir(root, p)
+    # run dir of the chosen seed-1 model, relative to the 02 root (read by streams C and D)
+    _update_selection(root, lr=lr, lr_value=float(lr["lr"]), headline_dir=head.relative_to(root).as_posix())
     _done(root, "train-fallback", [fb])
     return out
 
@@ -406,6 +408,13 @@ def seed_runs(root: Path, p: float, headline: Path, seeds: list[int]) -> dict[in
     return {int(s): (headline if int(s) == 1 else rate_dir(root, p, int(s))) for s in seeds}
 
 
+def cuts_list(p: float, T: int, sel: dict, not_run: list[int]) -> list[str]:
+    fallback = sel.get("lr", {}).get("chosen") == "fallback"
+    return ([f"p = {p:g}, T = {T} chosen on val",
+             "lr 1e-5 fallback run used" if fallback else "no lr fallback run used (default lr)"]
+            + [f"seed {s_} not run" for s_ in not_run])
+
+
 def run_test(cfg: dict, root: Path, baseline: Path, device: str = "mps",
              rerun_reason: str | None = None) -> dict:
     """Test inference with the frozen p, T and scores: headline = seed 1 (paired bootstrap against the
@@ -422,6 +431,8 @@ def run_test(cfg: dict, root: Path, baseline: Path, device: str = "mps",
     headline = headline_dir(root, p)
     seeds = [1] + [int(s) for s in _mc_cfg(cfg)["extra_seeds"]]
     runs = seed_runs(root, p, headline, seeds)
+    not_run = [s_ for s_, r in runs.items() if s_ != 1 and not (r / "best.pt").is_file()]
+    runs = {s_: r for s_, r in runs.items() if s_ not in not_run}  # seeds 2 and 3 may be missing
     for s_, r in runs.items():
         if not (r / "best.pt").is_file() or _read_json(r / "run.json").get("dropout_p") != p:
             raise ValueError(f"seed {s_}: no checkpoint with dropout_p {p} in {r}")
@@ -473,7 +484,7 @@ def run_test(cfg: dict, root: Path, baseline: Path, device: str = "mps",
     _write_json(out / "selective_test.json", {
         "comparison": result, "decisions": decisions, "p": p, "T": T, "scores": cols,
         "baseline_score": base_col, "headline_run": str(headline), "seed_spread": spread,
-        "seed_spread_summary": summary_seeds})
+        "seeds_not_run": not_run, "seed_spread_summary": summary_seeds})
     metrics = {}
     for k, v in result.items():
         for q in ("aurc", "risk80", "risk90", "dice", "nll"):
@@ -483,13 +494,13 @@ def run_test(cfg: dict, root: Path, baseline: Path, device: str = "mps",
                                    "ci_high": v["aurc"]["mc_ci"][1]}
     e = result["entropy"]["aurc"]
     metrics["aurc_baseline"] = {"value": e["baseline"], "ci_low": e["baseline_ci"][0], "ci_high": e["baseline_ci"][1]}
+    for s_ in not_run:
+        metrics[f"seed_{s_}"] = {"value": None, "ci_low": None, "ci_high": None, "status": "not run"}
     refuted = [k for k, d in decisions.items() if d == "refuted"]
     decision = (f"H02 refuted ({', '.join(refuted)} score)" if refuted
                 else "H02 not refuted: MC dropout did not beat the baseline on AURC and risk at 80 % and 90 %")
-    fb = _read_json(root / "fallback.json")
     head = {"hypothesis": "H02", "decision": decision, "metrics": metrics,
-            "cuts": [f"p = {p:g}, T = {T} chosen on val",
-                     "lr 1e-5 fallback run used" if fb["needed"] else "no lr fallback run needed"]}
+            "cuts": cuts_list(p, T, sel, not_run)}
     _write_json(out / "headline.json", head)
     _write_json(headline / "test" / "headline.json", head)
     _done(root, "test", [root / "selection.json", root / "fallback.json", root / "val" / "score_selection.json"])
