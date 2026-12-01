@@ -100,7 +100,8 @@ def test_test_without_selection_exits_2_and_reads_no_image(tmp_path, monkeypatch
     run = make_run(tmp_path)
     spy = Spy(monkeypatch, run)
     assert run_eval(run, "test") == 2
-    assert spy.calls == [] and not (run / "test").exists()
+    assert spy.calls == [] and not (run / "test" / "test_lock.json").exists()
+    assert not (run / "test" / "logits_test.npy").exists()
 
 
 def test_guard_sequence(tmp_path, monkeypatch):
@@ -267,3 +268,26 @@ def test_band_ignores_image_edge():
     P[60:256, 60:200] = True
     assert band_mask(P)[251:256, 70:190].sum() == 0
     assert band_mask(P)[55:65, 70:190].sum() > 0   # the real border still counts
+
+
+# ---- durable status and results root
+def test_status_done_failed_and_results_root(tmp_path, monkeypatch):
+    from uncertainty_seg.runstatus import read_status
+    run = make_run(tmp_path)
+    assert run_eval(run, "val") == 0
+    s = read_status(run / "val")
+    assert s["state"] == "done" and s["exit_code"] == 0 and s["stage"] == "metrics"
+    assert run_eval(run, "test", "--rerun-reason", "x") == 0 and run_eval(run, "test") == 2
+    s = read_status(run / "test")
+    assert s["state"] == "failed" and s["exit_code"] == 2
+    with pytest.raises(FileNotFoundError):                              # exception path: failed, then re-raise
+        run_eval(tmp_path / "missing", "val")
+    assert read_status(tmp_path / "missing" / "val")["state"] == "failed"
+    assert "FileNotFoundError" in read_status(tmp_path / "missing" / "val")["error"]
+    # --results-root and RESULTS_ROOT map a `results/...` path
+    assert ev.resolve_run("results/01/seed1", tmp_path) == tmp_path / "01" / "seed1"
+    monkeypatch.setenv("RESULTS_ROOT", str(tmp_path / "env"))
+    assert ev.resolve_run("results/01/seed1") == tmp_path / "env" / "01" / "seed1"
+    assert ev.resolve_run(run) == run
+    monkeypatch.delenv("RESULTS_ROOT")
+    assert ev.resolve_run("results/01/seed1") == Path("results/01/seed1")
