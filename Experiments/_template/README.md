@@ -1,28 +1,37 @@
 # NN. Experiment title
 
 **Phase:** 1. Plan | 2. Design | 3. Implement and run | Done
-**Config:** `configs/NN-short-name.yaml` · **Results:** `results/NN-short-name/` · **Log:** [log.md](log.md)
+**Config:** `configs/NN-short-name.yaml` (sets `base: _base.yaml`) · **Results:** `results/NN-short-name/` · **Log:** [log.md](log.md)
+
+All shared settings come from [`_shared/design.md`](../_shared/design.md) unless stated below.
 
 ## Overview
 
-What question this experiment answers, in two or three sentences, and why it matters for the project.
+The one question this experiment answers, in two or three sentences, and why it matters.
+
+**Output:** the figure and table it produces.
 
 ## Details
 
-| Choice | Decision | Why (with source) |
+Only what differs from the shared design. Every value has a source (paper and page) or a stated reason.
+
+| Item | Value | Why |
 |---|---|---|
-| Data | | |
-| Model | | |
-| Training | | |
-| Methods compared | | |
-| Metrics | | |
-| Analysis | | |
+| Models | | |
+| Comparison | | |
+| Specific settings | | |
+
+**Steps:** numbered run order.
 
 **Open questions** (Plan phase only): numbered list, each with a recommendation.
 
 ## Expectation
 
-Hypotheses written before any run. Each states what result would support it, what would refute it, and the source it rests on.
+Exactly one hypothesis, written before any run.
+
+| Hypothesis | Basis | Refuted if |
+|---|---|---|
+| **HNN:** ... | Source or inference | A concrete, pre-stated test result |
 
 ## Outcome
 

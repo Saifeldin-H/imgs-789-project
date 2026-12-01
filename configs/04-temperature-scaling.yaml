@@ -1,0 +1,8 @@
+# Experiment 04-temperature-scaling: see Experiments/04-temperature-scaling/README.md. Draft, awaiting sign-off.
+base: _base.yaml
+experiment: 04-temperature-scaling
+output_dir: results/04-temperature-scaling
+
+train: none
+reuse: {deterministic: 01-baseline-confidence, mc_dropout: 02-mc-dropout-vs-baseline, ensemble: 03-ensemble-vs-mc-dropout}
+eval: {conditions: [clean], calibration: [none, temperature]}

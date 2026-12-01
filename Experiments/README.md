@@ -2,15 +2,24 @@
 
 One folder per experiment, numbered in the order they start: `NN-short-name/`.
 
-| # | Experiment | Phase | Status |
-|---|---|---|---|
-| 01 | [MC dropout vs deep ensemble for selective review](01-mc-dropout-vs-ensemble/) | 2. Design | Plan signed off 2026-12-01; design awaiting sign-off |
+One experiment tests one hypothesis. Settings shared by all experiments (data, split, training, scores, metrics, statistics) are in [`_shared/design.md`](_shared/design.md); each experiment's README covers only what is specific to it.
+
+| # | Experiment | Hypothesis | Trains | Phase |
+|---|---|---|---|---|
+| 01 | [Baseline confidence](01-baseline-confidence/) | A plain U-Net's entropy ranks bad masks better than chance | 1 | 1. Plan |
+| 02 | [MC dropout vs baseline](02-mc-dropout-vs-baseline/) | MC dropout adds little or nothing for selective review | 5 | 1. Plan |
+| 03 | [Ensemble vs MC dropout](03-ensemble-vs-mc-dropout/) | The ensemble beats MC dropout on Dice, NLL and AURC | 4 | 1. Plan |
+| 04 | [Temperature scaling](04-temperature-scaling/) | Scaling improves calibration, not ranking | 0 | 1. Plan |
+| 05 | [Inference cost](05-inference-cost/) | Cost is about T× (MC dropout) and M× (ensemble) | 0 | 1. Plan |
+| 06 | [Corruption robustness](06-corruption-robustness/) | The ensemble's advantage grows with severity | 0 | 1. Plan |
+
+The shared design's planning history is in [`_shared/log.md`](_shared/log.md).
 
 ## Each experiment folder holds
 
 | File | Purpose |
 |---|---|
-| `README.md` | The experiment itself: overview, details, expectation, outcome. Short and current. |
+| `README.md` | The experiment itself: overview (question and output), details (only what differs from the shared design), expectation (exactly one hypothesis), outcome. Short and current. |
 | `log.md` | Dated, append-only record of decisions, runs, failures and changes. |
 
 Data is shared, not per experiment: ISIC 2018 is downloaded once to `data/raw/`, and every experiment reads a committed split file from `data/splits/` (see [data/README.md](../data/README.md)). Code stays in `src/` and `scripts/`, run settings in `configs/<NN-short-name>.yaml`, and raw outputs in `results/<NN-short-name>/` (not in Git). The README links to them instead of copying them.
@@ -32,4 +41,4 @@ Every experiment moves through three phases. Each phase ends with saif's sign-of
 
 ## Start a new experiment
 
-Copy [`_template/`](_template/) to `NN-short-name/`, add a row to the table above, and add a step to [`Research log.md`](<../Research log.md>).
+Copy [`_template/`](_template/) to `NN-short-name/`, write down the one hypothesis it tests, add a row to the table above, and add a step to [`Research log.md`](<../Research log.md>).
