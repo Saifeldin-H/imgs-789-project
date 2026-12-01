@@ -6,9 +6,11 @@ import copy
 import csv
 import hashlib
 import json
+import os
 import platform
 import random
 import resource
+import socket
 import subprocess
 import sys
 import time
@@ -22,11 +24,13 @@ import yaml
 from torch.utils.data import DataLoader, Subset
 
 from .config import config_hash, load_config
+from .evaluate import write_done_marker
 from .data.dataset import IsicDataset, processed_dir, worker_init_fn
 from .data.transforms import build_train_transform
 from .models.losses import DiceBCELoss, build_optimizer
 from .models.mc_dropout import build_model
 from .models.unet import encoder_weights_file
+from .runstatus import write_status
 
 REPO = Path(__file__).resolve().parents[2]
 LOG_FIELDS = ["epoch", "train_loss", "val_dice", "gain", "lr", "epoch_seconds", "mps_driver_mb"]
@@ -99,6 +103,55 @@ def chip_name() -> str | None:
         return None
 
 
+def results_root(arg: str | Path | None = None) -> Path:
+    """`--results-root`, else the env var RESULTS_ROOT, else <repo>/results."""
+    r = arg or os.environ.get("RESULTS_ROOT")
+    return Path(r) if r else REPO / "results"
+
+
+def output_dir(cfg: dict[str, Any], root: str | Path | None = None) -> Path:
+    """`cfg["output_dir"]` with a leading `results/` moved under the results root."""
+    p = Path(cfg["output_dir"])
+    if not p.is_absolute() and p.parts and p.parts[0] == "results":
+        return results_root(root).joinpath(*p.parts[1:])
+    return resolve(p)
+
+
+class RunStatus:
+    """`status.json` of one run: running -> done | failed. Pass `with RunStatus(dir, command) as st:`
+    and call `st.update(progress)` at least once per epoch or stage. An exception sets state failed
+    with the error text and exit code, and is raised again. `exit_code` defaults to 1."""
+
+    def __init__(self, run_dir: str | Path, command: list[str] | str, exit_code_on_error: int = 1):
+        self.run_dir = Path(run_dir)
+        now = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        self.fields: dict[str, Any] = {
+            "command": command if isinstance(command, str) else " ".join(command),
+            "git_sha": git_sha(), "host": socket.gethostname(), "pid": os.getpid(), "start_time": now,
+            "state": "running", "exit_code": None, "last_update": now, "progress": None, "error": None}
+        self.exit_code_on_error = exit_code_on_error
+
+    def _write(self, **kw: Any) -> None:
+        self.fields.update(kw, last_update=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
+        write_status(self.run_dir, **self.fields)
+
+    def update(self, progress: Any) -> None:
+        self._write(progress=progress)
+
+    def __enter__(self) -> "RunStatus":
+        self._write()
+        return self
+
+    def __exit__(self, et, ev, tb) -> bool:
+        if et is None:
+            self._write(state="done", exit_code=0)
+        else:
+            code = getattr(ev, "exit_code", None)
+            self._write(state="failed", exit_code=code if isinstance(code, int) else self.exit_code_on_error,
+                        error=f"{et.__name__}: {ev}")
+        return False
+
+
 def resolve(path: str | Path) -> Path:
     p = Path(path)
     return p if p.is_absolute() else REPO / p
@@ -129,7 +182,7 @@ def train(cfg: dict[str, Any], seed: int, out: Path, max_epochs: int | None = No
           limit_train: int | None = None, limit_val: int | None = None,
           device_name: str | None = None, num_workers: int = 4,
           encoder_weights: str | None = "config", dropout_p: float | None = None,
-          lr: float | None = None) -> dict[str, Any]:
+          lr: float | None = None, status: "RunStatus | None" = None) -> dict[str, Any]:
     t_start = time.time()
     cfg = copy.deepcopy(cfg)
     if dropout_p is not None:
@@ -211,6 +264,8 @@ def train(cfg: dict[str, Any], seed: int, out: Path, max_epochs: int | None = No
         log_f.flush()
         print(f"epoch {epoch:3d} loss {train_loss:.4f} val_dice {val_dice:.4f} gain {int(gain)} "
               f"lr {lr:.2e} {secs:.1f}s mps_mb {mb if mb is None else round(mb)}", flush=True)
+        if status is not None:
+            status.update({"epoch": epoch, "of": max_epochs, "val_dice": val_dice, "best_val_dice": best_dice})
         if stop:
             stop_reason = "early_stop"
             break
@@ -247,6 +302,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--config", required=True)
     p.add_argument("--seed", type=int, required=True)
     p.add_argument("--out", default=None, help="default: <output_dir>/seed<N>")
+    p.add_argument("--results-root", default=None, help="default: env RESULTS_ROOT, else <repo>/results")
     p.add_argument("--max-epochs", type=int, default=None)
     p.add_argument("--limit-train", type=int, default=None)
     p.add_argument("--limit-val", type=int, default=None)
@@ -257,10 +313,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-pretrained", action="store_true", help="encoder_weights=None (tests only)")
     a = p.parse_args(argv)
     cfg = load_config(a.config)
-    out = resolve(a.out) if a.out else resolve(cfg["output_dir"]) / f"seed{a.seed}"
+    out = resolve(a.out) if a.out else output_dir(cfg, a.results_root) / f"seed{a.seed}"
     if (out / "run.json").exists():
         print(f"ERROR: {out / 'run.json'} exists; a finished run is never overwritten.", file=sys.stderr)
         return 2
-    train(cfg, a.seed, out, a.max_epochs, a.limit_train, a.limit_val, a.device, a.num_workers,
-          None if a.no_pretrained else "config", a.dropout_p, a.lr)
+    with RunStatus(out, [sys.executable, *sys.argv] if argv is None else ["train", *argv]) as st:
+        train(cfg, a.seed, out, a.max_epochs, a.limit_train, a.limit_val, a.device, a.num_workers,
+              None if a.no_pretrained else "config", a.dropout_p, a.lr, st)
+        write_done_marker(out, "train", {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "git_sha": git_sha(),
+                                         "inputs_sha256": {}})
     return 0
