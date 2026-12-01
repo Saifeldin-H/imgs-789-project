@@ -22,6 +22,16 @@ This project compares deterministic U-Net confidence, Monte Carlo (MC) dropout, 
 | [`presentation/`](presentation/) | Final presentation |
 | [`report/`](report/) | Final report LaTeX source |
 
+## Set up
+
+Python 3.12 and every package are installed by `uv`. The environment is `.venv/` in this folder (not in Git). `uv.lock` and `.python-version` are committed.
+
+```sh
+brew install uv
+uv sync --frozen
+uv run --frozen pytest -q
+```
+
 ## Workflow phases
 
 1. **Experiment:** prepare the data in `data/`, implement `src/uncertainty_seg/`, define runs in `configs/`, and run them with `scripts/`. Outputs go to `results/`.
