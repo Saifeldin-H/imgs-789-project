@@ -36,19 +36,7 @@ from ..evaluation.selective import coverage_index
 from ..guard import TestGuard, TestSetLocked, open_split
 from ..predictors import get_predictor, load_prediction
 from ..predictors.base import Prediction
-try:  # stream A owns runstatus.py (branch exp01/steps-12-15)
-    from ..runstatus import write_status
-except ImportError:  # TEMPORARY local copy until A's runstatus commit is cherry-picked; then delete this block
-    def write_status(run_dir, **fields):
-        d = Path(run_dir)
-        d.mkdir(parents=True, exist_ok=True)
-        f = d / "status.json"
-        st = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
-        st.update(fields)
-        tmp = d / ".status.json.tmp"
-        tmp.write_text(json.dumps(st, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.replace(tmp, f)
-        return st
+from ..runstatus import write_status
 
 METHODS = ("deterministic", "mc_dropout", "ensemble")
 BASE, OTHER = "deterministic", "ensemble"  # H06 gap = AURC(baseline) - AURC(ensemble)
@@ -60,16 +48,17 @@ EXP = "06-corruption-robustness"
 @contextlib.contextmanager
 def tracked(run_dir: str | Path, stage: str):
     """status.json: running at start, then done (exit 0) or failed (error text, exit code)."""
-    now = lambda: time.strftime("%Y-%m-%dT%H:%M:%S%z")  # noqa: E731
-    write_status(run_dir, command=sys.argv, git_sha=git_sha(), host=socket.gethostname(), pid=os.getpid(),
-                 start_time=now(), state="running", exit_code=None, error=None, stage=stage, last_update=now())
+    # Fresh identity fields: one status.json is shared by the three stages of this experiment.
+    write_status(run_dir, command=" ".join(sys.argv), git_sha=git_sha(), host=socket.gethostname(),
+                 pid=os.getpid(), start_time=time.strftime("%Y-%m-%dT%H:%M:%S%z"), state="running",
+                 exit_code=None, error=None, stage=stage)
     try:
         yield
     except BaseException as e:  # noqa: BLE001 - record every failure, then re-raise
         code = 2 if isinstance(e, TestSetLocked) else (e.code if isinstance(e, SystemExit) and isinstance(e.code, int) else 1)
-        write_status(run_dir, state="failed", exit_code=code, error=f"{type(e).__name__}: {e}", last_update=now())
+        write_status(run_dir, state="failed", exit_code=code, error=f"{type(e).__name__}: {e}")
         raise
-    write_status(run_dir, state="done", exit_code=0, stage=stage, last_update=now())
+    write_status(run_dir, state="done", exit_code=0, stage=stage)
 
 
 # ---------------------------------------------------------------- small helpers
@@ -377,7 +366,7 @@ def _test(cfg: dict, results_root, rerun_reason, device, B, predictor_factory) -
     for name, cond in plan:
         cond_rows: list[dict] = []
         summary["conditions"][name] = {}
-        write_status(paths.out, last_update=time.strftime("%Y-%m-%dT%H:%M:%S%z"), stage=f"test:{name}", conditions_done=len(summary["conditions"]) - 1,
+        write_status(paths.out, stage=f"test:{name}", conditions_done=len(summary["conditions"]) - 1,
                      conditions_total=len(plan))
         for m in METHODS:
             if cond is None:  # clean: saved test logits of experiments 01-03
