@@ -13,7 +13,7 @@ from uncertainty_seg.config import load_config
 from uncertainty_seg.data.dataset import IMAGENET_MEAN, IMAGENET_STD, IsicDataset
 from uncertainty_seg.evaluation import selective
 from uncertainty_seg.experiments import e06
-from uncertainty_seg.guard import TestSetLocked
+from uncertainty_seg.guard import TestGuard, TestSetLocked, open_split
 from uncertainty_seg.predictors.base import Prediction, save_prediction
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -102,7 +102,12 @@ def env(tmp_path, monkeypatch):
     dirs = {"deterministic": res / "01-baseline-confidence/seed1",
             "mc_dropout": res / "02-mc-dropout-vs-baseline/p0.5/seed1",
             "ensemble": res / "03-ensemble-vs-mc-dropout/ensemble_m3"}
-    ds = {p: IsicDataset(split, p, processed_dir_of(root)) for p in ("val", "test")}
+    fz = tmp_path / "fixture_frozen.json"
+    fz.write_text("{}")
+    fixture_guard = TestGuard([fz], tmp_path / "fixture_lock.json")  # own lock, not the stage lock
+    fixture_guard.acquire(None, {})
+    ds = {p: open_split(split, p, processed_dir_of(root), fixture_guard if p == "test" else None)
+          for p in ("val", "test")}
     for k, (m, d) in enumerate(dirs.items()):
         (d / "best.pt").parent.mkdir(parents=True, exist_ok=True)
         (d / "best.pt").write_bytes(b"x")
