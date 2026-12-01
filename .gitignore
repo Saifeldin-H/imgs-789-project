@@ -1,6 +1,5 @@
-# macOS and local worktrees
+# macOS
 .DS_Store
-/.worktrees/
 
 # Python environments, caches, and notebook state
 .venv/

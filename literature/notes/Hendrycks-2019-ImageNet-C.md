@@ -2,7 +2,7 @@
 
 **Dan Hendrycks and Thomas Dietterich.** "Benchmarking Neural Network Robustness to Common Corruptions and Perturbations." ICLR 2019. arXiv:1903.12261v1. Key: `hendrycks2019corruptions`.
 
-**Evidence scope.** Read on 2026-12-01 from the arXiv HTML rendering of v1 (PDF not downloadable from the cloud), plus the authors' reference code `ImageNet-C/imagenet_c/imagenet_c/corruptions.py` in github.com/hendrycks/robustness (master, read 2026-12-01). Locators are section numbers or code functions.
+**Evidence scope.** Read on 2026-12-01 from the arXiv HTML rendering of v1 (the PDF could not be downloaded), plus the authors' reference code `ImageNet-C/imagenet_c/imagenet_c/corruptions.py` in github.com/hendrycks/robustness (master, read 2026-12-01). Locators are section numbers or code functions.
 
 ## What the paper shows
 
