@@ -6,7 +6,7 @@ One experiment tests one hypothesis. Settings shared by all experiments (data, s
 
 | # | Experiment | Hypothesis | Trains | Phase | Issue |
 |---|---|---|---|---|---|
-| 01 | [Baseline confidence](01-baseline-confidence/) | A plain U-Net's entropy ranks bad masks better than chance | 1 | 1. Plan | [#9](https://github.com/Saifeldin-H/imgs-789-project/issues/9) |
+| 01 | [Baseline confidence](01-baseline-confidence/) | A plain U-Net's entropy ranks bad masks better than chance | 1 | 3. Implement and run | [#9](https://github.com/Saifeldin-H/imgs-789-project/issues/9) |
 | 02 | [MC dropout vs baseline](02-mc-dropout-vs-baseline/) | MC dropout adds little or nothing for selective review | 5 | 1. Plan | [#10](https://github.com/Saifeldin-H/imgs-789-project/issues/10) |
 | 03 | [Ensemble vs MC dropout](03-ensemble-vs-mc-dropout/) | The ensemble beats MC dropout on Dice, NLL and AURC | 4 | 1. Plan | [#11](https://github.com/Saifeldin-H/imgs-789-project/issues/11) |
 | 04 | [Temperature scaling](04-temperature-scaling/) | Scaling improves calibration, not ranking | 0 | 1. Plan | [#12](https://github.com/Saifeldin-H/imgs-789-project/issues/12) |
