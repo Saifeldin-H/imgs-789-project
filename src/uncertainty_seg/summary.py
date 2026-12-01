@@ -26,7 +26,7 @@ from typing import Any
 from .runstatus import write_status
 
 REPO = Path(__file__).resolve().parents[2]
-DEFAULT_RESULTS_ROOT = Path("/Users/saif/datasets/imgs-789-results")
+DEFAULT_RESULTS_ROOT = REPO / "results"
 
 # Experiment key -> (dir under the results root with test/headline.json, figures dir, hypothesis)
 EXPERIMENTS: dict[str, tuple[str, str, str]] = {
@@ -174,7 +174,7 @@ def write_summary(root: Path) -> Path:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Write summary/summary.json and summary/figures/*.png")
     ap.add_argument("--results-root", default=None,
-                    help=f"default: env RESULTS_ROOT, else {DEFAULT_RESULTS_ROOT}")
+                    help="default: env RESULTS_ROOT, else <repo>/results")
     a = ap.parse_args(argv)
     root = Path(a.results_root or os.environ.get("RESULTS_ROOT") or DEFAULT_RESULTS_ROOT)
     sdir = root / "summary"
