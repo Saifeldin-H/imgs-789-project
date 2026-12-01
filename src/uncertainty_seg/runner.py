@@ -1,7 +1,8 @@
 """Overnight runner: every training and evaluation stage of experiments 01-06, in sequence (plan part 3, 5.1, 5.2).
 
 Start for the night (detached, under `caffeinate -i`, survives the end of the shell or chat):
-    uv run --frozen python scripts/run_all.py --detach --allow-test --deadline 08:00
+    RESULTS_ROOT=<results root> ISIC_DATA_ROOT=<data root> \
+        uv run --frozen python scripts/run_all.py --detach --allow-test --deadline 08:00 --backup-dir <backup dir>
 
 Rules:
 - Each stage runs as its own child process in its own session (`start_new_session=True`, stdin closed). stdout and
@@ -35,9 +36,8 @@ from typing import Any, Callable, Literal
 from .runstatus import is_stale, read_status
 
 REPO = Path(__file__).resolve().parents[2]
-DEFAULT_RESULTS_ROOT = Path("/Users/saif/datasets/imgs-789-results")
-DEFAULT_DATA_ROOT = Path("/Users/saif/datasets/isic2018")
-DEFAULT_BACKUP_DIR = Path("/Users/saif/Documents/ai-documents/imgs-789-project/backups/results")
+DEFAULT_RESULTS_ROOT = REPO / "results"                        # the night run sets RESULTS_ROOT outside the repo
+DEFAULT_BACKUP_DIR = Path.home() / "imgs-789-results-backup"    # else env RESULTS_BACKUP_DIR or --backup-dir
 STALE_MINUTES = 10.0
 TRAIN_RETRIES = 1                 # a training stage runs at most 1 + TRAIN_RETRIES times
 DEFAULT_TRAIN_MIN = 20.0          # before any run.json exists; 01 seed 1 measured 18.3 min (46 epochs x 23 s)
@@ -124,7 +124,7 @@ class Ctx:
     """Paths and settings that the stage commands need."""
     root: Path
     config_dir: Path = REPO / "configs"
-    data_root: Path = DEFAULT_DATA_ROOT
+    data_root: Path | None = None     # None: env ISIC_DATA_ROOT as is, else data.root of the configs
     device: str | None = "mps"
     python: str = sys.executable
     backup_dir: Path = DEFAULT_BACKUP_DIR
@@ -151,7 +151,9 @@ class Ctx:
 
     def env(self) -> dict[str, str]:
         e = dict(os.environ)
-        e.update({"RESULTS_ROOT": str(self.root), "ISIC_DATA_ROOT": str(self.data_root), "PYTHONUNBUFFERED": "1"})
+        e.update({"RESULTS_ROOT": str(self.root), "PYTHONUNBUFFERED": "1"})
+        if self.data_root is not None:
+            e["ISIC_DATA_ROOT"] = str(self.data_root)
         return e
 
 
@@ -706,16 +708,20 @@ def preflight(ctx: Ctx, min_free_gb: float = MIN_FREE_GB, require_clean: bool = 
             problems.append("git status --porcelain is not empty (commit or remove the changes first)")
     from .config import load_config
     from .data.dataset import processed_dir
+    data_root = ctx.data_root
     try:
         cfg = load_config(ctx.config_dir / CONFIGS["01"])
         split = Path(cfg["data"]["split_file"])
         split = split if split.is_absolute() else REPO / split
         if not split.is_file():
             problems.append(f"split file missing: {split}")
+        if data_root is None:
+            data_root = Path(cfg["data"]["root"])
+            data_root = data_root if data_root.is_absolute() else REPO / data_root
     except (OSError, KeyError, ValueError) as e:
         problems.append(f"cannot read {ctx.config_dir / CONFIGS['01']}: {e}")
-    if not processed_dir(ctx.data_root).is_dir():
-        problems.append(f"processed data missing: {processed_dir(ctx.data_root)}")
+    if data_root is not None and not processed_dir(data_root).is_dir():
+        problems.append(f"processed data missing: {processed_dir(data_root)} (set ISIC_DATA_ROOT or --data-root)")
     probe = ctx.root
     while not probe.exists() and probe != probe.parent:
         probe = probe.parent
@@ -787,11 +793,11 @@ def backup_main(argv: list[str]) -> int:
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="run_all.py", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--results-root", default=None, help=f"default: env RESULTS_ROOT, else {DEFAULT_RESULTS_ROOT}")
-    ap.add_argument("--data-root", default=None, help=f"default: env ISIC_DATA_ROOT, else {DEFAULT_DATA_ROOT}")
+    ap.add_argument("--results-root", default=None, help="default: env RESULTS_ROOT, else <repo>/results")
+    ap.add_argument("--data-root", default=None, help="default: env ISIC_DATA_ROOT, else data.root of the configs")
     ap.add_argument("--config-dir", default=str(REPO / "configs"), help="configs for every stage (dry runs only)")
     ap.add_argument("--device", choices=["mps", "cpu"], default="mps")
-    ap.add_argument("--backup-dir", default=str(DEFAULT_BACKUP_DIR))
+    ap.add_argument("--backup-dir", default=None, help="default: env RESULTS_BACKUP_DIR, else ~/imgs-789-results-backup")
     ap.add_argument("--plan", action="store_true", help="print the stages, done or pending, and the projected end")
     ap.add_argument("--only", default=None, help="run one stage (its needs must be done)")
     ap.add_argument("--deadline", default=None, help="HH:MM local; do not start a stage that would end later")
@@ -803,9 +809,10 @@ def parser() -> argparse.ArgumentParser:
 
 def make_ctx(a: argparse.Namespace) -> Ctx:
     root = Path(a.results_root or os.environ.get("RESULTS_ROOT") or DEFAULT_RESULTS_ROOT).expanduser().resolve()
-    data = Path(a.data_root or os.environ.get("ISIC_DATA_ROOT") or DEFAULT_DATA_ROOT).expanduser()
-    return Ctx(root=root, config_dir=Path(a.config_dir).resolve(), data_root=data, device=a.device,
-               backup_dir=Path(a.backup_dir).expanduser())
+    data = a.data_root or os.environ.get("ISIC_DATA_ROOT")
+    backup_dir = Path(a.backup_dir or os.environ.get("RESULTS_BACKUP_DIR") or DEFAULT_BACKUP_DIR).expanduser()
+    return Ctx(root=root, config_dir=Path(a.config_dir).resolve(), data_root=Path(data).expanduser() if data else None,
+               device=a.device, backup_dir=backup_dir)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -828,7 +835,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if a.detach:
         return launch_detached(argv, ctx.root)
-    os.environ["RESULTS_ROOT"], os.environ["ISIC_DATA_ROOT"] = str(ctx.root), str(ctx.data_root)
+    os.environ["RESULTS_ROOT"] = str(ctx.root)
+    if ctx.data_root is not None:
+        os.environ["ISIC_DATA_ROOT"] = str(ctx.data_root)
     print(f"runner pid {os.getpid()} git {git_sha()} results {ctx.root}", flush=True)
     return runner.run()
 
