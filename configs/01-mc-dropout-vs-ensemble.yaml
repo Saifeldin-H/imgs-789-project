@@ -1,6 +1,7 @@
 # Experiment 01: MC dropout vs deep ensemble for selective review.
 # Design draft (2026-12-01), awaiting sign-off. Rationale and sources for every value:
 # Experiments/01-mc-dropout-vs-ensemble/README.md, "Design specification" (D1-D10).
+# Every value there has a cited source or a stated reason.
 experiment: 01-mc-dropout-vs-ensemble
 output_dir: results/01-mc-dropout-vs-ensemble
 
@@ -11,13 +12,12 @@ data:                                   # D1
   split_sizes: {train: 1500, val: 547, test: 547}
   image_size: 256
   normalize: imagenet
-  augment:                              # excludes noise, blur, contrast, brightness (report must say so)
+  augment:                              # geometric only (Kutlu 2026 p.8); no appearance changes (report must say so)
     hflip_p: 0.5
     vflip_p: 0.5
-    rotate_deg: 20
-    scale: [0.9, 1.1]
-    hue: 0.02
-    saturation: 0.1
+    rotate90: true
+    affine: {scale: [0.8, 1.2], rotate_deg: 30, shear_deg: 10}
+    elastic: true
 
 model:                                  # D2
   arch: unet
@@ -32,12 +32,13 @@ train:                                  # D2
   loss: {dice: 0.5, bce: 0.5}
   optimizer: adam
   lr: 1.0e-4
-  weight_decay: 1.0e-5
+  weight_decay: 1.0e-4
   batch_size: 16
   max_epochs: 100
   lr_plateau: {factor: 0.5, patience: 5}
   early_stop_patience: 15
   select_on: val_dice                   # one deterministic pass for every model
+  mc_dropout_lr_fallback: 1.0e-5        # only if MC dropout val Dice trails by > 0.01 (Czolbe 2021 p.6); logged
 
 methods:
   deterministic:                        # D4: ensemble member seed 1
@@ -82,9 +83,9 @@ metrics:                                # D8
   mask: [dice, iou, hd95_px, failure_iou_lt_0.65]
   calibration: {metrics: [nll, brier, ece], ece_bins: 15, regions: [image, ref_union_pred_bbox_dilate10]}
   selective: {primary: aurc, coverage_points: [0.8, 0.9], references: [random, oracle], fixed_threshold_coverage: 0.8}
-  cost: {timing_batch: 16, warmup_batches: 10}
+  cost: {timing_batches: [1, 16], warmup_batches: 10}
 
 statistics:                             # D9
-  bootstrap_resamples: 2000
+  bootstrap_resamples: 10000
   bootstrap_unit: original_image_id
   ci: 0.95

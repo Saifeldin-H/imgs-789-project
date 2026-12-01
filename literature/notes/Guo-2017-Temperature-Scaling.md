@@ -7,7 +7,7 @@
 ## What the paper shows
 
 - **Modern networks are miscalibrated.** Depth, width, weight decay and Batch Normalization affect calibration (Abstract; Section 3, Figure 2).
-- **ECE definition.** Expected Calibration Error partitions predictions into M equal-width confidence bins and takes the bin-size-weighted average of |accuracy − confidence| (Section 2, Eq. 2 onward; credited to Naeini et al. 2015).
+- **ECE definition.** Expected Calibration Error partitions predictions into M equal-width confidence bins and takes the bin-size-weighted average of |accuracy − confidence| (Section 2, Eq. 2 onward; credited to Naeini et al. 2015). All reported ECE values use **M = 15 bins** (Section 5, Table 1 caption).
 - **Temperature scaling.** A single scalar T > 0 divides the logits; T is fit by minimising NLL on the **validation** set. Because T does not change the argmax, accuracy is unchanged (Section 4.2).
 - **Effectiveness.** Temperature scaling outperforms the other calibration methods on the vision tasks and is comparable on NLP; vector scaling learns nearly constant entries, i.e. collapses to temperature scaling (Section 5).
 - Binary Platt scaling, of which temperature scaling is a one-parameter variant, is in Section 4.1.

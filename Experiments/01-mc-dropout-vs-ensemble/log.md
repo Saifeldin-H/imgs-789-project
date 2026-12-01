@@ -22,3 +22,17 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 - **Sources added:** `guo2017calibration`, `geifman2017selective`, `hendrycks2019corruptions` were added to the bibliography, with notes in `literature/notes/`. The cloud and the Mac shell could not download the PDFs (proxy 403), so they were read as arXiv HTML in the browser and are cited by section. ImageNet-C parameters were taken from the authors' reference code on GitHub.
 - **Result:** Design specification D1–D10 added to the README; [config](../../configs/01-mc-dropout-vs-ensemble.yaml) written. H3's basis now also cites Geifman (SR ≈ or > MC dropout for selection); the hypothesis itself is unchanged.
 - **Next:** saif signs off the design; then implementation, starting with the data script and the baseline run.
+
+### 2026-12-01: Every design value given a source or reason
+
+- **What:** saif asked for a cited reason behind every number. Searched the nine local PDFs (pdftotext) and the three arXiv texts, then rewrote D1–D10 as tables with a "Why" column.
+- **Changed values** (to follow a source rather than my guess):
+  - Augmentation now uses Kutlu's geometric set (flips, 90° rotation, scale 0.8–1.2, ±30°, shear ±10°, elastic) with no colour jitter.
+  - Weight decay changed from 1e-5 to 1e-4 (Kutlu; Gal's objective includes L2).
+  - Bootstrap resamples changed from 2,000 to 10,000 (Kutlu).
+  - Timing now at batch 1 (Kutlu) and batch 16.
+  - ECE M = 15 confirmed from Guo Table 1.
+- **New caution:** Czolbe found a 1e-5 learning rate better for skin-lesion MC dropout (p. 6). Kept 1e-4 for all methods, with a logged 1e-5 fallback if MC dropout's validation Dice trails by more than 0.01.
+- **Still reason-only (no paper fixes the value):**
+  - normalisation statistics, fp32, scheduler patience 5, early stopping 15, the 1% T rule, the ±5 px boundary band, unscaled blur, the illumination ramp, the 10 px box margin, and the empty-mask conventions.
+  - Each has a written reason in the README.
