@@ -26,7 +26,7 @@ flowchart LR
 
 ## Details
 
-The plan tables below were signed off on 2026-12-01; the exact values are in the [design specification](#design-specification). "Source finding" means a paper reports it; "inference" is my reasoning from sources; "project decision" is a choice the sources do not settle. Paper notes are linked once in the [source key](#source-key).
+The plan tables below were signed off on 2026-12-01. Where a plan value and the [design specification](#design-specification) differ, the design specification is current. "Source finding" means a paper reports it; "inference" is my reasoning from sources; "project decision" is a choice the sources do not settle. Paper notes are linked once in the [source key](#source-key).
 
 ### Data
 
@@ -44,7 +44,7 @@ The plan tables below were signed off on 2026-12-01; the exact values are in the
 |---|---|---|
 | Backbone | U-Net decoder with an ImageNet-pretrained ResNet34 encoder, padded convolutions. Same for all methods. | Source finding: U-Net's skip connections suit precise biomedical masks from few images [`ronneberger2015unet`, pp. 2–7]. A pretrained, padded encoder is an adaptation, not the original U-Net, so it must be stated [lit review §2.2]. Kutlu et al. hold one encoder fixed across all baselines [`kutlu2026uncerkan`, pp. 8, 12], which is the control we copy. |
 | Loss | Dice + BCE, equal weights, identical for every method. | Source finding: Kutlu et al. use equal BCE + Dice [`kutlu2026uncerkan`, pp. 6–8]. Mehrtash et al. show the loss changes calibration, and neither loss wins on every metric [`mehrtash2020calibration`, pp. 6–7, 12]. Inference: so hold the loss fixed and fix calibration afterwards with temperature scaling, rather than let the loss differ between methods. |
-| Training augmentation | Flips, rotations, scale, mild colour jitter. **Exclude** noise, blur, contrast and brightness changes. | Inference: Kutlu et al. trained with noise and blur augmentation [`kutlu2026uncerkan`, p. 8], which blurs the line between "seen" and "shifted" data. Excluding our four test corruptions keeps them a true shift. saif approved this (2026-12-01). **The report must state that these four corruptions were excluded from training augmentation.** |
+| Training augmentation | Geometric only (Kutlu's set, see D1). **Exclude** noise, blur, contrast, brightness and colour changes. | Inference: Kutlu et al. trained with noise and blur augmentation [`kutlu2026uncerkan`, p. 8], which blurs the line between "seen" and "shifted" data. Excluding our four test corruptions keeps them a true shift. saif approved this (2026-12-01). **The report must state that these four corruptions were excluded from training augmentation.** |
 | Optimiser | Adam, early stopping on validation Dice. Exact values in Design. | Source finding: Czolbe et al. use Adam with early stopping on validation [`czolbe2021useful`, pp. 6–7]. |
 
 ### Methods compared
@@ -79,7 +79,7 @@ The plan tables below were signed off on 2026-12-01; the exact values are in the
 | Group | Proposal | Why |
 |---|---|---|
 | Mask accuracy | Dice, IoU, HD95 in pixels, and the share of masks with IoU < 0.65. | Source finding: the 0.65 failure rule is the ISIC 2018 challenge convention [`codella2019isic`, p. 10]. It is not a clinical safety threshold [lit review §2.1]. |
-| Calibration | NLL, Brier, ECE (15 equal-width bins) and reliability diagrams, over the whole image and over a dilated predicted-foreground region. | Source finding: Mehrtash et al. evaluate a foreground region to stop background pixels dominating [`mehrtash2020calibration`, p. 7]. |
+| Calibration | NLL, Brier, ECE (15 equal-width bins) and reliability diagrams, over the whole image and over a dilated foreground box (see D8). | Source finding: Mehrtash et al. evaluate dilated foreground boxes to stop background pixels dominating [`mehrtash2020calibration`, pp. 6–7]. |
 | Selective review | Risk–coverage curves with risk = mean (1 − Dice) of accepted images; area under the curve; risk at 80% and 90% coverage; random and oracle references. | Research question definitions. Source finding: coverage and selective risk definitions, and the risk–coverage curve as the full performance profile [`geifman2017selective`, §2, Eq. 1]. |
 | Statistics | Paired bootstrap over test images, keeping all corrupted copies of an image together. Training-seed spread reported separately. | Research question controls [lit review §4.4]. |
 | Cost | Training time, inference ms per image, peak memory, storage. Same hardware and batch size. | Source finding: reported latency differs sharply by method, e.g. 136.82 ms MC dropout vs 23.05 ms for a 3-model ensemble, under that paper's own protocol [`kutlu2026uncerkan`, p. 18, Table 12]. |
@@ -109,109 +109,118 @@ Hardware: saif's M5 Pro, 24 GB unified memory, PyTorch MPS backend. At 256 × 25
 
 ## Design specification
 
-Draft for sign-off. Every value here is mirrored in the [config](../../configs/01-mc-dropout-vs-ensemble.yaml). Values marked † are project decisions with no direct source; changing them later needs a log entry.
+Draft for sign-off. Every value has a reason. **Source** means a paper used or reports this value (page or section given). **Reason** means no paper fixes the value, and the row explains why it is sensible. All values are mirrored in the [config](../../configs/01-mc-dropout-vs-ensemble.yaml). Any later change needs a log entry.
 
 ### D1. Data and split
 
-- **Images:** ISIC 2018 Task 1 training set, 2,594 images with masks [`codella2019isic`, pp. 2–4], stored once in `data/raw/`.
-- **Split:** sort image IDs, shuffle with seed 42, take 1,500 / 547 / 547 [`czolbe2021useful`, p. 5]. Saved to `data/splits/isic2018_seed42.csv` before any training.
-- **Preprocessing:** image resized to 256 × 256 with bilinear interpolation; mask with nearest-neighbour, then binarised at 0.5 [`czolbe2021useful`, p. 5]. Inputs normalised with ImageNet mean and std, because the encoder was pretrained on ImageNet.†
-- **Training augmentation:** horizontal and vertical flips (p = 0.5 each), rotation ±20°, scale 0.9–1.1, hue ±0.02 and saturation ±0.1.† No noise, blur, contrast or brightness.
+| Setting | Value | Why |
+|---|---|---|
+| Images | ISIC 2018 Task 1 training set, 2,594 images with masks, stored once in `data/raw/` | Source: the only Task 1 set with released masks at challenge time [`codella2019isic`, pp. 2–4]. |
+| Split sizes | 1,500 / 547 / 547 | Source: same sizes as Czolbe et al. on ISIC 2018 [`czolbe2021useful`, p. 5], the closest prior comparison of these methods. |
+| Split seed | 42, applied to sorted image IDs | Source: Kutlu & Çolak split ISIC 2018 with seed 42 [`kutlu2026uncerkan`, p. 8]. Reason: the value itself is arbitrary; what matters is that it is fixed and recorded before training. |
+| Resolution | 256 × 256; image bilinear, mask nearest-neighbour then binarised at 0.5 | Source: both ISIC comparators use 256 × 256 [`czolbe2021useful`, p. 5; `kutlu2026uncerkan`, p. 8]. Reason: nearest-neighbour keeps the mask binary. |
+| Normalisation | ImageNet mean and std | Reason: the encoder was pretrained on ImageNet-normalised inputs, so the same statistics keep its features meaningful. Kutlu used ISIC-specific statistics instead [`kutlu2026uncerkan`, p. 8]; either is defensible, and this one needs no statistics computed from our data. |
+| Geometric augmentation | Horizontal and vertical flips; random 90° rotation; affine (scale 0.8–1.2, rotation ±30°, shear ±10°); elastic deformation | Source: exactly Kutlu's geometric set on ISIC 2018 [`kutlu2026uncerkan`, p. 8]. Elastic deformation is the key augmentation for small biomedical datasets in U-Net [`ronneberger2015unet`, p. 3]. |
+| Appearance augmentation | **None** (no noise, blur, colour jitter, contrast or brightness changes; no coarse dropout) | Kutlu trained with blur, noise and colour jitter [`kutlu2026uncerkan`, p. 8]. Reason: those overlap our four test corruptions, so excluding them keeps the corrupted test sets a true shift. Approved by saif on 2026-12-01; **the report must state it.** |
 
 ### D2. Model and training (identical for every model)
 
-- **Network:** U-Net with an ImageNet ResNet34 encoder (`segmentation_models_pytorch`), decoder channels 256-128-64-32-16, one output logit per pixel [`ronneberger2015unet`; `kutlu2026uncerkan`, pp. 8, 12].
-- **Loss:** 0.5 · soft Dice + 0.5 · BCE [`kutlu2026uncerkan`, pp. 6–8].
-- **Optimiser:** Adam, learning rate 1e-4 [`czolbe2021useful`, pp. 6–7], weight decay 1e-5†, batch size 16†, fp32 on MPS†.
-- **Schedule:** up to 100 epochs; learning rate halved after 5 epochs without validation-Dice gain†; early stopping after 15†. Czolbe stopped after 10 [`czolbe2021useful`, pp. 6–7]. The checkpoint with the best validation Dice is kept.
-- **Validation during training:** one deterministic pass for every model, including MC dropout, so early stopping is the same for all methods.†
+| Setting | Value | Why |
+|---|---|---|
+| Network | U-Net, ImageNet ResNet34 encoder (`segmentation_models_pytorch`), one output logit | Source: U-Net architecture [`ronneberger2015unet`, p. 2]. A shared pretrained encoder across all compared methods follows Kutlu's control [`kutlu2026uncerkan`, pp. 8, 12]. |
+| Decoder channels | 256-128-64-32-16 | Source: halving the channels at each up-sampling step follows U-Net's expanding path [`ronneberger2015unet`, p. 2, Fig. 1]. Reason: this is also the library default, so others can reproduce it. |
+| Loss | 0.5 · soft Dice + 0.5 · BCE | Source: equal BCE and Dice weights on ISIC 2018 [`kutlu2026uncerkan`, pp. 6–8]. |
+| Optimiser, learning rate | Adam, 1e-4 for every model | Source: Czolbe used Adam at 1e-4 [`czolbe2021useful`, p. 6]. **Caution:** Czolbe found 1e-5 better for skin-lesion MC dropout (same page). Reason for 1e-4 anyway: one learning rate for every method keeps optimisation identical. If MC dropout's validation Dice trails the deterministic model by more than 0.01, one extra run at 1e-5 is allowed and logged. |
+| Weight decay | 1e-4 | Source: Kutlu used 1e-4 [`kutlu2026uncerkan`, p. 8]. Gal & Ghahramani show the L2 weight-decay term is part of the objective that makes dropout approximate Bayesian inference [`gal2016dropout`, p. 3], so it should not be zero. |
+| Batch size | 16 | Source: Czolbe used 16 for ISIC 2018 in their active-learning experiments [`czolbe2021useful`, p. 9]; Kutlu used 8 [`kutlu2026uncerkan`, p. 8]. Reason: 16 fits comfortably in 24 GB at 256 × 256. |
+| Precision | fp32 | Kutlu used mixed precision on CUDA [`kutlu2026uncerkan`, p. 8]. Reason: mixed precision on Apple MPS is less mature, and calibration metrics are sensitive to small numerical differences, so fp32 avoids a confound. |
+| LR schedule | Halve the LR after 5 epochs without validation-Dice gain | Source: Mehrtash reduced the LR by a factor of 0.5–0.8 on validation plateaus [`mehrtash2020calibration`, p. 5]. Reason: patience 5 allows two reductions before early stopping triggers. |
+| Early stopping | Stop after 15 epochs without gain; cap 100 epochs; keep the best validation-Dice checkpoint | Source: Czolbe stopped after 10 [`czolbe2021useful`, p. 6], Kutlu after 50 [`kutlu2026uncerkan`, p. 8]. Mehrtash kept the best validation-Dice checkpoint [`mehrtash2020calibration`, p. 5]. Reason: 15 is ten plus room for the LR reductions. If a run reaches the 100-epoch cap, it is logged and extended. |
+| Validation during training | One deterministic pass for every model, including MC dropout | Reason: the same stopping rule for every method, and 20 passes per epoch would make MC dropout training about 20 times slower to validate. |
 
 ### D3. MC dropout
 
-- **Placement:** element-wise (Bernoulli) dropout on the encoder output (bottleneck) and after each of the five decoder blocks. Element-wise rather than channel-wise follows Gal's per-unit Bernoulli masks [`gal2016dropout`, pp. 3–4]. Concentrating it in the deepest layers echoes Mehrtash's innermost placement [`mehrtash2020calibration`, p. 6].†
-- **Inference:** `model.eval()`, then only the dropout modules are switched to train mode; batch norm uses running statistics [lit review §2.3].
-- **Rate:** train p ∈ {0.1, 0.3, 0.5} with seed 1. Pick the p with the lowest validation NLL of the T = 20 mean prediction (before temperature scaling). Then train seeds 2 and 3 at that p.
-- **Passes:** on validation, with the chosen p, compute NLL and Dice for T ∈ {1, 2, 5, 10, 20, 30, 50}. Fix T as the smallest value whose NLL is within 1% of the T = 50 value.† T is frozen before the test set is touched.
+| Setting | Value | Why |
+|---|---|---|
+| Dropout type | Element-wise Bernoulli | Source: the Bayesian interpretation uses per-unit Bernoulli masks [`gal2016dropout`, pp. 3–4]. |
+| Placement | Bottleneck (encoder output) and after each of the 5 decoder blocks | Source: Mehrtash put dropout in the innermost encoder and decoder layers [`mehrtash2020calibration`, p. 6]; Kutlu put it in decoder stages [`kutlu2026uncerkan`, p. 18]. Reason: the encoder stays pretrained and untouched, so the stochastic part is the part we train. |
+| Inference mode | `eval()`, then only the dropout modules switched back to train mode; batch norm uses running statistics | Source: project rule [lit review §2.3]. Reason: batch statistics would make predictions depend on the other images in the batch. |
+| Rate grid | p ∈ {0.1, 0.3, 0.5} | Source: these span every published choice here: 0.5 [`czolbe2021useful`, p. 7; `mehrtash2020calibration`, p. 6] and 0.3 [`kutlu2026uncerkan`, p. 14]; 0.1 is Gal's lower range [`gal2016dropout`, p. 5]. |
+| Rate selection | Lowest validation NLL of the T = 20 mean prediction, seed 1, before temperature scaling | Source: Czolbe also searched the dropout rate and selected it on validation data [`czolbe2021useful`, p. 7]. NLL is a proper scoring rule for predictive probabilities [`lakshminarayanan2017ensembles`, pp. 1, 3]. T = 20 matches Kutlu [`kutlu2026uncerkan`, p. 14]. |
+| Seeds | 1 (from the sweep), plus 2 and 3 | Reason: three seeds give a seed spread at a cost of two extra runs (research question: "Repeat independent training seeds"). |
+| Passes T | Smallest T in {1, 2, 5, 10, 20, 30, 50} whose validation NLL is within 1% of the T = 50 value | Source: published T values are 16, 20 and 50 [`czolbe2021useful`, p. 7; `kutlu2026uncerkan`, p. 14; `mehrtash2020calibration`, p. 6], and Gal gives no rule for choosing T [`gal2016dropout`, p. 5]. Reason: 50 is the largest published value, so it is the reference. A 1% NLL gap is smaller than the differences between methods that Mehrtash reports [`mehrtash2020calibration`, p. 7], so a smaller T loses nothing that matters. |
 
 ### D4. Deep ensemble and baseline
 
-- **Members:** five models trained with seeds 1–5, no dropout. Seeds change decoder initialisation, data order and augmentation [`lakshminarayanan2017ensembles`, pp. 4–5].
-- **Ensemble prediction:** mean of the members' sigmoid probabilities. M = 3 uses members 1–3.
-- **Deterministic baseline:** member 1 alone. Members 1–5 used one at a time give the deterministic seed spread.
+| Setting | Value | Why |
+|---|---|---|
+| Members | M = 5, seeds 1–5, no dropout, averaged sigmoid probabilities | Source: independent random initialisation plus probability averaging; five members is the paper's ImageNet setting [`lakshminarayanan2017ensembles`, pp. 3–4, 8]. Approved by saif. |
+| Smaller ensemble | M = 3 from members 1–3 | Source: Kutlu used 3 [`kutlu2026uncerkan`, p. 14]. Reason: it shows the cost–benefit trade-off at no extra training. |
+| Deterministic baseline | Member 1 alone; members 1–5 one at a time give its seed spread | Reason: identical settings to the ensemble by construction, and one fewer training run. |
 
 ### D5. Calibration
 
-- For each method and seed, fit one temperature τ > 0 (optimising log τ with L-BFGS) by minimising pixel NLL on the 547 clean validation images [`guo2017calibration`, §4.2].
-- **Applied to:** logit(p̄) / τ, where p̄ is the final averaged probability (a single pass for the deterministic model).
-- The masks use p̄ > 0.5, so τ leaves every mask, and therefore Dice, unchanged [`guo2017calibration`, §4.2].
-- Variance is computed from the raw, unscaled pass or member probabilities [Research question].
+| Setting | Value | Why |
+|---|---|---|
+| Method | One temperature τ per method and seed, fit by minimising pixel NLL on the 547 clean validation images | Source: temperature scaling fit on validation NLL [`guo2017calibration`, §4.2]; the research question fixes clean validation data. |
+| Optimiser | L-BFGS on log τ | Reason: one parameter, smooth objective. Optimising log τ keeps τ > 0. |
+| Applied to | logit(p̄) / τ, where p̄ is the final averaged probability | Source: research question ("average probabilities before scaling"). |
+| Effect on masks | None: masks use p̄ > 0.5, and τ does not move that threshold | Source: temperature scaling does not change the predicted class [`guo2017calibration`, §4.2]. |
 
 ### D6. Uncertainty scores
 
-- **Pixel:**
-  - Entropy H(p̄) in nats, computed for every method.
-  - Variance across passes or members, for MC dropout and the ensemble only [lit review §3.3].
-- **Image (candidates):**
-  - (a) mean H over all pixels;
-  - (b) mean H over the predicted foreground [`mehrtash2020calibration`, p. 8];
-  - (c) mean H over a predicted-boundary band of ±5 px;†
-  - (d) 95th percentile of H.†
-  - The variance versions of (a)–(d) are also computed for the stochastic methods.
-- **Empty prediction:** (b) and (c) fall back to (a).
-- **Selection:** for each method, choose the candidate with the lowest risk–coverage area on clean validation, computed from uncalibrated and calibrated scores separately. Frozen before testing.
+| Setting | Value | Why |
+|---|---|---|
+| Pixel entropy | H(p̄) in nats, for every method | Source: [`czolbe2021useful`, p. 7]. Mehrtash uses natural logarithms [`mehrtash2020calibration`, p. 5]. |
+| Pixel variance | Variance across passes or members, stochastic methods only, from unscaled probabilities | Source: entropy and variance are different quantities [lit review §3.3]. |
+| Image score (a) | Mean H over the image | Reason: the simplest aggregate, and the baseline for the others [lit review §3.4]. |
+| Image score (b) | Mean H over the predicted foreground (falls back to (a) if the prediction is empty) | Source: foreground entropy correlated with Dice at −0.92 to −0.77 [`mehrtash2020calibration`, p. 8, Fig. 3]. |
+| Image score (c) | Mean H in a ±5 px band around the predicted boundary (falls back to (a) if empty) | Reason: errors concentrate at the lesion border. Kutlu's median boundary error on ISIC 2018 at 256 px is HD95 ≈ 12 px [`kutlu2026uncerkan`, p. 10], so a ±5 px band (10 px wide) covers the typical ambiguous rim without spreading into the background. First to drop if time is short (saif). |
+| Image score (d) | 95th percentile of H | Source: the literature review proposes a high-entropy pixel quantile as a candidate [lit review §3.4]. Reason: a mean dilutes a small, very uncertain region. |
+| Selection | Lowest risk–coverage area on clean validation; frozen before the test set is used | Source: the research question requires aggregation rules to be chosen on validation data. |
 
 ### D7. Corruptions (test set only; masks unchanged)
 
-All are applied to 256 × 256 RGB in [0, 1] and clipped to [0, 1]. Seed = hash(image ID, type, severity), so every machine produces identical pixels.
+All corruptions are applied to 256 × 256 RGB in [0, 1] and clipped to [0, 1]. The seed is hash(image ID, type, severity), so every machine produces identical pixels.
 
-| Type | Severity 1–5 | Source |
+| Type | Severity 1–5 | Why |
 |---|---|---|
-| Gaussian noise | σ = 0.08, 0.12, 0.18, 0.26, 0.38 | ImageNet-C reference code [`hendrycks2019corruptions`] |
-| Gaussian blur | σ = 1, 2, 3, 4, 6 px | ImageNet-C reference code (defined at 224 px, used unscaled†) |
-| Contrast reduction | c = 0.4, 0.3, 0.2, 0.1, 0.05; x ← (x − mean)·c + mean | ImageNet-C reference code |
-| Illumination gradient | x ← x · (1 − a·g), with g a linear ramp 0→1 in a seeded direction; a = 0.1, 0.2, 0.3, 0.4, 0.5 | † ImageNet-C brightness is a uniform shift [`hendrycks2019corruptions`, §4]; dermoscopic lighting is uneven, so a spatial ramp is used instead |
-
-Five severities × four types + clean = 21 test conditions × 547 images.
+| Gaussian noise | σ = 0.08, 0.12, 0.18, 0.26, 0.38 | Source: ImageNet-C reference code [`hendrycks2019corruptions`]. Five levels because corruptions occur at varying intensities [same, §4]. |
+| Gaussian blur | σ = 1, 2, 3, 4, 6 px | Source: ImageNet-C reference code. Reason: those values were set for 224 px images; at 256 px they are 12% weaker in relative terms, which is too small to change the ordering of severities, so they are used unscaled. |
+| Contrast reduction | c = 0.4, 0.3, 0.2, 0.1, 0.05; x ← (x − mean)·c + mean | Source: ImageNet-C reference code. |
+| Illumination gradient | x ← x · (1 − a·g), with g a linear ramp from 0 to 1 in a seeded direction; a = 0.1, 0.2, 0.3, 0.4, 0.5 | Reason: ImageNet-C brightness is a uniform shift [`hendrycks2019corruptions`, §4], while dermoscopic lighting falls off unevenly across the field. The values a reuse ImageNet-C's brightness magnitudes (0.1–0.5, reference code), so severity is comparable. |
 
 ### D8. Metrics
 
-- **Mask:**
-  - Dice and IoU per image (a mask with empty prediction and empty reference scores 1).
-  - HD95 in pixels at 256 × 256 (set to the image diagonal, 362 px, if either mask is empty†).
-  - Failure rate: share of images with IoU < 0.65 [`codella2019isic`, p. 10].
-- **Calibration:**
-  - Pixel NLL, Brier score, and ECE on the foreground probability, weighted by pixel count, with M equal-width bins as defined in [`guo2017calibration`, §2]. The choice M = 15 is a project decision.†
-  - Reliability diagrams.
-  - Two regions: the whole image, and the bounding box of (reference ∪ prediction) dilated by 10 px [`mehrtash2020calibration`, p. 7]. The second is reference-based, so it is used for evaluation only.
-- **Selective review:**
-  - Loss Lᵢ = 1 − Diceᵢ. Accept images in order of increasing score (ties broken by image ID).
-  - Risk–coverage curve [`geifman2017selective`, §2].
-  - **Primary outcome: the area under the risk–coverage curve, as the mean of R_k over k = 1…N.**
-  - Secondary outcomes: risk at 80% and 90% coverage, and retained failure rate.
-  - References: random order (expected value) and oracle order (sorted by true loss).
-- **Fixed-threshold transfer:** the score threshold that gives 80% coverage on clean validation is applied unchanged to each corrupted test set. Report the coverage and risk actually achieved [Research question].
-- **Cost:**
-  - Training wall time per model.
-  - Inference time: median ms per image at batch 16, after 10 warm-up batches, with `torch.mps.synchronize()`, model forward plus averaging only.
-  - Peak MPS memory, and checkpoint size on disk.
+| Setting | Value | Why |
+|---|---|---|
+| Overlap | Dice and IoU per image; empty prediction with empty reference = 1 | Source: proposal metrics; Codella reports Jaccard [`codella2019isic`, p. 10]. Reason: the empty-empty case is a perfect match by definition. |
+| Boundary | HD95 in pixels at 256 × 256; 362 px (the image diagonal) if either mask is empty | Source: Kutlu reports HD95 in pixels at 256 × 256 [`kutlu2026uncerkan`, p. 10]. Reason: the diagonal is the largest possible distance, so an empty mask gets the worst score rather than being dropped. |
+| Failure rate | Share of images with IoU < 0.65 | Source: the ISIC 2018 failure threshold [`codella2019isic`, p. 10]. |
+| Calibration | Pixel NLL, Brier score, ECE with M = 15 equal-width bins, reliability diagrams | Source: ECE definition and M = 15 [`guo2017calibration`, §2, §5 Table 1]. NLL and Brier as proper scoring rules [`lakshminarayanan2017ensembles`, p. 1]. |
+| Calibration regions | Whole image, and the bounding box of (reference ∪ prediction) dilated by 10 px; the box is for evaluation only | Source: Mehrtash dilated foreground boxes by 8 mm to stop background pixels dominating [`mehrtash2020calibration`, p. 6]. Reason: ISIC images have no physical pixel size, so 10 px (4% of the image width) stands in for a small fixed margin. |
+| Selective review | Loss 1 − Dice; accept in order of increasing score, ties broken by image ID; **primary outcome: area under the risk–coverage curve (mean of R_k, k = 1…N)** | Source: coverage, selective risk and the risk–coverage curve [`geifman2017selective`, §2, Eq. 1]; loss definition from the research question. |
+| Coverage points | Risk at 80% and 90% coverage | Reason: the ISIC 2018 leaders had failure rates of 7.9–9.3% [`codella2019isic`, p. 10], so deferring 10–20% of images is the range where a good score could catch most failures. |
+| References | Random order (expected value) and oracle order (sorted by true loss) | Source: research question. |
+| Threshold transfer | Score threshold giving 80% coverage on clean validation, applied unchanged to each corrupted test set | Source: research question (fixed thresholds can change coverage under shift). |
+| Cost | Training wall time; inference median ms per image at batch 1 and batch 16 after 10 warm-up batches with `torch.mps.synchronize()`; peak memory; checkpoint size | Source: Kutlu timed with warm-up, device synchronisation and batch size 1 for single-image clinical use [`kutlu2026uncerkan`, p. 18]. Reason: batch 16 adds a throughput figure. |
 
 ### D9. Statistics
 
-- **Paired bootstrap:** 2,000 resamples of the 547 test image IDs, with all 21 conditions of an image kept together. Report 95% percentile intervals for method differences.
-- **Seed spread:**
-  - deterministic: mean ± SD over 5 single models;
-  - MC dropout: mean ± SD over 3 seeds;
-  - ensemble: one ensemble only, a stated limitation.
-- **Hypothesis checks:** H1–H5 are judged on the test set only after D3 to D6 are frozen. Every result is reported, including null ones.
+| Setting | Value | Why |
+|---|---|---|
+| Bootstrap | 10,000 paired resamples of the 547 test image IDs, all 21 conditions of an image kept together; 95% percentile intervals | Source: Kutlu used 10,000 paired bootstrap resamples [`kutlu2026uncerkan`, pp. 10, 12]; Mehrtash used only 100 [`mehrtash2020calibration`, p. 6]. Reason: 10,000 is cheap here because the per-image metrics are computed once. Grouping by image is required by the research question. |
+| Seed spread | Deterministic: mean ± SD over 5 single models. MC dropout: over 3 seeds. Ensemble: a single ensemble, a stated limitation. | Source: the research question asks for seed variability separately from image sampling [lit review §4.4]. |
+| Test discipline | Test set used once, after D3–D6 are frozen; every result reported, including nulls | Source: research question and lit review §4.2 ("keep an untouched test set"). |
 
 ### D10. Run order
 
-1. `scripts/get_isic2018.py`: download and verify the data; write the split.
-2. Train ensemble member seed 1 (the baseline), then measure the real per-run time.
-3. Train the dropout sweep (3 runs) and choose p and T on validation.
+1. `scripts/get_isic2018.py`: download and verify the data, then write the split.
+2. Train ensemble member seed 1 (the baseline) and measure the real time per run.
+3. Run the dropout sweep (3 runs), then choose p and T on validation.
 4. Train ensemble seeds 2–5 and MC dropout seeds 2–3.
 5. Fit temperatures and choose image scores on validation, then freeze them (log entry).
-6. Run the test evaluation on all 21 conditions; build figures in `analysis/`.
+6. Run the test evaluation across all 21 conditions and build figures in `analysis/`.
 
 ## Expectation
 

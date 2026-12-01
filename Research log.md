@@ -225,3 +225,10 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Verification: the YAML parses; link check passes. ImageNet-C severity parameters were read from the authors' `corruptions.py`.
 - Limitation: the PDFs of the three new sources could not be downloaded (proxy 403 in both the cloud and the Mac shell). They were read as arXiv HTML and are cited by section, not page; their tables were not checked. An empty folder `.tmp-papers/` was left in the Mac checkout from the failed download (deletion not permitted from the session).
 - Remaining: saif signs off the design; implementation.
+
+### 24. 2026-12-01 — Justify every experiment 01 design value
+
+- Request: saif asked for a cited reason behind every decision and number.
+- Work and result: rewrote the [design specification](Experiments/01-mc-dropout-vs-ensemble/README.md#design-specification) D1–D10 as tables with a source (paper and page or section) or a stated reason for every value. Values that moved to follow a source: geometric augmentation (Kutlu), weight decay 1e-4, 10,000 bootstrap resamples, batch-1 timing. Recorded Czolbe's 1e-5 learning-rate finding for skin-lesion MC dropout as a caution, with a logged fallback. Synced the [config](configs/01-mc-dropout-vs-ensemble.yaml) and the [Guo note](literature/notes/Guo-2017-Temperature-Scaling.md) (M = 15 bins).
+- Verification: page numbers were checked by text search of the local PDFs with pdftotext. The YAML parses and the link check passes.
+- Remaining: saif signs off the design.
