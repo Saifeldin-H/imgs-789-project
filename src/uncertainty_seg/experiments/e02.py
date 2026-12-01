@@ -123,6 +123,8 @@ def _update_selection(root: Path, **kw: Any) -> dict:
     path = Path(root) / "selection.json"
     sel = _read_json(path) if path.is_file() else {}
     sel.update(kw)
+    if "dropout_p" in sel:
+        sel["p"] = sel["dropout_p"]  # alias read by streams C and D
     sel.update({"git_sha": _git_sha(), "time": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
     _write_json(path, sel)
     return sel
@@ -293,6 +295,12 @@ def run_val(cfg: dict, root: Path, baseline: Path | None = None, device: str = "
         "time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "git_sha": _git_sha(), "checkpoint_sha256": ckpt_sha}
     _write_json(out / "score_selection.json", payload)
     _write_json(root / "val" / "score_selection.json", payload)
+    for seed in _mc_cfg(cfg)["extra_seeds"]:  # val outputs of the other seeds (no score choice)
+        other = rate_dir(root, p, int(seed))
+        if (other / "best.pt").is_file():
+            o_pred, o_refs, _ = _infer(other, cfg, ds, T, device)
+            save_prediction(o_pred, other / "val", "val")
+            write_rows(per_image_rows(o_pred, o_refs), other / "val" / "per_image_val.csv")
     _done(root, "val", [run / "best.pt", run / "run.json", root / "selection.json"])
     return {"rows": rows}
 

@@ -193,6 +193,9 @@ def test_full_flow_writes_markers_and_uses_test_once(env, monkeypatch):
         _make_run(e02.rate_dir(root, 0.3, seed), 0.3, seed, 0.79)
     assert _cli(script, cfg_path, root, base_run, "val") == 0
     assert (root / "val" / "score_selection.json").is_file()
+    assert sel["p"] == 0.3 and sel["T"] == 20
+    for sd in (2, 3):
+        assert (e02.rate_dir(root, 0.3, sd) / "val" / "per_image_val.csv").is_file()
     test_ids = set(dataset_mod.read_split(cfg["data"]["split_file"], "test"))
     assert not (set(reads) & test_ids)  # no test image before the test stage
 
