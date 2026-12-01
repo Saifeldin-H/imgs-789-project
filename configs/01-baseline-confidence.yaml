@@ -1,4 +1,4 @@
-# Experiment 01-baseline-confidence: see Experiments/01-baseline-confidence/README.md. Draft, awaiting sign-off.
+# Experiment 01-baseline-confidence: see Experiments/01-baseline-confidence/README.md. Signed off by saif on 2026-12-02.
 base: _base.yaml
 experiment: 01-baseline-confidence
 output_dir: results/01-baseline-confidence
@@ -6,4 +6,4 @@ output_dir: results/01-baseline-confidence
 methods:
   deterministic: {seeds: [1]}
 compare: [deterministic, random, oracle]
-eval: {conditions: [clean], calibration: none}
+eval: {conditions: [clean], calibration: none, calibration_metrics: [nll, brier, ece]}

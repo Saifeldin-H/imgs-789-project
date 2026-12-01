@@ -1,12 +1,13 @@
 # Shared settings for experiments 01-06. Each experiment config sets `base: _base.yaml`
 # and overrides only what it changes. Sources and reasons for every value:
-# Experiments/_shared/design.md (S1-S7). Draft, awaiting sign-off.
+# Experiments/_shared/design.md (S1-S7). Signed off by saif on 2026-12-02.
 
 data:                                   # S1
   root: data/raw                        # override with ISIC_DATA_ROOT
   split_file: data/splits/isic2018_seed42.csv
   split_seed: 42
   split_sizes: {train: 1500, val: 547, test: 547}
+  split_grouping: lesion_if_available   # D9 option B: group by ISIC lesion ID if metadata has it; else plain seed-42 split (plan step 4)
   image_size: 256
   normalize: imagenet
   augment:                              # geometric only (Kutlu 2026 p.8); no appearance changes (report must say so)
@@ -14,6 +15,12 @@ data:                                   # S1
     vflip_p: 0.5
     rotate90: true
     affine: {scale: [0.8, 1.2], rotate_deg: 30, shear_deg: 10}
+    # Probabilities and elastic parameters (D1 option A). No paper gives the probabilities.
+    rotate90_p: 0.5
+    affine_p: 0.5
+    elastic_p: 0.5
+    elastic_params: {grid: 3, sigma_px: 5, interpolation: bicubic}   # Ronneberger 2015 p.6: 3x3 grid, sigma 10 px at 512 px -> 5 px at 256 px
+    border_fill: 0
     elastic: true
 
 model:                                  # S2
@@ -32,8 +39,9 @@ train:                                  # S2
   weight_decay: 1.0e-4
   batch_size: 16
   max_epochs: 100
-  lr_plateau: {factor: 0.5, patience: 5}
-  early_stop_patience: 15
+  lr_plateau: {factor: 0.5, patience: 5}  # PyTorch ReduceLROnPlateau: halves at the end of the 6th and 12th consecutive epoch without a gain
+  early_stop_patience: 15                 # stop at the end of the 15th consecutive epoch without a gain; a halving does not reset this count
+  improvement: {threshold: 1.0e-4, mode: abs}   # D13: gain = val Dice > best + 1e-4. One rule for LR halving, early stop and checkpoint
   select_on: val_dice                   # one deterministic pass for every model
   mc_dropout_lr_fallback: 1.0e-5        # only if MC dropout val Dice trails by > 0.01 (Czolbe 2021 p.6); logged
 
@@ -62,11 +70,13 @@ corruptions:                            # S5, used by experiment 06
 
 metrics:                                # S6
   mask: [dice, iou, hd95_px, failure_iou_lt_0.65]
+  hd95: {rule: pooled_both_directions_p95, one_empty_px: 362, both_empty_px: 0}   # D2 option A
   calibration: {metrics: [nll, brier, ece], ece_bins: 15, regions: [image, ref_union_pred_bbox_dilate10]}
-  selective: {primary: aurc, coverage_points: [0.8, 0.9], references: [random, oracle], fixed_threshold_coverage: 0.8}
+  selective: {primary: aurc, coverage_points: [0.8, 0.9], coverage_index: ceil_integer, references: [random, oracle], fixed_threshold_coverage: 0.8}   # D3: k = (c*N + 99) // 100 with integer c
   cost: {timing_batches: [1, 16], warmup_batches: 10}
 
 statistics:                             # S7
   bootstrap_resamples: 10000
+  bootstrap_seed: 42                    # D4 option A, shared by all experiments
   bootstrap_unit: original_image_id
   ci: 0.95
