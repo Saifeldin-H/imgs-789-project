@@ -27,3 +27,9 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 - **Result:** seed 1 training started 2026-12-02 00:44 (+04), log `results/01-baseline-confidence/seed1.log`. The first 3 epochs equal the probe exactly.
 - **Limitation:** 1,496 images have no lesion ID, so they cannot be grouped.
 - **Next:** record the finished run (wall time, best epoch, LR halvings), back up `best.pt` (D11), then step 12.
+
+### 2026-12-02: Evaluation code, test guard and figure script (steps 12 and 14, code only)
+
+- **What:** `src/uncertainty_seg/evaluate.py` (per-image rows, pixel stats, score selection, selective report, summary, paired delta, CLI), `DeterministicPredictor`, `scripts/evaluate.py`, `analysis/01_baseline_confidence.py`, `analysis/boundary_maps.py`, `analysis/_common.py`. Config `eval:` block extended.
+- **Result:** unit tests pass on CPU with synthetic data. The test guard uses `TestGuard` from the A0 contract: `--split test` exits 2 without `val/score_selection.json` and on a second use without `--rerun-reason`. The pixel error AUROC uses 4096 entropy bins (ties count 0.5). No real run yet: steps 13 and 15 run after the overnight runner.
+- **Next:** the runner calls `scripts/evaluate.py --split val`, then `--split test`, then `analysis/01_baseline_confidence.py --run ...`.
