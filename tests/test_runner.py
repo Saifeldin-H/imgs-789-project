@@ -377,3 +377,14 @@ def test_plan_lists_every_stage_and_writes_nothing(tmp_path, capsys):
     assert all(s.id in out for s in build_stages(Ctx(root=root)))
     assert "projected end" in out and "01-train-s1" in out.splitlines()[2] and "done" in out.splitlines()[2]
     assert sorted(p.name for p in root.iterdir()) == [rn.E01]   # --plan wrote nothing
+
+
+def test_estimates_follow_the_chosen_pass_count(tmp_path):
+    ctx = Ctx(root=tmp_path / "results")
+    by = {s.id: s for s in build_stages(ctx)}
+    assert by["06-test"].estimate(ctx) == pytest.approx(20 * 26 * 10 / 60)      # T = 20 before selection
+    sel = ctx.r(rn.E02, "selection.json")
+    sel.parent.mkdir(parents=True)
+    sel.write_text(json.dumps({"dropout_p": 0.3, "T": 50}))
+    assert by["06-test"].estimate(ctx) == pytest.approx(20 * 56 * 10 / 60)
+    assert by["02-test"].estimate(ctx) == pytest.approx(3 * 50 * 10 / 60)
