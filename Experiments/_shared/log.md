@@ -52,6 +52,6 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 
 ### 2026-12-02: Design frozen for experiment 01
 
-- **What:** saif signed off the shared design and the experiment 01 plan, and decided D1–D16 of the [implementation plan](../01-baseline-confidence/log.md). Values added to [design.md](design.md) and [configs/_base.yaml](../../configs/_base.yaml): augmentation probabilities 0.5 and elastic 3 × 3 grid, σ = 5 px (D1); HD95 rule and 0 px for two empty masks (D2); integer coverage index (D3); bootstrap seed 42 (D4); lesion grouping if ISIC metadata gives lesion IDs (D9).
+- **What:** saif signed off the shared design and the experiment 01 plan, and decided D1–D16 of the [experiment 01 log](../01-baseline-confidence/log.md). Values added to [design.md](design.md) and [configs/_base.yaml](../../configs/_base.yaml): augmentation probabilities 0.5 and elastic 3 × 3 grid, σ = 5 px (D1); HD95 rule and 0 px for two empty masks (D2); integer coverage index (D3); bootstrap seed 42 (D4); lesion grouping if ISIC metadata gives lesion IDs (D9).
 - **Clarified, not changed:** the LR halves at the end of the 6th and 12th consecutive epoch without a gain, stop at the 15th, gain = val Dice > best + 1e-4 absolute (D13). The S2 citation text now says Kutlu used AdamW; this design keeps Adam with coupled L2 (D14). Wording only; no value changed.
 - **Next:** implementation steps 1–2 (environment, config loader), then the data steps.
