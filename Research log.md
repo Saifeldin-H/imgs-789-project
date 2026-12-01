@@ -10,7 +10,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Published: the literature-review materials and image correction reached `main` through PRs #1 and #2. The review revisions reached `main` through [PR #4](https://github.com/Saifeldin-H/imgs-789-project/pull/4), merged as `26f8e4f` (step 18).
 - Project documentation: the root [README](README.md), research question, research log, and agent guide.
 - Repository layout: `proposal/`, `literature/`, code scaffolding, `Experiments/`, `data/`, `results/`, `analysis/`, `presentation/`, and `report/` (steps 19–21; PRs #5 and #6 merged).
-- Experiments: six experiments, one per hypothesis ([index](Experiments/README.md)), all in the Plan phase; shared design in [Experiments/_shared/design.md](Experiments/_shared/design.md), awaiting sign-off (steps 21–25). No dataset preparation, model training, corruption evaluation, or experimental results are recorded. The code folders contain placeholders only.
+- Experiments: six experiments, one per hypothesis ([index](Experiments/README.md)), all in the Plan phase; shared design in [Experiments/_shared/design.md](Experiments/_shared/design.md), awaiting sign-off (steps 21–24 and 26). No dataset preparation, model training, corruption evaluation, or experimental results are recorded. The code folders contain placeholders only.
 - Review assessment: the 2026-11-15 source audit supports the controlled-evaluation question and assignment compliance. See steps 14–18.
 - Remaining research: finalize remaining protocol parameters, implement the comparison, and test its hypotheses. No new experiments are complete.
 
@@ -233,7 +233,15 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Verification: page numbers were checked by text search of the local PDFs with pdftotext. The YAML parses and the link check passes.
 - Remaining: saif signs off the design.
 
-### 25. 2026-12-01 — Split the combined experiment into one experiment per hypothesis
+### 25. 2026-12-01 — Build the final presentation deck
+
+- Request: build the 15–20 minute course presentation from the RIT template, switch the template's fonts to Calibri, and cover the problem, the robust ML method, and implementation and results. Results do not exist yet, so mark them as placeholders. Numbered after steps 21–23 in PR #7.
+- Work and result: saif approved a 19-slide outline. [presentation/build_deck.py](presentation/build_deck.py) generates [presentation/IMGS789_Final_Presentation.pptx](presentation/IMGS789_Final_Presentation.pptx) from the unchanged [template](presentation/template/RIT_Presentation_template.pptx). Every typeface in the theme, masters, layouts and slides is now Calibri, and the embedded Aldrich and Figtree fonts are removed. Content claims come from the Experiment 01 README (PR #7) and the paper notes, with page or section citations on each slide. Every slide has speaker notes with timings, about 17 minutes in total.
+- Placeholders: slides 14–16 (accuracy and calibration, risk–coverage and robustness, cost) and the findings box on slide 17. Slide 12 is labelled "planned". The risk–coverage chart on slide 10 uses simulated curves and is labelled as illustrative.
+- Verification: the pptx skill validator passed against the template. LibreOffice render of all 19 slides was inspected and the overlap and spacing issues found were fixed. The rendering was checked in LibreOffice, not PowerPoint.
+- Remaining: saif's review; fill the results slides after Experiment 01; the final method is chosen after the experiment.
+
+### 26. 2026-12-01 — Split the combined experiment into one experiment per hypothesis
 
 - Request: saif found the combined experiment too big and asked for one experiment per hypothesis, each in its own folder with its own plan and a single focus.
 - Work and result: moved the shared settings (data, split, training, calibration method, uncertainty scores, corruptions, metrics, statistics) to [Experiments/_shared/design.md](Experiments/_shared/design.md) as S1–S7, and the planning log to [Experiments/_shared/log.md](Experiments/_shared/log.md). Created six experiments, each with a README (overview, details, one hypothesis with basis and refutation test, outcome) and log: [01 baseline confidence](Experiments/01-baseline-confidence/README.md), [02 MC dropout vs baseline](Experiments/02-mc-dropout-vs-baseline/README.md), [03 ensemble vs MC dropout](Experiments/03-ensemble-vs-mc-dropout/README.md), [04 temperature scaling](Experiments/04-temperature-scaling/README.md), [05 inference cost](Experiments/05-inference-cost/README.md) and [06 corruption robustness](Experiments/06-corruption-robustness/README.md). Old H1–H5 became H02–H06 (H1 is now H03, restricted to ensemble vs MC dropout); H01 is new (baseline vs random). Split the config into [configs/_base.yaml](configs/_base.yaml) plus one file per experiment. Updated the index and template. Retargeted earlier log links to the moved files; their text is unchanged.
