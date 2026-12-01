@@ -26,6 +26,7 @@ Measure mask accuracy, probability calibration, image-level selective review, an
 | `literature/review-latex/README.md` | Review scope and build instructions |
 | `literature/IMGS789-Assignment3-Saifeldin_Hassan.pdf` | Compiled literature review (Assignment 3): two body pages and one reference page |
 | `src/uncertainty_seg/` | Python package: `data/`, `models/`, `uncertainty/`, `evaluation/` (placeholders) |
+| `Experiments/` | One folder per experiment (`NN-short-name/`) with `README.md` and `log.md`; `_template/` for new ones |
 | `configs/` | One YAML file per experiment |
 | `scripts/` | Train, evaluate, and corrupt entry points |
 | `tests/` | Unit tests for the package |

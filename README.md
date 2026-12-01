@@ -12,6 +12,7 @@ This project compares deterministic U-Net confidence, Monte Carlo (MC) dropout, 
 | [`proposal/`](proposal/) | Project abstract and the submitted proposal PDF |
 | [`literature/`](literature/) | Source papers, paper notes, extended review, reading order, and the two-page LaTeX review |
 | [`src/uncertainty_seg/`](src/uncertainty_seg/) | Python package: `data`, `models`, `uncertainty`, `evaluation` |
+| [`Experiments/`](Experiments/) | One folder per experiment: README (overview, details, expectation, outcome) and log |
 | [`configs/`](configs/) | One YAML file per experiment |
 | [`scripts/`](scripts/) | Train, evaluate, and corrupt entry points |
 | [`tests/`](tests/) | Unit tests |
