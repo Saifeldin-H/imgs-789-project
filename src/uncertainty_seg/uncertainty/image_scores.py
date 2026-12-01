@@ -1,0 +1,31 @@
+"""Image scores from pixel entropy (plan part 4.2). No function takes a reference mask."""
+from __future__ import annotations
+
+import numpy as np
+from scipy import ndimage
+
+from .entropy import pixel_entropy
+
+
+def disk(radius: int) -> np.ndarray:
+    r = np.arange(-radius, radius + 1)
+    return (r[:, None] ** 2 + r[None, :] ** 2) <= radius * radius
+
+
+def band_mask(pred: np.ndarray, radius: int = 5) -> np.ndarray:
+    """Pixels within `radius` px of the boundary of the predicted mask."""
+    p = pred.astype(bool)
+    d = disk(radius)
+    return ndimage.binary_dilation(p, d) & ~ndimage.binary_erosion(p, d)
+
+
+def image_scores(logits: np.ndarray, band_px: int = 5) -> dict[str, float]:
+    """Scores (a)-(d) for one image. Higher score = less confidence."""
+    h = pixel_entropy(logits)
+    pred = np.asarray(logits) > 0.0  # p > 0.5
+    mean_all = float(h.mean())
+    fg = float(h[pred].mean()) if pred.any() else mean_all
+    band = band_mask(pred, band_px) if pred.any() else np.zeros_like(pred)
+    band_score = float(h[band].mean()) if band.any() else mean_all
+    return {"score_mean": mean_all, "score_fg": fg, "score_band": band_score,
+            "score_p95": float(np.percentile(h, 95))}
