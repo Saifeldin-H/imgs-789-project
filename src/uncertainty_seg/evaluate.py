@@ -21,6 +21,7 @@ from .evaluation.overlap import dice, hd95, iou, is_failure
 from .evaluation.secondary import accepted_bad_masks, spearman_score_loss
 from .evaluation.selective import aurc, oracle_curve, random_expected, risk_at_coverage, risk_coverage
 from .predictors.base import Prediction, save_prediction
+from .runstatus import write_status
 from .uncertainty.entropy import pixel_entropy
 from .uncertainty.image_scores import image_scores, map_scores
 
@@ -346,7 +347,48 @@ def _headline(sel: dict, summ: dict) -> dict:
     return {"hypothesis": HYPOTHESIS, "decision": sel["decision"], "metrics": metrics, "cuts": []}
 
 
+def resolve_run(run: str | Path, results_root: str | Path | None = None) -> Path:
+    """Map a run path to the results root (`--results-root`, else env RESULTS_ROOT, else unchanged).
+
+    A relative path that starts with `results/` has that prefix replaced by the root.
+    """
+    root = results_root or os.environ.get("RESULTS_ROOT")
+    p = Path(run)
+    if not root or p.is_absolute():
+        return p
+    parts = p.parts
+    return Path(root).joinpath(*(parts[1:] if parts and parts[0] == "results" else parts))
+
+
 def main(argv: list[str] | None = None) -> int:
+    """Run one evaluation stage and keep `<run>/<split>/status.json` up to date."""
+    ap = _parser()
+    a = ap.parse_args(argv)
+    out = resolve_run(a.run, a.results_root) / a.split
+    write_status(out, state="running", stage="start", exit_code=None, error=None)
+    try:
+        code = _evaluate(a)
+    except BaseException as e:  # noqa: BLE001 - record the failure, then re-raise
+        write_status(out, state="failed", exit_code=1, error=f"{type(e).__name__}: {e}")
+        raise
+    write_status(out, state="done" if code == 0 else "failed", exit_code=code,
+                 **({} if code == 0 else {"error": f"exit code {code}"}))
+    return code
+
+
+def _parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description="Evaluate one run on the val or test split (01 plan steps 12-13).")
+    ap.add_argument("--method", choices=["deterministic"], default="deterministic")
+    ap.add_argument("--run", required=True, help="run directory with best.pt and config_resolved.yaml")
+    ap.add_argument("--results-root", default=None, help="default: env RESULTS_ROOT, else results/")
+    ap.add_argument("--split", choices=["val", "test"], required=True)
+    ap.add_argument("--rerun-reason", default=None)
+    ap.add_argument("--device", default=None, help="default: train.device of the run config")
+    ap.add_argument("--num-workers", type=int, default=2)
+    return ap
+
+
+def _evaluate(a: argparse.Namespace) -> int:
     import torch
     import yaml
     from torch.utils.data import DataLoader
@@ -355,16 +397,7 @@ def main(argv: list[str] | None = None) -> int:
     from .guard import TestGuard, TestSetLocked, open_split
     from .predictors import get_predictor
 
-    ap = argparse.ArgumentParser(description="Evaluate one run on the val or test split (01 plan steps 12-13).")
-    ap.add_argument("--method", choices=["deterministic"], default="deterministic")
-    ap.add_argument("--run", required=True, help="run directory with best.pt and config_resolved.yaml")
-    ap.add_argument("--split", choices=["val", "test"], required=True)
-    ap.add_argument("--rerun-reason", default=None)
-    ap.add_argument("--device", default=None, help="default: train.device of the run config")
-    ap.add_argument("--num-workers", type=int, default=2)
-    a = ap.parse_args(argv)
-
-    run = Path(a.run)
+    run = resolve_run(a.run, a.results_root)
     cfg = yaml.safe_load((run / "config_resolved.yaml").read_text(encoding="utf-8"))
     out = run / a.split
     split_csv, root = _resolve(cfg["data"]["split_file"]), processed_dir(cfg["data"]["root"])
@@ -388,6 +421,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: {e}", file=sys.stderr)
             return 2
 
+    write_status(out, stage="inference")
     ds = open_split(split_csv, a.split, root, guard)
     loader = DataLoader(ds, batch_size=int(cfg["train"]["batch_size"]), shuffle=False,
                         num_workers=a.num_workers)
@@ -397,7 +431,7 @@ def main(argv: list[str] | None = None) -> int:
     refs = np.stack([ds.load(i)[1] for i in range(len(ds))]).astype(np.uint8)
     t_inf = time.time() - t0
 
-    out.mkdir(parents=True, exist_ok=True)
+    write_status(out, stage="metrics")
     save_prediction(pred, out, a.split)
     rows = per_image_rows(pred, refs, band_px)
     write_rows(rows, out / f"per_image_{a.split}.csv")

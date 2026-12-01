@@ -18,8 +18,9 @@ from pathlib import Path
 
 import numpy as np
 
-from uncertainty_seg.evaluate import (rc_table, read_rows, selective_report, summary,
+from uncertainty_seg.evaluate import (rc_table, read_rows, resolve_run, selective_report, summary,
                                       write_done_marker, write_rows)
+from uncertainty_seg.runstatus import write_status
 
 REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:  # also run as a plain script
@@ -118,19 +119,38 @@ def val_boundary_maps(run: Path, out_stem: Path) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """With --run, keep `<run>/status.json` up to date and write `<run>/01-figures.done.json` at the end."""
+    a = _parser().parse_args(argv)
+    run = resolve_run(a.run, a.results_root) if a.run else None
+    if run is None:
+        return _build(a, None)
+    write_status(run, state="running", stage="figures", exit_code=None, error=None)
+    try:
+        code = _build(a, run)
+    except BaseException as e:  # noqa: BLE001 - record the failure, then re-raise
+        write_status(run, state="failed", exit_code=1, error=f"{type(e).__name__}: {e}")
+        raise
+    write_status(run, state="done" if code == 0 else "failed", exit_code=code)
+    return code
+
+
+def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--run", help="run directory, for example results/01-baseline-confidence/seed1")
     g.add_argument("--from-csv", help="analysis/data/01-per-image-test.csv")
+    ap.add_argument("--results-root", default=None, help="default: env RESULTS_ROOT, else results/")
     ap.add_argument("--out", default=str(REPO / "analysis" / "figures"))
     ap.add_argument("--data-out", default=str(REPO / "analysis" / "data" / "01-per-image-test.csv"),
                     help="where --run copies the per-image CSV (D12 option A)")
     ap.add_argument("--resamples", type=int, default=B)
-    a = ap.parse_args(argv)
+    return ap
+
+
+def _build(a: argparse.Namespace, run: Path | None) -> int:
     out = Path(a.out)
     inputs: dict[str, str] = {}
-    if a.run:
-        run = Path(a.run)
+    if run is not None:
         src = run / "test" / "per_image_test.csv"
         sel = json.loads((run / "val" / "score_selection.json").read_text(encoding="utf-8"))
         score_col = sel["chosen"]
@@ -145,10 +165,11 @@ def main(argv: list[str] | None = None) -> int:
         inputs[str(src)] = _sha256(src)
     write_table(build_table(rows, score_col, SEED, a.resamples), out / "01-metrics-table")
     make_figure(rows, score_col, out / "01-risk-coverage-clean-test")
-    if a.run and val_boundary_maps(Path(a.run), out / "01-boundary-maps"):
-        inputs["val logits"] = _sha256(Path(a.run) / "val" / "logits_val.npy")
-    write_done_marker(out, "01-figures", {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "git_sha": _git_sha(),
-                                          "inputs_sha256": inputs})
+    if run is not None and val_boundary_maps(run, out / "01-boundary-maps"):
+        inputs["val logits"] = _sha256(run / "val" / "logits_val.npy")
+    if run is not None:
+        write_done_marker(run, "01-figures", {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "git_sha": _git_sha(),
+                                              "inputs_sha256": inputs})
     return 0
 
 

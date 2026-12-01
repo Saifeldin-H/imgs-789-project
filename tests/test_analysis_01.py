@@ -11,6 +11,7 @@ sys.path.insert(0, str(REPO / "tests"))
 
 from test_evaluate import make_run, run_eval  # noqa: E402
 
+from uncertainty_seg.runstatus import read_status  # noqa: E402
 from analysis._common import plot_risk_coverage, write_table  # noqa: E402
 from analysis.boundary_maps import pick_indices, plot_boundary_maps  # noqa: E402
 
@@ -31,9 +32,11 @@ def test_run_twice_byte_identical_and_from_csv_matches(tmp_path):
     assert a01.main(args + ["--out", str(out2)]) == 0
     for f in ("01-metrics-table.csv", "01-metrics-table.md"):
         assert sha(out1 / f) == sha(out2 / f)
-    for f in ("01-risk-coverage-clean-test.pdf", "01-risk-coverage-clean-test.png", "01-boundary-maps.png",
-              "01-figures.done.json"):
+    for f in ("01-risk-coverage-clean-test.pdf", "01-risk-coverage-clean-test.png", "01-boundary-maps.png"):
         assert (out1 / f).is_file()
+    assert (run / "01-figures.done.json").is_file()     # marker and status live in the run dir, not in analysis/
+    assert not (out1 / "01-figures.done.json").exists()
+    assert read_status(run)["state"] == "done"
     assert len(data.read_text().splitlines()) == 9
     assert a01.main(["--from-csv", str(data), "--out", str(out3), "--resamples", "200"]) == 0
     assert sha(out3 / "01-metrics-table.csv") == sha(out1 / "01-metrics-table.csv")
