@@ -322,3 +322,80 @@ def test_mc_run_dir_comes_from_headline_dir(env):
     out = e06.run_thresholds(env["cfg"])  # reads val logits from the lr-fallback dir
     assert "mc_dropout" in out["methods"]
     e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
+
+
+def test_precheck_failure_writes_no_lock(env, monkeypatch):
+    write_tau(env)
+    e06.run_thresholds(env["cfg"])
+    lock = env["res"] / "06-corruption-robustness/test/test_lock.json"
+    (env["res"] / "03-ensemble-vs-mc-dropout/ensemble_m3/test/ids_test.txt").unlink()
+    with pytest.raises(FileNotFoundError):
+        e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
+    assert not lock.exists()
+    # thresholds.json without a method entry
+    thr = env["res"] / "06-corruption-robustness/thresholds.json"
+    j = json.loads(thr.read_text())
+    del j["methods"]["ensemble"]
+    thr.write_text(json.dumps(j))
+    with pytest.raises(ValueError):
+        e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
+    assert not lock.exists()
+
+
+def test_failed_rerun_leaves_no_marker(env):
+    write_tau(env)
+    e06.run_thresholds(env["cfg"])
+    marker = env["res"] / "06-corruption-robustness/thresholds.done.json"
+    assert marker.exists()
+    (env["res"] / "01-baseline-confidence/seed1/val/logits_val.npy").unlink()
+    with pytest.raises(FileNotFoundError):
+        e06.run_thresholds(env["cfg"])
+    assert not marker.exists()
+    # figures: no summary yet is a failure too
+    e06.run_test  # noqa: B018
+    fig_marker = env["res"] / "06-corruption-robustness/figures.done.json"
+    fig_marker.parent.mkdir(parents=True, exist_ok=True)
+    fig_marker.write_text("{}")
+    with pytest.raises(Exception):
+        e06.run_figures(env["cfg"], fig_dir=env["res"].parent / "f")
+    assert not fig_marker.exists()
+
+
+def test_failed_test_run_after_guard_leaves_no_marker(env):
+    write_tau(env)
+    e06.run_thresholds(env["cfg"])
+    e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
+    marker = env["res"] / "06-corruption-robustness/test.done.json"
+    assert marker.exists()
+
+    def boom(name, **kw):
+        raise RuntimeError("boom")
+
+    class Bad:
+        def predict(self, loader, device):
+            raise RuntimeError("boom")
+
+    with pytest.raises(RuntimeError):
+        e06.run_test(env["cfg"], rerun_reason="again", device="cpu", predictor_factory=lambda n, **k: Bad())
+    assert not marker.exists()
+
+
+def test_val_ids_checked_for_every_method(env):
+    write_tau(env)
+    d = env["res"] / "03-ensemble-vs-mc-dropout/ensemble_m3/val/ids_val.txt"
+    ids = d.read_text().split()
+    d.write_text("\n".join(reversed(ids)) + "\n")
+    with pytest.raises(ValueError, match="ensemble"):
+        e06.run_thresholds(env["cfg"])
+
+
+def test_paths_do_not_depend_on_cwd(env, tmp_path, monkeypatch):
+    write_tau(env)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    monkeypatch.chdir(elsewhere)
+    assert e06.resolve("configs/_base.yaml").is_file()
+    assert e06.resolve("configs/06-corruption-robustness.yaml").is_file()
+    # the stage loads the 01-03 configs by repo-relative path although the CWD is elsewhere
+    assert _load_script().main(["thresholds", "--config", str(env["cfg_path"])]) == 0
+    e06._model_cfgs(e06.Paths(env["cfg"]))
