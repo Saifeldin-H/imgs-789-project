@@ -1,0 +1,54 @@
+# 01. Does a plain U-Net's own confidence pick out bad masks?
+
+**Phase:** 1. Plan (draft, awaiting saif's sign-off) · **Config:** [`configs/01-baseline-confidence.yaml`](../../configs/01-baseline-confidence.yaml) · **Results:** `results/01-baseline-confidence/` · **Log:** [log.md](log.md)
+
+All data, training, score and metric settings come from the [shared design](../_shared/design.md) unless stated below.
+
+
+## Brief for whoever runs this experiment
+
+- **Read first:** this README, the [shared design](../_shared/design.md) (S1–S7: data, training, scores, metrics, statistics), [Research question.md](<../../Research question.md>), and the repository rules in [AGENTS.md](../../AGENTS.md).
+- **Needs:** none. This is the first experiment, and it also writes the data download script and the split.
+- **Hands on:** the trained seed-1 U-Net checkpoint, the chosen image-score rule, and the measured time per training run (02–06 reuse all three).
+- **Gates:** Plan → Design → Implement and run. Get saif's sign-off at each gate and record it in [log.md](log.md).
+- **Rules:**
+  - Every claim and number needs a paper, with a page or section, or a stated reason.
+  - Change shared settings only through a log entry in [`_shared/log.md`](../_shared/log.md).
+  - Training runs on saif's M5 Pro (MPS); the cloud has no GPU.
+  - Data, weights and outputs stay out of Git (`data/`, `results/01-baseline-confidence/`).
+  - Commits and PRs carry no Claude attribution.
+- **Done when:** the Outcome section answers the hypothesis below, every figure and table listed under Output is in `analysis/figures/`, and the log is complete.
+
+## Overview
+
+This trains one ordinary U-Net and asks a single question: if images are accepted in order of the network's own pixel entropy, are the accepted masks better than a random selection of the same size? It is the baseline that every later method has to beat. It is also the cheapest check that the whole pipeline (data, training, scores, risk–coverage) works before nine more models are trained.
+
+**Output:** one risk–coverage figure on the clean test set, showing the baseline against random and oracle orderings, and one table of Dice, IoU, HD95, failure rate and AURC.
+
+## Details
+
+| Item | Value | Why |
+|---|---|---|
+| Model | One U-Net, seed 1, no dropout (shared settings S1–S2) | Source: a plain U-Net's entropy already associates with pixel error on ISIC 2018 [`czolbe2021useful`, pp. 7–8, Fig. 4]. Reason: this model is reused as ensemble member 1 in experiment 03. |
+| Score | Pixel entropy H(p̄); image score chosen from candidates (a)–(d) on clean validation (S4) | Source: Mehrtash found foreground entropy tracks mask quality [`mehrtash2020calibration`, p. 8]. Reason: the rule is fixed here and reused for this model in later experiments. |
+| Comparison | Baseline order vs random order (expected value) vs oracle order (true loss) | Source: research question; risk–coverage framing [`geifman2017selective`, §2]. |
+| Calibration | None here (experiment 04 tests temperature scaling) | Reason: one question per experiment. |
+| Also recorded | Wall time and peak memory for the training run | Reason: replaces the 1-hour-per-run guess before the other 9 runs are scheduled. |
+
+**Steps:**
+1. Download and verify the data, and write the split.
+2. Train seed 1.
+3. Choose the image score on validation and log it.
+4. Run the test set once.
+
+## Expectation
+
+| Hypothesis | Basis | Refuted if |
+|---|---|---|
+| **H01:** The baseline's entropy ordering has a lower AURC than random ordering on the clean test set. | Source: deterministic entropy associates with pixel error on ISIC 2018 [`czolbe2021useful`, pp. 7–8]; maximum softmax confidence gives effective selective classification [`geifman2017selective`, §1, §5]. Inference: pixel-level association should carry over to image-level ranking, but no source has tested this for whole lesion masks. | The 95% bootstrap interval of AURC(random) − AURC(baseline) includes 0. |
+
+Also reported for context, with no hypothesis attached: how much of the gap between random and oracle the baseline closes.
+
+## Outcome
+
+Not started.

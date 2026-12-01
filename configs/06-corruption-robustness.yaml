@@ -1,0 +1,8 @@
+# Experiment 06-corruption-robustness: see Experiments/06-corruption-robustness/README.md. Draft, awaiting sign-off.
+base: _base.yaml
+experiment: 06-corruption-robustness
+output_dir: results/06-corruption-robustness
+
+train: none
+reuse: {deterministic: 01-baseline-confidence, mc_dropout: 02-mc-dropout-vs-baseline, ensemble: 03-ensemble-vs-mc-dropout, temperature: 04-temperature-scaling}
+eval: {conditions: [clean, corrupted], calibration: temperature_from_04, fixed_threshold_coverage: 0.8}
