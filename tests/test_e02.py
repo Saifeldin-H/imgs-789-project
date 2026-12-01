@@ -163,6 +163,9 @@ def test_test_without_selection_exits_2_and_reads_no_test_image(env, monkeypatch
     reads.clear()  # the baseline fixture reads test images on purpose (stand-in for 01 outputs)
     assert _cli(_script(), cfg_path, root, base_run, "test") == 2
     assert reads == []
+    from uncertainty_seg.runstatus import read_status
+    st = read_status(root / "_status" / "test")
+    assert st["state"] == "failed" and st["exit_code"] == 2 and "frozen file missing" in st["error"]
     assert not (root / "test" / "test_lock.json").exists()
     assert not (root / "test.done.json").exists()
 

@@ -26,7 +26,8 @@ import threading
 from uncertainty_seg.config import load_config
 from uncertainty_seg.experiments import e02
 from uncertainty_seg.guard import TestSetLocked
-from uncertainty_seg.train import RunStatus, results_root
+from uncertainty_seg.runstatus import track, write_status
+from uncertainty_seg.train import results_root
 
 STAGES = ["select-rate", "select-passes", "fallback", "train-fallback", "train-seeds", "val", "test", "figures"]
 DEFAULT_CONFIG = "configs/02-mc-dropout-vs-baseline.yaml"
@@ -50,25 +51,24 @@ def main(argv: list[str] | None = None) -> int:
     root = e02._resolve(a.root) if a.root else rr / "02-mc-dropout-vs-baseline"
     baseline = e02._resolve(a.baseline) if a.baseline else rr / "01-baseline-confidence" / "seed1"
     try:
-        with RunStatus(root / "_status" / a.stage, ["exp02.py", *(argv if argv is not None else sys.argv[1:])]) as st:
-            st.update({"stage": a.stage})
+        with track(root / "_status" / a.stage, a.stage):
             stop = threading.Event()
 
             def beat() -> None:
                 while not stop.wait(HEARTBEAT_SECONDS):
-                    st.update({"stage": a.stage})
+                    write_status(root / "_status" / a.stage, stage=a.stage)
 
             threading.Thread(target=beat, daemon=True).start()
             try:
                 _run(a, cfg, root, baseline)
             except TestSetLocked as e:
-                e.exit_code = 2  # status.json records exit code 2
-                raise
+                write_status(root / "_status" / a.stage, error=f"TestSetLocked: {e}")
+                print(f"ERROR (exit 2): {e}", file=sys.stderr)
+                raise SystemExit(2)  # track records failed, exit code 2
             finally:
                 stop.set()
-    except TestSetLocked as e:
-        print(f"ERROR (exit 2): {e}", file=sys.stderr)
-        return 2
+    except SystemExit as e:
+        return int(e.code or 0)
     return 0
 
 
