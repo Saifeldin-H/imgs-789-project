@@ -175,6 +175,7 @@ class Stage:
     val_marker: Callable[[Ctx], Path] | None = None       # test stages: the experiment's val marker
     lock_file: Callable[[Ctx], Path] | None = None        # test stages: the TestGuard lock
     action: Callable[[Ctx], None] | None = None           # internal stages run in the runner process
+    always: bool = False                                  # runs at every start (no marker); exit 0 = success
 
     @property
     def test(self) -> bool:
@@ -324,11 +325,11 @@ def build_stages(ctx: Ctx) -> list[Stage]:
         e06("figures", "eval", ("06-test",), 2),
         Stage("summary", "summary", done=lambda c: False, est=1,
               cmd=lambda c: py + ["-m", "uncertainty_seg.summary", "--results-root", str(c.root)],
-              status_file=_path("summary", "status.json"), log_dir=_path("summary")),
+              status_file=_path("summary", "status.json"), log_dir=_path("summary"), always=True),
         Stage("backup", "backup", done=lambda c: False, est=5,
               cmd=lambda c: py + ["-m", "uncertainty_seg.runner", "backup", "--results-root", str(c.root),
                                   "--backup-dir", str(c.backup_dir)],
-              log_dir=_path("_runner", "backup")),
+              log_dir=_path("_runner", "backup"), always=True),
     ]
     return stages
 
@@ -526,9 +527,9 @@ class Runner:
         done = s.done(self.ctx)
         self._event(event="end", id=s.id, attempt=attempt, exit_code=code, minutes=round(minutes, 2), done=done)
         self.current = None
-        if code == 0 and done:
+        if code == 0 and (done or s.always):
             self.minutes[s.id] = round(minutes, 2)
-        return code if code != 0 or done else -1000
+        return code if code != 0 or done or s.always else -1000
 
     def _execute(self, index: int, s: Stage) -> None:
         if s.kind == "internal":

@@ -245,6 +245,20 @@ def test_exit_zero_without_marker_is_a_failure(tmp_path):
     assert r.run() == 1 and r.failed[0]["reason"] == "exit 0 but no done marker"
 
 
+def test_always_stages_succeed_on_exit_zero_without_marker(tmp_path):
+    out = tmp_path / "summary.json"
+    s = Stage("summary", "summary", done=lambda c: False, always=True,
+              cmd=lambda c: [PY, "-c", f"open({str(out)!r}, 'a').write('x')"])
+    r = make(tmp_path, [s])
+    assert r.run() == 0 and r.finished == ["summary"] and r.failed == []
+    assert make(tmp_path, [s]).run() == 0 and out.read_text() == "xx"   # runs again at every start
+
+
+def test_real_summary_and_backup_stages_always_run(tmp_path):
+    by = {s.id: s for s in build_stages(Ctx(root=tmp_path / "results"))}
+    assert by["summary"].always and by["backup"].always and not by["01-val"].always
+
+
 def test_backup_failure_does_not_fail_the_night(tmp_path):
     m = tmp_path / "m"
     stages = [stage("a", m), Stage("backup", "backup", done=lambda c: False, cmd=lambda c: [PY, "-c", "raise SystemExit(1)"])]
