@@ -48,9 +48,7 @@ def test_registry_lazy_and_errors():
     assert set(REGISTRY) == {"deterministic", "mc_dropout", "ensemble"}
     with pytest.raises(KeyError):
         get_predictor("nope")
-    with pytest.raises(ModuleNotFoundError):  # module of stream B not on this branch
-        get_predictor("mc_dropout")
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(ValueError):  # the deterministic predictor needs a model, or ckpt and cfg
         get_predictor("deterministic")
 
 
