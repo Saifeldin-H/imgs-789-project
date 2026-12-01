@@ -2,6 +2,12 @@
 
 This project compares deterministic U-Net confidence, Monte Carlo (MC) dropout, and deep ensembles for skin lesion segmentation on ISIC 2018 Task 1. It tests the methods on clean images and under controlled degradation (noise, blur, contrast reduction, and illumination change). It measures mask accuracy, probability calibration, image-level selective review (risk at matched coverage), and computational cost separately. The [research question](<Research question.md>) gives the exact question and the proposed evaluation controls. The [research log](<Research log.md>) records all work and its current status.
 
+## Aim
+
+The expected outcome of this work is to improve identification of unreliable segmentation predictions and stronger correspondence between estimated uncertainty and actual segmentation errors. The project will quantify the computation cost of uncertainty estimation and identify if selective review can reduce the frequency of accepted inaccurate segmentations. The final outcome will be a reproducible experiment and evaluation of the practical advantages and limitations of Bayesian uncertainty estimation in medical image segmentation.
+
+Source: [proposal abstract](proposal/abstract.md), last paragraph.
+
 ## Folder map
 
 | Path | Contents |

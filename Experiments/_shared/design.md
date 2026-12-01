@@ -41,7 +41,7 @@ Training total: 10 runs (1 + 5 + 4). Only 01–03 train anything; 04–06 reuse 
 4. Ensemble: M = 5, with M = 3 also reported (experiment 03).
 5. Training augmentation excludes the four test corruptions. **The report must state this.**
 6. Guo 2017, Geifman 2017 and Hendrycks 2019 added to the bibliography, each with [evidence notes](../../literature/notes/).
-7. If time is short, drop the boundary-band score first, then HD95.
+7. If time is short, drop HD95 first. The boundary-band score (c) is kept (saif, 2026-12-02; it replaces the earlier "drop the boundary-band score first").
 8. Data is downloaded once and shared, with one committed split.
 9. One experiment per hypothesis, each in its own folder with its own plan (2026-12-01).
 
@@ -94,8 +94,9 @@ Every value below has a reason. **Source** means a paper used or reports this va
 | Pixel variance | Variance across passes or members, stochastic methods only, from unscaled probabilities | Source: entropy and variance are different quantities [lit review §3.3]. |
 | Image score (a) | Mean H over the image | Reason: the simplest aggregate, and the baseline for the others [lit review §3.4]. |
 | Image score (b) | Mean H over the predicted foreground (falls back to (a) if the prediction is empty) | Source: foreground entropy correlated with Dice at −0.92 to −0.77 [`mehrtash2020calibration`, p. 8, Fig. 3]. |
-| Image score (c) | Mean H in a ±5 px band around the predicted boundary (falls back to (a) if empty) | Reason: errors concentrate at the lesion border. Kutlu's mean HD95 on ISIC 2018 at 256 px is 12.21 px [`kutlu2026uncerkan`, p. 10], so a ±5 px band (10 px wide) covers the typical ambiguous rim without spreading into the background. First to drop if time is short (saif). |
+| Image score (c) | Mean H in a ±5 px band around the predicted boundary (falls back to (a) if empty) | Reason: errors concentrate at the lesion border. Kutlu's mean HD95 on ISIC 2018 at 256 px is 12.21 px [`kutlu2026uncerkan`, p. 10], so a ±5 px band (10 px wide) covers the typical ambiguous rim without spreading into the background. Kept in every experiment (saif, 2026-12-02). |
 | Image score (d) | 95th percentile of H | Source: the literature review proposes a high-entropy pixel quantile as a candidate [lit review §3.4]. Reason: a mean dilutes a small, very uncertain region. |
+| Boundary entropy maps | A required figure in each experiment: pixel entropy maps near the lesion border for selected validation images, built from saved outputs (logits or entropy) with no extra training | Reason: the owner decided on 2026-12-02 that the report shows where the uncertainty is, not only image scores. Errors concentrate at the border (score (c) row). |
 | Selection | For each method, the lowest risk–coverage area on clean validation, chosen in the experiment that introduces that method (01, 02, 03) and frozen before the test set is used | Source: the research question requires aggregation rules to be chosen on validation data. |
 
 ### S5. Corruptions (test set only; masks unchanged)
@@ -120,6 +121,9 @@ All corruptions are applied to 256 × 256 RGB in [0, 1] and clipped to [0, 1]. T
 | Calibration regions | Whole image, and the bounding box of (reference ∪ prediction) dilated by 10 px; the box is for evaluation only | Source: Mehrtash dilated foreground boxes by 8 mm to stop background pixels dominating [`mehrtash2020calibration`, p. 6]. Reason: ISIC images have no physical pixel size, so 10 px (4% of the image width) stands in for a small fixed margin. |
 | Selective review | Loss 1 − Dice; accept in order of increasing score, ties broken by image ID; **primary outcome: area under the risk–coverage curve (mean of R_k, k = 1…N)** | Source: coverage, selective risk and the risk–coverage curve [`geifman2017selective`, §2, Eq. 1]; loss definition from the research question. |
 | Coverage points | Risk at 80% and 90% coverage, at index k = ⌈c · N / 100⌉ computed with integers: `(c * N + 99) // 100` (D3) | Reason: the ISIC 2018 leaders had failure rates of 7.9–9.3% [`codella2019isic`, p. 10], so deferring 10–20% of images is the range where a good score could catch most failures. |
+| Secondary: score–loss rank correlation | Spearman ρ between the image score and the loss 1 − Dice, per method | Source: Kutlu reports a rank correlation between uncertainty and error [`kutlu2026uncerkan`, p. 14, Table 8]. Secondary: changes no hypothesis or decision rule (saif, 2026-12-02). |
+| Secondary: pixel error detection | AUROC of pixel entropy for the label "the predicted pixel differs from the reference", pixels pooled over the images | Source: Czolbe evaluates uncertainty as a pixel error detector [`czolbe2021useful`, pp. 7–8]. Secondary (saif, 2026-12-02). |
+| Secondary: accepted bad masks | At 80% and 90% coverage, the count and the fraction of accepted images with IoU < 0.65 (IoU = 0.65 is not bad) | Source: the ISIC 2018 failure rule [`codella2019isic`, p. 3, Section 2.1]. Secondary (saif, 2026-12-02). |
 | References | Random order (expected value) and oracle order (sorted by true loss) | Source: research question. |
 | Threshold transfer | Score threshold giving 80% coverage on clean validation, applied unchanged to each corrupted test set | Source: research question (fixed thresholds can change coverage under shift). |
 | Cost | Training wall time; inference median ms per image at batch 1 and batch 16 after 10 warm-up batches with `torch.mps.synchronize()`; peak memory; checkpoint size | Source: Kutlu timed with warm-up, device synchronisation and batch size 1 for single-image clinical use [`kutlu2026uncerkan`, p. 18]. Reason: batch 16 adds a throughput figure. |

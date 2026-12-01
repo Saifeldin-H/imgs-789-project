@@ -1,5 +1,13 @@
 # Research question
 
+## Aim
+
+The expected outcome of this work is to improve identification of unreliable segmentation predictions and stronger correspondence between estimated uncertainty and actual segmentation errors. The project will quantify the computation cost of uncertainty estimation and identify if selective review can reduce the frequency of accepted inaccurate segmentations. The final outcome will be a reproducible experiment and evaluation of the practical advantages and limitations of Bayesian uncertainty estimation in medical image segmentation.
+
+Source: [proposal abstract](proposal/abstract.md), last paragraph.
+
+## Question
+
 At matched whole-image coverage, how does retained mean Dice loss compare among deterministic U-Net confidence, MC dropout, and deep ensembles?
 
 Evaluate clean ISIC 2018 images and controlled noise, blur, contrast reduction, and illumination changes across specified severities.
