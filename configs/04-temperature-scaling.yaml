@@ -6,3 +6,4 @@ output_dir: results/04-temperature-scaling
 train: none
 reuse: {deterministic: 01-baseline-confidence, mc_dropout: 02-mc-dropout-vs-baseline, ensemble: 03-ensemble-vs-mc-dropout}
 eval: {conditions: [clean], calibration: [none, temperature]}
+models: {baseline_seeds: all ensemble members (1..M), mc_dropout_seeds: [1, 2, 3], ensemble: M}   # M and the MC dropout rate p come from 03 ensemble_size.json and 02 selection.json
