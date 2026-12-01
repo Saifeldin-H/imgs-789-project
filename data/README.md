@@ -24,7 +24,7 @@ Corrupted test images are not stored: they are regenerated on the fly from the c
 The archives moved to `https://isic-archive.s3.amazonaws.com/challenges/2018/`. The old `isic-challenge-data` URLs return a small HTML page with HTTP 200, so the script examines the zip signature, the byte count and (for the ground truth) the MD5.
 
 ```sh
-export ISIC_DATA_ROOT=/Users/saif/datasets/isic2018   # shared by every worktree; default is data/raw
+export ISIC_DATA_ROOT=data/raw                        # optional: any folder outside the repo also works
 uv run --frozen python scripts/get_isic2018.py        # download, verify, extract, write or compare the manifest
 uv run --frozen python scripts/get_isic2018.py --verify-only
 uv run --frozen python scripts/make_split.py --check  # rebuild the split from the manifest IDs and compare
