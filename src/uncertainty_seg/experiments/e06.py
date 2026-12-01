@@ -141,7 +141,9 @@ class Paths:
             return self.root / inp["deterministic"]["run"]
         if method == "mc_dropout":
             sel = _read_json(self.root / inp["mc_dropout"]["selection"])
-            return self.root / inp["mc_dropout"]["root"] / f"p{float(sel['p']):g}" / "seed1"
+            # headline_dir (written by stream B): chosen seed-1 run, relative to the 02 root
+            rel = sel.get("headline_dir") or f"p{float(sel['p']):g}/seed1"
+            return self.root / inp["mc_dropout"]["root"] / rel
         return self.root / inp["ensemble"]["root"] / f"ensemble_m{self.ensemble_size()}"
 
     def ensemble_size(self) -> int:
