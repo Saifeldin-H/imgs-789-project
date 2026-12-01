@@ -4,6 +4,21 @@
 
 All data, training, score and metric settings come from the [shared design](../_shared/design.md) unless stated below.
 
+
+## Brief for whoever runs this experiment
+
+- **Read first:** this README, the [shared design](../_shared/design.md) (S1–S7: data, training, scores, metrics, statistics), [Research question.md](<../../Research question.md>), and the repository rules in [AGENTS.md](../../AGENTS.md).
+- **Needs:** 01's seed-1 baseline model, its frozen image score, and the shared data split.
+- **Hands on:** the chosen dropout rate p and number of passes T, plus 3 MC dropout checkpoints (03–06 reuse these).
+- **Gates:** Plan → Design → Implement and run. Get saif's sign-off at each gate and record it in [log.md](log.md).
+- **Rules:**
+  - Every claim and number needs a paper, with a page or section, or a stated reason.
+  - Change shared settings only through a log entry in [`_shared/log.md`](../_shared/log.md).
+  - Training runs on saif's M5 Pro (MPS); the cloud has no GPU.
+  - Data, weights and outputs stay out of Git (`data/`, `results/02-mc-dropout-vs-baseline/`).
+  - Commits and PRs carry no Claude attribution.
+- **Done when:** the Outcome section answers the hypothesis below, every figure and table listed under Output is in `analysis/figures/`, and the log is complete.
+
 ## Overview
 
 This trains U-Nets with dropout kept on at test time (MC dropout) and asks: at matched coverage, does MC dropout leave less error in the accepted masks than the experiment 01 baseline?
