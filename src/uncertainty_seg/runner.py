@@ -203,6 +203,25 @@ def _chosen_rate(c: Ctx) -> float | None:
     return float(p) if p is not None else None
 
 
+PASS_SECONDS = 10.0      # one inference pass over the 547 val or test images (plan part 3: 5-15 s)
+DEFAULT_T = 20           # MC passes before 02 select-passes writes T
+
+
+def _passes(c: Ctx) -> int:
+    t = _selection(c).get("T")
+    return int(t) if t else DEFAULT_T
+
+
+def mc_eval_min(c: Ctx) -> float:
+    """02 val or test: seeds 1-3 at T passes."""
+    return (1 + len(MC_EXTRA_SEEDS)) * _passes(c) * PASS_SECONDS / 60.0
+
+
+def e06_test_min(c: Ctx) -> float:
+    """06 test: 20 conditions x (baseline 1 + MC T + ensemble M passes)."""
+    return 20 * (1 + _passes(c) + ENSEMBLE_M) * PASS_SECONDS / 60.0
+
+
 def _fallback_needed(c: Ctx) -> bool | None:
     fb = read_json(c.r(E02, "fallback.json"))
     return bool(fb["needed"]) if isinstance(fb, dict) and "needed" in fb else None
@@ -264,7 +283,7 @@ def build_stages(ctx: Ctx) -> list[Stage]:
                      val_marker=_path(d, f"{val_stage}.done.json") if kind == "test" else None,
                      lock_file=_path(d, "test", "test_lock.json") if kind == "test" else None)
 
-    def e06(stage: str, kind: Kind, needs: tuple[str, ...], est: float) -> Stage:
+    def e06(stage: str, kind: Kind, needs: tuple[str, ...], est: float | Fn) -> Stage:
         return Stage(f"06-{stage}", kind, done=_marker(E06, f"{stage}.done.json"), needs=needs, est=est,
                      cmd=lambda c: py + ["scripts/exp06.py", stage, "--config", c.cfg("06"), "--results-root",
                                          str(c.root), "--fig-dir", str(c.r(E06, "figures"))] + c.dev(),
@@ -305,8 +324,8 @@ def build_stages(ctx: Ctx) -> list[Stage]:
               status_file=lambda c: r01 / "figures" / "status.json", log_dir=lambda c: r01 / "figures"),
         # 02 val and test need the seed-1 run; seeds 2-3 (02-train-seeds) are a soft need: the list order runs
         # them first, and 02 test writes the seed-1 headline without them (stream B review note 4).
-        e02("val", "eval", ("02-train-fallback", "01-val"), 10),
-        e02("test", "test", ("02-val", "01-test"), 10),
+        e02("val", "eval", ("02-train-fallback", "01-val"), mc_eval_min),
+        e02("test", "test", ("02-val", "01-test"), mc_eval_min),
         e02("figures", "eval", ("02-test",), 1),
         Stage("03-ensemble-size", "internal", done=_marker(E03, "ensemble_size.json"), est=0,
               action=write_ensemble_size),
@@ -321,7 +340,7 @@ def build_stages(ctx: Ctx) -> list[Stage]:
         e0345("05", E05, "time", "eval", ("02-val", "03-val"), 10),
         e0345("05", E05, "figures", "eval", ("05-time", "03-test"), 1),
         e06("thresholds", "eval", ("04-fit",), 2),
-        e06("test", "test", ("06-thresholds", "04-test"), 90),
+        e06("test", "test", ("06-thresholds", "04-test"), e06_test_min),
         e06("figures", "eval", ("06-test",), 2),
         Stage("summary", "summary", done=lambda c: False, est=1,
               cmd=lambda c: py + ["-m", "uncertainty_seg.summary", "--results-root", str(c.root)],
