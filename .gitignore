@@ -23,6 +23,8 @@ __pycache__/
 !/data/README.md
 !/data/splits/
 !/data/splits/**
+!/data/checksums/
+!/data/checksums/**
 /datasets/
 ISIC2018_Task*_*/
 ISIC2018_Task*_*.zip
