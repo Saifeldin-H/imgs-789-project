@@ -194,6 +194,7 @@ def test_full_flow_writes_markers_and_uses_test_once(env, monkeypatch):
     assert _cli(script, cfg_path, root, base_run, "val") == 0
     assert (root / "val" / "score_selection.json").is_file()
     assert sel["p"] == 0.3 and sel["T"] == 20
+    assert json.loads((root / "selection.json").read_text())["headline_dir"] == "p0.3/seed1"
     for sd in (2, 3):
         assert (e02.rate_dir(root, 0.3, sd) / "val" / "per_image_val.csv").is_file()
     test_ids = set(dataset_mod.read_split(cfg["data"]["split_file"], "test"))
@@ -217,10 +218,17 @@ def test_full_flow_writes_markers_and_uses_test_once(env, monkeypatch):
         done = json.loads((root / f"{stage}.done.json").read_text())
         assert {"time", "git_sha", "inputs_sha256"} <= set(done)
     # the test set is used once: a second call exits 2 without a rerun reason
+    assert "no lr fallback run used" in " ".join(head["cuts"])
+    assert (root / "test.done.json").is_file()
     assert _cli(script, cfg_path, root, base_run, "test") == 2
+    assert not (root / "test.done.json").exists()  # a failed rerun leaves no stale marker
     assert len(json.loads((root / "test" / "test_lock.json").read_text())["uses"]) == 1
+    (e02.rate_dir(root, 0.3, 3) / "best.pt").unlink()  # seed 3 missing: headline still written
     assert _cli(script, cfg_path, root, base_run, "test", "--rerun-reason", "unit test") == 0
     assert len(json.loads((root / "test" / "test_lock.json").read_text())["uses"]) == 2
+    head2 = json.loads((root / "test" / "headline.json").read_text())
+    assert head2["metrics"]["seed_3"]["status"] == "not run" and "seed 3 not run" in head2["cuts"]
+    assert set(json.loads((root / "test" / "selective_test.json").read_text())["seed_spread"]) == {"1", "2"}
 
     # figures: analysis._common bodies belong to stream A, so use fakes
     import importlib
@@ -245,7 +253,8 @@ def test_fallback_stage_true_at_gap_0011_false_at_0009(env):
         assert _cli(script, cfg_path, root, base_run, "fallback") == 0
         fb = json.loads((root / "fallback.json").read_text())
         assert fb["needed"] is expect
-        (root / "selection.json").write_text(json.dumps({"dropout_p": 0.3, "T": 20, "lr": {"chosen": "fallback"}}))
+        (root / "selection.json").write_text(json.dumps(
+            {"dropout_p": 0.3, "T": 20, "lr": {"chosen": "fallback" if expect else "default"}}))
         assert e02.headline_dir(root, 0.3).name == ("seed1_lr1e-5" if expect else "seed1")
 
 
@@ -275,8 +284,22 @@ def test_fallback_choice_by_val_dice_and_seeds_use_chosen_lr(env, monkeypatch):
         assert _cli(script, cfg_path, root, base_run, "train-fallback") == 0
         lr = json.loads((root / "selection.json").read_text())["lr"]
         assert lr["chosen"] == chosen and lr["val_dice_default"] == 0.78 and lr["val_dice_fallback"] == fb_dice
+        want = "p0.3/seed1_lr1e-5" if chosen == "fallback" else "p0.3/seed1"
+        assert json.loads((root / "selection.json").read_text())["headline_dir"] == want
+        assert root / want == e02.headline_dir(root, 0.3)
         assert e02.headline_dir(root, 0.3).name == ("seed1_lr1e-5" if chosen == "fallback" else "seed1")
+        sel_now = json.loads((root / "selection.json").read_text())
+        assert sel_now["headline_dir"] == ("p0.3/seed1_lr1e-5" if chosen == "fallback" else "p0.3/seed1")
+        assert sel_now["lr_value"] == (1e-5 if chosen == "fallback" else 1e-4)
+        assert isinstance(sel_now["lr_value"], float)
         assert _cli(script, cfg_path, root, base_run, "train-seeds") == 0
         seed_calls = [c for c in calls if c[0] in ("seed2", "seed3")]
         assert len(seed_calls) == 2
         assert all((float(c[1]) == 1e-5) if chosen == "fallback" else (float(c[1]) == 1e-4) for c in seed_calls)
+
+
+def test_cuts_say_fallback_only_when_it_was_chosen():
+    chosen = e02.cuts_list(0.3, 20, {"lr": {"chosen": "fallback"}}, [])
+    default = e02.cuts_list(0.3, 20, {"lr": {"chosen": "default"}}, [2])
+    assert "lr 1e-5 fallback run used" in chosen
+    assert "lr 1e-5 fallback run used" not in default and "seed 2 not run" in default

@@ -51,6 +51,7 @@ def main(argv: list[str] | None = None) -> int:
     rr = results_root(a.results_root)
     root = e02._resolve(a.root) if a.root else rr / "02-mc-dropout-vs-baseline"
     baseline = e02._resolve(a.baseline) if a.baseline else rr / "01-baseline-confidence" / "seed1"
+    (root / f"{a.stage}.done.json").unlink(missing_ok=True)  # a failed rerun leaves no stale marker
     try:
         with track(root / "_status" / a.stage, a.stage):
             stop = threading.Event()
