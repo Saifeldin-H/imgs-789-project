@@ -13,9 +13,13 @@ Assumed file formats of other streams (listed in the stream D report):
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
+import os
+import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -32,10 +36,40 @@ from ..evaluation.selective import coverage_index
 from ..guard import TestGuard, TestSetLocked, open_split
 from ..predictors import get_predictor, load_prediction
 from ..predictors.base import Prediction
+try:  # stream A owns runstatus.py (branch exp01/steps-12-15)
+    from ..runstatus import write_status
+except ImportError:  # TEMPORARY local copy until A's runstatus commit is cherry-picked; then delete this block
+    def write_status(run_dir, **fields):
+        d = Path(run_dir)
+        d.mkdir(parents=True, exist_ok=True)
+        f = d / "status.json"
+        st = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
+        st.update(fields)
+        tmp = d / ".status.json.tmp"
+        tmp.write_text(json.dumps(st, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        os.replace(tmp, f)
+        return st
 
 METHODS = ("deterministic", "mc_dropout", "ensemble")
 BASE, OTHER = "deterministic", "ensemble"  # H06 gap = AURC(baseline) - AURC(ensemble)
 EXP = "06-corruption-robustness"
+
+
+# ---------------------------------------------------------------- run status
+
+@contextlib.contextmanager
+def tracked(run_dir: str | Path, stage: str):
+    """status.json: running at start, then done (exit 0) or failed (error text, exit code)."""
+    now = lambda: time.strftime("%Y-%m-%dT%H:%M:%S%z")  # noqa: E731
+    write_status(run_dir, command=sys.argv, git_sha=git_sha(), host=socket.gethostname(), pid=os.getpid(),
+                 start_time=now(), state="running", exit_code=None, error=None, stage=stage, last_update=now())
+    try:
+        yield
+    except BaseException as e:  # noqa: BLE001 - record every failure, then re-raise
+        code = 2 if isinstance(e, TestSetLocked) else (e.code if isinstance(e, SystemExit) and isinstance(e.code, int) else 1)
+        write_status(run_dir, state="failed", exit_code=code, error=f"{type(e).__name__}: {e}", last_update=now())
+        raise
+    write_status(run_dir, state="done", exit_code=0, stage=stage, last_update=now())
 
 
 # ---------------------------------------------------------------- small helpers
@@ -95,7 +129,8 @@ def conditions(cfg: dict) -> list[tuple[str, int]]:
 
 class Paths:
     def __init__(self, cfg: dict, results_root: str | Path | None = None):
-        self.root = Path(results_root if results_root is not None else cfg.get("results_root", "results"))
+        # --results-root, else env RESULTS_ROOT, else results/
+        self.root = Path(results_root or os.environ.get("RESULTS_ROOT") or "results")
         self.out = self.root / EXP
         self.cfg = cfg
 
@@ -257,6 +292,11 @@ def _read_scores(tau_path: Path, sel_path: Path) -> tuple[dict, dict]:
 # ---------------------------------------------------------------- stage: thresholds
 
 def run_thresholds(cfg: dict, results_root: str | Path | None = None) -> dict:
+    with tracked(Paths(cfg, results_root).out, "thresholds"):
+        return _thresholds(cfg, results_root)
+
+
+def _thresholds(cfg: dict, results_root: str | Path | None) -> dict:
     """Val only. For each method: calibrated clean-val image scores, threshold at 80 % coverage."""
     paths = Paths(cfg, results_root)
     taus, cols = _read_scores(paths.tau(), paths.score_selection())
@@ -296,6 +336,11 @@ def _union_rows(rows: list[dict]) -> list[dict]:
 
 def run_test(cfg: dict, results_root: str | Path | None = None, rerun_reason: str | None = None,
              device: str = "cpu", B: int | None = None, predictor_factory: Callable = get_predictor) -> dict:
+    with tracked(Paths(cfg, results_root).out, "test"):
+        return _test(cfg, results_root, rerun_reason, device, B, predictor_factory)
+
+
+def _test(cfg: dict, results_root, rerun_reason, device, B, predictor_factory) -> dict:
     """Corrupted test conditions. Raises TestSetLocked (exit 2) before any test image is read."""
     paths = Paths(cfg, results_root)
     frozen = [paths.tau(), paths.thresholds()]
@@ -332,6 +377,8 @@ def run_test(cfg: dict, results_root: str | Path | None = None, rerun_reason: st
     for name, cond in plan:
         cond_rows: list[dict] = []
         summary["conditions"][name] = {}
+        write_status(paths.out, last_update=time.strftime("%Y-%m-%dT%H:%M:%S%z"), stage=f"test:{name}", conditions_done=len(summary["conditions"]) - 1,
+                     conditions_total=len(plan))
         for m in METHODS:
             if cond is None:  # clean: saved test logits of experiments 01-03
                 pred = load_prediction(paths.method_dir(m) / "test", "test")
@@ -369,6 +416,11 @@ def run_test(cfg: dict, results_root: str | Path | None = None, rerun_reason: st
 # ---------------------------------------------------------------- stage: figures
 
 def run_figures(cfg: dict, results_root: str | Path | None = None, fig_dir: str | Path = "analysis/figures") -> list[str]:
+    with tracked(Paths(cfg, results_root).out, "figures"):
+        return _figures(cfg, results_root, fig_dir)
+
+
+def _figures(cfg: dict, results_root, fig_dir) -> list[str]:
     import importlib
     paths = Paths(cfg, results_root)
     mod = importlib.import_module("analysis.06_corruption")

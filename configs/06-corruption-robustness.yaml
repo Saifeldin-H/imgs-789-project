@@ -8,7 +8,7 @@ train: none
 reuse: {deterministic: 01-baseline-confidence, mc_dropout: 02-mc-dropout-vs-baseline, ensemble: 03-ensemble-vs-mc-dropout, temperature: 04-temperature-scaling}
 eval: {conditions: [clean, corrupted], calibration: temperature_from_04, fixed_threshold_coverage: 0.8}
 
-results_root: results                   # the stage CLI can override it with --results-root
+# results root: --results-root, else env RESULTS_ROOT, else results/
 run:                                    # 4 types x 5 severities = 20 conditions, plus clean
   types: [gaussian_noise, gaussian_blur, contrast, illumination_gradient]
   severities: [1, 2, 3, 4, 5]
@@ -17,7 +17,7 @@ run:                                    # 4 types x 5 severities = 20 conditions
   fixed_threshold_coverage_percent: 80
   h06_severity: 5                       # H06 compares the gap at this severity with the clean gap
 
-# Frozen inputs under results_root, read by file only (written by experiments 01-04).
+# Frozen inputs under the results root, read by file only (written by experiments 01-04).
 inputs:
   tau: 04-temperature-scaling/tau.json
   score_selection: 04-temperature-scaling/val/score_selection.json

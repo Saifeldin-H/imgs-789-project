@@ -91,14 +91,13 @@ def env(tmp_path, monkeypatch):
     split = tmp_path / "split.csv"
     split.write_text("image_id,partition\n" + "".join(rows))
     res = tmp_path / "results"
+    monkeypatch.setenv("RESULTS_ROOT", str(res))
     cfg_path = tmp_path / "cfg.yaml"
     cfg_path.write_text(yaml.safe_dump({
         "base": str(ROOT / "configs" / "06-corruption-robustness.yaml"),
         "data": {"root": str(root), "split_file": str(split)},
-        "results_root": str(res),
         "statistics": {"bootstrap_resamples": 30}}))
     cfg = load_config(cfg_path)
-    cfg["results_root"] = str(res)
     # frozen runs of experiments 01-04
     dirs = {"deterministic": res / "01-baseline-confidence/seed1",
             "mc_dropout": res / "02-mc-dropout-vs-baseline/p0.5/seed1",
@@ -263,3 +262,42 @@ def test_h06_decision_rule():
     assert e06.h06_decision(m([0.1, 0.1, -0.1, -0.1]), cfg).startswith("H06 not refuted")
     assert e06.h06_decision(m([0.1, -0.1, -0.1, -0.1]), cfg).startswith("H06 refuted")
     assert torch is not None
+
+
+def _status(res):
+    return json.loads((res / "06-corruption-robustness/status.json").read_text())
+
+
+def test_status_running_to_done_with_progress(env, monkeypatch):
+    write_tau(env)
+    seen = []
+    orig = e06.write_status
+
+    def spy(run_dir, **kw):
+        out = orig(run_dir, **kw)
+        seen.append((out.get("state"), out.get("stage")))
+        return out
+
+    monkeypatch.setattr(e06, "write_status", spy)
+    e06.run_thresholds(env["cfg"])
+    assert seen[0] == ("running", "thresholds") and seen[-1][0] == "done"
+    e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
+    stages = {s for st, s in seen if st == "running" and s and s.startswith("test:")}
+    assert len(stages) == 21
+    st = _status(env["res"])
+    assert st["state"] == "done" and st["exit_code"] == 0 and st["stage"] == "test"
+    assert {"command", "git_sha", "host", "pid", "start_time", "last_update"} <= set(st)
+
+
+def test_status_running_to_failed_with_error_text(env):
+    # no tau.json: the stage is refused
+    with pytest.raises(TestSetLocked):
+        e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
+    st = _status(env["res"])
+    assert st["state"] == "failed" and st["exit_code"] == 2 and "frozen file missing" in st["error"]
+    write_tau(env)
+    (env["res"] / "01-baseline-confidence/seed1/val/logits_val.npy").unlink()
+    with pytest.raises(FileNotFoundError):
+        e06.run_thresholds(env["cfg"])
+    st = _status(env["res"])
+    assert st["state"] == "failed" and st["exit_code"] == 1 and "logits_val" in st["error"]
