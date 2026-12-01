@@ -36,7 +36,7 @@ def test_run_twice_byte_identical_and_from_csv_matches(tmp_path):
         assert (out1 / f).is_file()
     assert (run / "01-figures.done.json").is_file()     # marker and status live in the run dir, not in analysis/
     assert not (out1 / "01-figures.done.json").exists()
-    assert read_status(run)["state"] == "done"
+    assert read_status(run / "figures")["state"] == "done"
     assert len(data.read_text().splitlines()) == 9
     assert a01.main(["--from-csv", str(data), "--out", str(out3), "--resamples", "200"]) == 0
     assert sha(out3 / "01-metrics-table.csv") == sha(out1 / "01-metrics-table.csv")
@@ -61,3 +61,21 @@ def test_boundary_maps_picks_and_files(tmp_path):
     refs = (rng.random((5, 32, 32)) > 0.5).astype(np.uint8)
     plot_boundary_maps(z, rng.random((5, 32, 32)).astype(np.float32), refs, list("abcde"), dice, tmp_path / "b")
     assert (tmp_path / "b.png").is_file() and (tmp_path / "b.pdf").is_file()
+
+
+def test_figures_stage_keeps_training_status_and_clears_stale_marker(tmp_path):
+    from uncertainty_seg.runstatus import write_status
+    run = make_run(tmp_path, n_val=6, n_test=6)
+    assert run_eval(run, "val") == 0 and run_eval(run, "test") == 0
+    write_status(run, state="done", exit_code=0, stage="training")
+    before = read_status(run)
+    out = tmp_path / "o"
+    assert a01.main(["--run", str(run), "--data-out", str(tmp_path / "d.csv"), "--out", str(out),
+                     "--resamples", "50"]) == 0
+    assert read_status(run) == before and read_status(run / "figures")["state"] == "done"
+    (run / "val" / "score_selection.json").write_text('{"chosen": "nope"}')
+    try:
+        a01.main(["--run", str(run), "--data-out", str(tmp_path / "d.csv"), "--out", str(out), "--resamples", "50"])
+    except Exception:
+        pass
+    assert not (run / "01-figures.done.json").exists() and read_status(run / "figures")["state"] == "failed"

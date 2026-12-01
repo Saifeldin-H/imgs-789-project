@@ -49,7 +49,7 @@ def write_status(run_dir: str | Path, **fields: Any) -> dict[str, Any]:
     d = Path(run_dir)
     d.mkdir(parents=True, exist_ok=True)
     status = read_status(d)
-    if status is None:
+    if status is None or fields.get("state") == "running":  # a new stage run: fresh process facts
         status = {"command": " ".join(sys.argv), "git_sha": _git_sha(), "host": socket.gethostname(),
                   "pid": os.getpid(), "start_time": _now(), "state": "running", "exit_code": None,
                   "stage": None}

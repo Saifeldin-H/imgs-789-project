@@ -291,3 +291,71 @@ def test_status_done_failed_and_results_root(tmp_path, monkeypatch):
     assert ev.resolve_run(run) == run
     monkeypatch.delenv("RESULTS_ROOT")
     assert ev.resolve_run("results/01/seed1") == Path("results/01/seed1")
+
+
+# ---- review round (PR 17): fixed behaviour
+def test_status_resets_process_facts_on_new_stage_run(tmp_path):
+    from uncertainty_seg.runstatus import read_status, write_status
+    write_status(tmp_path, state="running")
+    s1 = read_status(tmp_path)
+    s1.update(pid=11111, command="old", start_time="2000-01-01T00:00:00Z")
+    (tmp_path / "status.json").write_text(json.dumps(s1))
+    write_status(tmp_path, stage="inference")                      # same run: facts kept
+    assert read_status(tmp_path)["pid"] == 11111
+    write_status(tmp_path, state="running", stage="start")         # new stage run: facts reset
+    s2 = read_status(tmp_path)
+    assert s2["pid"] != 11111 and s2["command"] != "old" and s2["start_time"] != "2000-01-01T00:00:00Z"
+
+
+def test_failed_prechecks_do_not_write_lock(tmp_path):
+    run = make_run(tmp_path)
+    assert run_eval(run, "val") == 0
+    (run / "best.pt").rename(run / "best.bak")
+    assert run_eval(run, "test") == 2                               # missing checkpoint
+    assert not (run / "test" / "test_lock.json").exists()
+    (run / "best.bak").rename(run / "best.pt")
+    sel = json.loads((run / "val" / "score_selection.json").read_text())
+    (run / "val" / "score_selection.json").write_text(json.dumps(dict(sel, chosen="bogus")))
+    assert run_eval(run, "test") == 2                               # unknown chosen score
+    (run / "val" / "score_selection.json").write_text(json.dumps(dict(sel, checkpoint_sha256="0" * 64)))
+    assert run_eval(run, "test") == 2                               # checkpoint changed after the freeze
+    assert not (run / "test" / "test_lock.json").exists()
+    (run / "val" / "score_selection.json").write_text(json.dumps(sel))
+    assert run_eval(run, "test") == 0
+
+
+def test_val_refused_after_freeze_or_test_use(tmp_path):
+    run = make_run(tmp_path)
+    assert run_eval(run, "val") == 0
+    m = (run / "val" / "score_selection.json").stat().st_mtime_ns
+    assert run_eval(run, "val") == 2                                # frozen selection, no reason
+    assert (run / "val" / "score_selection.json").stat().st_mtime_ns == m
+    assert run_eval(run, "val", "--rerun-reason", "redo") == 0      # explicit reason allowed
+    assert run_eval(run, "test") == 0
+    assert run_eval(run, "val", "--rerun-reason", "redo") == 2      # never after the test lock
+    assert run_eval(run, "val") == 2
+
+
+def test_stale_done_marker_removed_when_stage_starts(tmp_path, monkeypatch):
+    run = make_run(tmp_path)
+    assert run_eval(run, "val") == 0 and run_eval(run, "test") == 0
+    assert (run / "test" / "test.done.json").exists()
+    monkeypatch.setattr(ev, "selective_report", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    with pytest.raises(RuntimeError):
+        run_eval(run, "test", "--rerun-reason", "x")
+    assert not (run / "test" / "test.done.json").exists()
+
+
+def test_dataset_refuses_test_without_guard(tmp_path):
+    from uncertainty_seg.data.dataset import IsicDataset, TestAccessDenied, processed_dir
+    run = make_run(tmp_path)
+    cfg = yaml.safe_load((run / "config_resolved.yaml").read_text())
+    args = (cfg["data"]["split_file"],)
+    root = processed_dir(cfg["data"]["root"])
+    with pytest.raises(TestAccessDenied):
+        IsicDataset(args[0], "test", root)
+    with pytest.raises(TestAccessDenied):                            # test ids smuggled in through `ids`
+        IsicDataset(args[0], "val", root, ids=["ISIC_test000"])
+    with pytest.raises(TestAccessDenied):
+        IsicDataset(args[0], "test", root, _test_token=object())
+    assert len(IsicDataset(args[0], "val", root)) == 6
