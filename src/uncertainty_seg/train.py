@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import hashlib
 import json
@@ -24,7 +25,8 @@ from .config import config_hash, load_config
 from .data.dataset import IsicDataset, processed_dir, worker_init_fn
 from .data.transforms import build_train_transform
 from .models.losses import DiceBCELoss, build_optimizer
-from .models.unet import build_unet, encoder_weights_file
+from .models.mc_dropout import build_model
+from .models.unet import encoder_weights_file
 
 REPO = Path(__file__).resolve().parents[2]
 LOG_FIELDS = ["epoch", "train_loss", "val_dice", "gain", "lr", "epoch_seconds", "mps_driver_mb"]
@@ -126,8 +128,14 @@ def validate(model: torch.nn.Module, loader: DataLoader, device: torch.device) -
 def train(cfg: dict[str, Any], seed: int, out: Path, max_epochs: int | None = None,
           limit_train: int | None = None, limit_val: int | None = None,
           device_name: str | None = None, num_workers: int = 4,
-          encoder_weights: str | None = "config") -> dict[str, Any]:
+          encoder_weights: str | None = "config", dropout_p: float | None = None,
+          lr: float | None = None) -> dict[str, Any]:
     t_start = time.time()
+    cfg = copy.deepcopy(cfg)
+    if dropout_p is not None:
+        cfg["model"]["dropout_p"] = dropout_p
+    if lr is not None:
+        cfg["train"]["lr"] = lr
     out.mkdir(parents=True, exist_ok=True)
     seed_everything(seed)
     device = torch.device(device_name or cfg["train"].get("device", "mps"))
@@ -149,7 +157,7 @@ def train(cfg: dict[str, Any], seed: int, out: Path, max_epochs: int | None = No
     train_loader = loader(train_set, True, num_workers, seed)
     val_loader = loader(val_set, False, min(num_workers, 2), seed)
 
-    model = build_unet(cfg, encoder_weights).to(device)
+    model = build_model(cfg, encoder_weights).to(device)
     w_name = cfg["model"].get("encoder_weights") if encoder_weights == "config" else encoder_weights
     w_path = encoder_weights_file(cfg["model"]["encoder"], w_name) if w_name else None
     loss_fn = DiceBCELoss(tc["loss"]["dice"], tc["loss"]["bce"])
@@ -189,7 +197,8 @@ def train(cfg: dict[str, Any], seed: int, out: Path, max_epochs: int | None = No
         if gain:
             best_epoch, best_dice = epoch, val_dice
             ckpt = {"state_dict": model.state_dict(), "epoch": epoch, "val_dice": val_dice,
-                    "config_hash": chash, "git_sha": sha, "seed": seed}
+                    "config_hash": chash, "git_sha": sha, "seed": seed,
+                    "dropout_p": cfg["model"].get("dropout_p")}
             torch.save(ckpt, out / "best.pt.tmp")
             (out / "best.pt.tmp").replace(out / "best.pt")
         mb2 = mps_mb(device)
@@ -211,7 +220,8 @@ def train(cfg: dict[str, Any], seed: int, out: Path, max_epochs: int | None = No
 
     ckpt_path = out / "best.pt"
     run = {
-        "seed": seed, "git_sha": sha, "config_hash": chash,
+        "seed": seed, "dropout_p": cfg["model"].get("dropout_p"), "lr": cfg["train"]["lr"],
+        "git_sha": sha, "config_hash": chash,
         "torch": torch.__version__, "smp": version("segmentation-models-pytorch"),
         "albumentations": version("albumentations"),
         "macos": platform.mac_ver()[0] or None, "chip": chip_name(), "device": device.type,
@@ -242,6 +252,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--limit-val", type=int, default=None)
     p.add_argument("--device", choices=["mps", "cpu"], default=None)
     p.add_argument("--num-workers", type=int, default=4)
+    p.add_argument("--dropout-p", type=float, default=None, help="MC dropout rate; default: config")
+    p.add_argument("--lr", type=float, default=None, help="learning rate; default: config")
     p.add_argument("--no-pretrained", action="store_true", help="encoder_weights=None (tests only)")
     a = p.parse_args(argv)
     cfg = load_config(a.config)
@@ -250,5 +262,5 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: {out / 'run.json'} exists; a finished run is never overwritten.", file=sys.stderr)
         return 2
     train(cfg, a.seed, out, a.max_epochs, a.limit_train, a.limit_val, a.device, a.num_workers,
-          None if a.no_pretrained else "config")
+          None if a.no_pretrained else "config", a.dropout_p, a.lr)
     return 0
