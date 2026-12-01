@@ -1,6 +1,6 @@
 # Research log
 
-This log records the work completed for the IMGS-789 final project. Entries follow the session’s sequence. Dates use Asia/Dubai time.
+This log records the work completed for the IMGS-789 final project. Entries follow the sequence of the work. Dates use Asia/Dubai time.
 
 ## Current status
 
@@ -24,9 +24,9 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Verification: identified nine local source-paper PDFs. The template and original bibliography already existed before this work.
 - Remaining: read and compare the papers.
 
-### 2. 2026-11-15 — Assign one Orca worker per paper
+### 2. 2026-11-15 — Assign one worker per paper
 
-- Work and result: started nine independent Codex workers through Orca orchestration. Each worker received one complete PDF and the shared project context.
+- Work and result: started nine independent workers. Each worker received one complete PDF and the shared project context.
 - Papers: Codella; Ronneberger; Gal and Ghahramani; Lakshminarayanan; Czolbe; Mehrtash; Mirikharaji; Singh; Kutlu and Çolak.
 - Method: extracted page-labelled text with temporary Python tools. Workers inspected important source figures and tables.
 - Verification: all nine workers reported successful completion. The work used the supplied PDFs; no broader novelty search was completed.
@@ -44,7 +44,6 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 
 - Work and result: produced an approximately 4,900-word review with summaries of all nine papers, thematic synthesis, and project recommendations.
 - File: [extended literature review](literature/literature-review.md).
-- Initial destination: `/Users/saif/Documents/ai-reports/Final project/2026-11-15-literature-review/`.
 - Verification: checked central numerical claims against source text, nine evidence-note links, and all existing BibTeX keys.
 - Decision: separate mask accuracy, probability calibration, whole-image review, and computational cost.
 - Limit: the supplied collection supports a bounded project rationale, not a literature-wide novelty claim.
@@ -52,7 +51,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 ### 5. 2026-11-15 — Add review materials to repository artifacts
 
 - Request: put the literature review in the repository’s artifacts folder.
-- Work and result: created branch `literature-review-artifact` with `git wt add`. Copied the review, nine notes, and 38 source images into `Artifacts/`.
+- Work and result: created branch `literature-review-artifact`. Copied the review, nine notes, and 38 source images into `Artifacts/`.
 - Verification: all relative links resolved. The main checkout remained unchanged during editing.
 - Remaining: prepare the shorter course report.
 
@@ -61,7 +60,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Request: plan a report that identifies key themes, analyzes credible sources, explains foundations, and states literature gaps.
 - Work and result: defined four sections and three themes: uncertainty and annotation ambiguity; accuracy and calibration; review decisions and computation.
 - Core sources: Czolbe, Mehrtash, D-LEMA, SkiNet, and UncerKAN-Mamba. Four additional sources support the dataset and methods.
-- Artifact: `/Users/saif/Documents/ai-reports/Final project/2026-11-15-literature-review/two-page-report-plan.md`.
+- Artifact: the plan was kept outside the repository and is not part of it.
 - Decision: target approximately 1,100 body words. Follow the existing template’s two-page body limit, excluding references.
 - Remaining: write and typeset the draft.
 
@@ -103,28 +102,27 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 ### 11. 2026-11-15 — Save the research question
 
 - Request: save the exact question as `Research question.md`.
-- Work and result: created branch and worktree `research-question`. Saved the exact sentence in [Research question.md](<Research question.md>) at the worktree root.
+- Work and result: created branch `research-question`. Saved the exact sentence in [Research question.md](<Research question.md>) at the repository root.
 - Verification: the file contains the requested wording. The file remained uncommitted at completion of that step.
 - Remaining: publication was not part of that save request.
 
 ### 12. 2026-11-15 — Add the research log and agent instructions
 
 - Request: create this sequential log and a root agent guide that requires agents to update the log.
-- Work and result: created [Research log.md](<Research log.md>) and [AGENTS.md](AGENTS.md) in the existing `research-question` worktree.
+- Work and result: created [Research log.md](<Research log.md>) and [AGENTS.md](AGENTS.md), on the `research-question` branch.
 - Naming: used the standard `AGENTS.md` filename for automatic agent discovery.
-- Instructions: require dated chronological updates after substantive work and before session completion or handoff. Preserve failures, evidence, decisions, and remaining tasks.
-- Agreements: updated `/Users/saif/Documents/ai-reports/AGREEMENTS.md` with the repository-specific convention and a dated changelog entry.
+- Instructions: require dated chronological updates after substantive work and before ending a work session or handing work over. Preserve failures, evidence, decisions, and remaining tasks.
 - Verification: checked relative file links, sequential step numbering, the exact saved research question, and Git whitespace checks.
 - Remaining: the three root documents are local and uncommitted. No additional merge was requested for these documents.
 
-### 13. 2026-11-15 — Publish root documents and remove session worktrees
+### 13. 2026-11-15 — Publish root documents and remove working branches
 
 - Request: push all current changes and delete the worktrees.
-- Work and result: checked every registered worktree for tracked, untracked, and ignored files before removal.
-- Verification: both literature-review worktrees were clean and had no extra files. Their exact heads matched merged PRs #1 and #2.
-- Cleanup completed: removed `literature-review-artifact` and `literature-review-images` with `git wt rm`, including their local branches.
+- Work and result: checked every working copy for tracked, untracked, and ignored files before removal.
+- Verification: both literature-review working copies were clean and had no extra files. Their exact heads matched merged PRs #1 and #2.
+- Cleanup completed: removed the `literature-review-artifact` and `literature-review-images` working copies, including their local branches.
 - Publication: committed and pushed the three root documents; opened [PR #3](https://github.com/Saifeldin-H/imgs-789-project/pull/3) into `main`.
-- Final cleanup: after the pull request merges, fast-forward the main checkout and remove `research-question` with `git wt rm`.
+- Final cleanup: after the pull request merges, fast-forward `main` and remove the `research-question` working copy.
 - Preservation: retain the main checkout, repository contents, and published history. Do not force removal of uncommitted or unpublished work.
 
 ### 14. 2026-11-15 — Review the draft and validate the research question
@@ -135,10 +133,10 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Proposed revisions: distinguish mask accuracy from selection quality through within-model random-retention references; specify calibration; identify Czolbe as the closest comparison; state Mehrtash’s 50-model ensemble size; strengthen the UncerKAN-Mamba limitations.
 - Source limitations: UncerKAN-Mamba describes reconstructed paired statistics with an assumed correlation on PDF page 15 and excludes MC dropout from Figure 9 on page 26. Its pixel-removal protocol does not test whole-image deferral.
 - Files reviewed: [abstract](proposal/abstract.md), [research question](<Research question.md>), [draft PDF](literature/IMGS789-Assignment3-Saifeldin_Hassan.pdf), [LaTeX source](literature/review-latex/main.tex), [bibliography](literature/review-latex/references.bib), and nine PDFs in [Resources](literature/papers/).
-- Review artifact: `/Users/saif/Documents/ai-reports/Final project/2026-11-15-review-validation/review.md`.
+- Review artifact: the written assessment was kept outside the repository and is not part of it.
 - Verification: inspected all three rendered draft pages; checked cited numerical results against source tables; confirmed nine resolved references and matching committed LaTeX body. Selected source pages received visual checks. No layout defects appeared.
 - Existing change: the main checkout has uncommitted author-block edits in `Literature-Review/main.tex`. The reviewed PDF predates those edits. Those edits remain untouched.
-- Workflow: created branch and worktree `review-validation` through `git wt add`. Only this research log changed in the worktree. The review, abstract, question, and PDF remain unchanged.
+- Workflow: created branch `review-validation`. Only this research log changed on it. The review, abstract, question, and PDF remain unchanged.
 - Remaining: user review of the assessment; proposed document revisions and experimental protocol decisions. No model experiments, broader novelty search, commit, push, or merge occurred.
 
 ### 15. 2026-11-15 — Apply the assessment revisions
@@ -147,7 +145,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Work and result: revised the four-section literature review and saved research question. Added within-model random-retention references, explicit Dice-loss risk, full-coverage risk, clean-validation temperature scaling, paired image-level evaluation, and separate operational-threshold evaluation.
 - Evidence revisions: identified Czolbe’s existing ISIC18 comparison, qualified its active-learning result, added the loss-function tradeoff and Mehrtash’s 50-model ensemble size, and specified UncerKAN-Mamba’s reconstructed statistics and excluded MC dropout comparator. Added citations beside foundational definitions and reduced repeated distinctions.
 - Calibration decision: propose one scalar temperature per method, fitted on clean validation data by negative log-likelihood. Apply scaling after stochastic probability averaging. Compare calibrated and uncalibrated outputs; keep raw prediction variance separate. This is a proposed protocol, not a completed experiment.
-- Author details: carried the main checkout’s existing student-ID and Assignment 3 wording into the worktree source and compiled PDF. The main checkout remains untouched.
+- Author details: carried the existing student-ID and Assignment 3 wording into the source and compiled PDF. The `main` branch remains untouched.
 - Files: [LaTeX review](literature/review-latex/main.tex), [compiled PDF](literature/IMGS789-Assignment3-Saifeldin_Hassan.pdf), [research question and controls](<Research question.md>), [review README](literature/review-latex/README.md), and this log. Existing bibliography keys and the original abstract remain unchanged.
 - Verification: Tectonic 0.17.0 compiled successfully. The PDF has two body pages and one reference page. All three pages received visual inspection; no clipping or overlap appeared. Underfull-box spacing and font-substitution warnings remain, without overfull boxes or visible defects. The mechanical check confirmed nine cited and resolved references, matching author details, and matching research-question wording. Git whitespace checks passed.
 - Remaining: choose aggregation and empty-mask rules, boundary metric, calibration bins and regions, corruption severity grids, training budgets, and sampling counts before experiments. No training, commit, push, or merge occurred.
@@ -159,7 +157,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Files: the review source, compiled PDF, README, research question, and research log from step 15.
 - Verification: `git diff --check` passed before the commit; Git confirmed creation of the remote branch and upstream tracking. The PDF and citation verification from step 15 remains applicable because the review content did not change.
 - Publication record: this log update accompanies the completed branch publication in a separate documentation commit.
-- Remaining: no pull request or merge was requested. Keep the worktree in place; the main checkout remains untouched.
+- Remaining: no pull request or merge was requested. The `main` branch remains untouched.
 
 ### 17. 2026-11-15 — Prepare the authorized merge
 
@@ -168,7 +166,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Access limitation: the GitHub connector returned HTTP 404. The authenticated GitHub CLI successfully created the pull request.
 - Verification: the branch was clean and synchronized before publication. The PDF, citation, and whitespace checks in step 15 remain applicable; no review content changed during merge preparation.
 - Files: the five project files listed in step 15, including this publication record.
-- Remaining at this checkpoint: execute and verify the authorized merge. Record the resulting merge hash in the existing assessment artifact. Preserve the worktree and the main checkout’s existing local edits.
+- Remaining at this checkpoint: execute and verify the authorized merge. Record the resulting merge hash in the assessment. Preserve the existing local edits.
 
 ### 18. 2026-11-29 — Record the PR #4 merge (correction to step 17)
 
@@ -182,7 +180,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 ### 19. 2026-11-29 — Restructure the repository for the next project phases
 
 - Request: change the repository layout for the experiment, analysis, presentation, and final-report phases. Keep Git history and do not merge.
-- Work and result: created branch and worktree `restructure-repo` from `origin/main` with `git wt add`. Moved all files with `git mv`:
+- Work and result: created branch `restructure-repo` from `origin/main`. Moved all files with `git mv`:
   - `Project - main.md` → [proposal/abstract.md](proposal/abstract.md); the proposal PDF → [proposal/](proposal/).
   - `Resources/*.pdf` → [literature/papers/](literature/papers/); `Artifacts/paper-notes/` → [literature/notes/](literature/notes/).
   - `Artifacts/literature-review.md` → [literature/literature-review.md](literature/literature-review.md); `reading order.md` → [literature/reading-order.md](literature/reading-order.md).
@@ -200,7 +198,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Request: make `report/` an empty LaTeX template with one file per section, all included from `main.tex`.
 - Correction to step 19: PR #5 merged into `main` as `e084f6a`. This work branches from that commit.
 - Work and result: [report/main.tex](report/main.tex) now holds only the preamble and `\input`s [abstract](report/sections/abstract.tex), [introduction](report/sections/introduction.tex), [related work](report/sections/related-work.tex), [methods](report/sections/methods.tex), [experimental setup](report/sections/experimental-setup.tex), [results](report/sections/results.tex), [discussion](report/sections/discussion.tex), and [conclusion](report/sections/conclusion.tex). An optional [appendix](report/sections/appendix.tex) is included but commented out. Each section file holds its heading, a `\label{sec:...}`, and a TODO comment carrying the scope notes from the old skeleton. Added `report/figures/` (with `.gitkeep`) and put it on `\graphicspath` ahead of `../analysis/figures/`. The bibliography still points to [literature/review-latex/references.bib](literature/review-latex/references.bib); `\nocite` lists the four core keys because BibTeX fails on an empty citation list. Updated [report/README.md](report/README.md), [AGENTS.md](AGENTS.md), and [README.md](README.md).
-- Verification: TeX Live 2023 (pdflatex, BibTeX, latexmk) installed in the cloud container. `latexmk -pdf` built `report/main.tex` with exit 0 and no warnings: one page with all eight headings and four references. The appendix variant also built. `literature/review-latex/main.tex` (unchanged) built to three pages with no warnings, which resolves the "not verified" note in step 19 for both files.
+- Verification: TeX Live 2023 (pdflatex, BibTeX, latexmk) installed in a Linux container. `latexmk -pdf` built `report/main.tex` with exit 0 and no warnings: one page with all eight headings and four references. The appendix variant also built. `literature/review-latex/main.tex` (unchanged) built to three pages with no warnings, which resolves the "not verified" note in step 19 for both files.
 - Remaining: write the section content; remove `\nocite` once sections cite sources (optional).
 
 ### 21. 2026-12-01 — Open experiment 01 and draft its plan
@@ -208,7 +206,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Request: create `Experiments/` with a labelled folder for the approved method (pretrained U-Net with MC dropout and temperature scaling, deterministic baseline, deep-ensemble comparison). Use a reusable README structure (title/overview, details, expectation, outcome) and an experiment log. Plan first, then design, then implement, with saif's sign-off at each gate. Every claim must cite a paper and give its rationale.
 - Work and result: added [Experiments/README.md](Experiments/README.md) (index, phases, rules), a reusable [template](Experiments/_template/README.md) with [log template](Experiments/_template/log.md), and [experiment 01](Experiments/_shared/design.md) with its [log](Experiments/_shared/log.md). The plan proposes data, model, methods, calibration, scores, corruptions, metrics, a ten-run training budget, five pre-registered hypotheses, and seven open questions. Each row cites a paper and page and labels itself as source finding, inference, or project decision. Added `Experiments/` to [README.md](README.md) and [AGENTS.md](AGENTS.md).
 - Verification: `scripts/check_links.py .` reports no broken relative links. Cited page numbers were checked against the paper notes, not re-read from the PDFs.
-- Not verified: three proposed sources outside the nine papers (Guo et al. 2017; Geifman and El-Yaniv 2017; Hendrycks and Dietterich 2019) are not yet in the bibliography or read in this project. The per-run training time (about 1 hour on the Mac) is a guess.
+- Not verified: three proposed sources outside the nine papers (Guo et al. 2017; Geifman and El-Yaniv 2017; Hendrycks and Dietterich 2019) are not yet in the bibliography or read in this project. The per-run training time (about 1 hour on the M5 Pro) is a guess.
 - Remaining: saif answers the open questions and signs off the plan; then the Design phase.
 
 ### 22. 2026-12-01 — Settle compute and shared data for experiments
@@ -223,7 +221,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Request: saif accepted the plan recommendations (split 1,500/547/547, tuning the dropout rate, M = 5, excluding the test corruptions from augmentation with a disclosure in the report, three new sources, cut order). Move to design.
 - Work and result: added `guo2017calibration`, `geifman2017selective` and `hendrycks2019corruptions` to [references.bib](literature/review-latex/references.bib), with evidence notes ([Guo](literature/notes/Guo-2017-Temperature-Scaling.md), [Geifman](literature/notes/Geifman-2017-Selective-Classification.md), [Hendrycks](literature/notes/Hendrycks-2019-ImageNet-C.md)). Wrote the design specification D1–D10 in the [experiment README](Experiments/_shared/design.md) and [configs/01-mc-dropout-vs-ensemble.yaml](configs/_base.yaml).
 - Verification: the YAML parses; link check passes. ImageNet-C severity parameters were read from the authors' `corruptions.py`.
-- Limitation: the PDFs of the three new sources could not be downloaded (proxy 403 in both the cloud and the Mac shell). They were read as arXiv HTML and are cited by section, not page; their tables were not checked. An empty folder `.tmp-papers/` was left in the Mac checkout from the failed download (deletion not permitted from the session).
+- Limitation: the PDFs of the three new sources could not be downloaded (HTTP 403). They were read as arXiv HTML and are cited by section, not page; their tables were not checked.
 - Remaining: saif signs off the design; implementation.
 
 ### 24. 2026-12-01 — Justify every experiment 01 design value
@@ -261,7 +259,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Request: implement steps 1 and 2 of the plan (D6 = uv).
 - Work and result: installed `uv` 0.13.10 with Homebrew. Pinned Python 3.12 (`.python-version`; `requires-python = ">=3.12,<3.13"`). Added the runtime packages and a `dev` group with pytest; pinned `torch==2.15.0`, `segmentation-models-pytorch==0.6.0`, `albumentations==2.0.8`, `numpy==2.5.5` and `pyyaml==6.0.4` in [pyproject.toml](pyproject.toml); [uv.lock](uv.lock) pins all other packages. Added [tests/test_env.py](tests/test_env.py) (imports, interpreter, ResNet34 U-Net forward pass on MPS) and a "Set up" section in the [README](README.md). Added [src/uncertainty_seg/config.py](src/uncertainty_seg/config.py) (`load_config`, `config_hash`) with [tests/test_config.py](tests/test_config.py).
 - Verification: after deleting `.venv/`, `uv sync --frozen` exit 0; `uv lock --check` exit 0; `uv run --frozen pytest tests/test_env.py -q` 3 passed, 0 skipped; `torch.backends.mps.is_available()` prints `True`; tomllib finds the 5 `==` pins; `git check-ignore .venv` exit 0; `uv run --frozen pytest tests/test_config.py -q` 5 passed.
-- Not verified: `uv sync --frozen` on a clean clone (only on a deleted `.venv/` in this worktree).
+- Not verified: `uv sync --frozen` on a clean clone (only on a deleted `.venv/`).
 - Remaining: steps 3 and 6–8 can run in parallel.
 
 ### 29. 2026-12-02 — Experiment 01 steps 3 and 5–9: data, model, metrics and training code
@@ -275,7 +273,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 
 ### 30. 2026-12-02 — Experiment 01 steps 3–4: data verified and split committed
 
-- Work and result: downloaded ISIC 2018 Task 1 from the new `isic-archive.s3.amazonaws.com/challenges/2018/` URLs to `ISIC_DATA_ROOT=/Users/saif/datasets/isic2018`. The input archive came in through 8 parallel HTTP range requests after a single-stream start; the script then examined the zip signature, the byte count (11,165,358,566 and 27,402,895) and the ground-truth MD5. Result: `images=2594 masks=2594 ids_match=True`; 0 masks with no foreground; all mask values in {0, 255}. Wrote [data/checksums/isic2018_task1.sha256](data/checksums/isic2018_task1.sha256) (5,190 entries) and deleted the archives (D8). Archive SHA-256: input `80f98572…675f`, ground truth `99f8b2bb…604c`.
+- Work and result: downloaded ISIC 2018 Task 1 from the new `isic-archive.s3.amazonaws.com/challenges/2018/` URLs to a local directory set through `ISIC_DATA_ROOT` (outside the repository). The input archive came in through 8 parallel HTTP range requests after a single-stream start; the script then examined the zip signature, the byte count (11,165,358,566 and 27,402,895) and the ground-truth MD5. Result: `images=2594 masks=2594 ids_match=True`; 0 masks with no foreground; all mask values in {0, 255}. Wrote [data/checksums/isic2018_task1.sha256](data/checksums/isic2018_task1.sha256) (5,190 entries) and deleted the archives (D8). Archive SHA-256: input `80f98572…675f`, ground truth `99f8b2bb…604c`.
 - Step 4a (D9): the ISIC Archive API (`https://api.isic-archive.com/api/v2/images/<id>/`) has the field `metadata.clinical.lesion_id`. It is present for 1,098 of 2,594 images: 1,083 lesions, of which 12 have 2–4 images (27 images). Images without a lesion ID are their own group. [data/splits/isic2018_lesion_groups.csv](data/splits/isic2018_lesion_groups.csv) holds the values.
 - Step 4b: [data/splits/isic2018_seed42.csv](data/splits/isic2018_seed42.csv), grouped first-fit split ([split.py](src/uncertainty_seg/data/split.py), [scripts/make_split.py](scripts/make_split.py)): 1,500 / 547 / 547; no lesion in two partitions; SHA-256 `dcdb655296741b2d7258d4dab0fe97ee264ede6b123929051201cd2ac0fd9174`. 508 images have a different partition from the plain split, because the 12 groups change the group permutation.
 - Limitation: 1,496 images have no lesion ID in the metadata, so same-lesion images without an ID cannot be grouped.

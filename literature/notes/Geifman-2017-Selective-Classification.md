@@ -2,7 +2,7 @@
 
 **Yonatan Geifman and Ran El-Yaniv.** "Selective Classification for Deep Neural Networks." NeurIPS 2017. arXiv:1705.08500v2. Key: `geifman2017selective`.
 
-**Evidence scope.** Read on 2026-12-01 from the arXiv HTML rendering of v2 (PDF not downloadable from the cloud). Locators are **section numbers**. Tables and figures were not checked.
+**Evidence scope.** Read on 2026-12-01 from the arXiv HTML rendering of v2 (the PDF could not be downloaded). Locators are **section numbers**. Tables and figures were not checked.
 
 ## What the paper shows
 
