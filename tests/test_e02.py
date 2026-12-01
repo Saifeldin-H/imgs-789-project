@@ -245,4 +245,38 @@ def test_fallback_stage_true_at_gap_0011_false_at_0009(env):
         assert _cli(script, cfg_path, root, base_run, "fallback") == 0
         fb = json.loads((root / "fallback.json").read_text())
         assert fb["needed"] is expect
+        (root / "selection.json").write_text(json.dumps({"dropout_p": 0.3, "T": 20, "lr": {"chosen": "fallback"}}))
         assert e02.headline_dir(root, 0.3).name == ("seed1_lr1e-5" if expect else "seed1")
+
+
+def test_fallback_choice_by_val_dice_and_seeds_use_chosen_lr(env, monkeypatch):
+    cfg, cfg_path, root, base_run = env
+    script = _script()
+    calls = []
+
+    def fake_train(argv):
+        a = dict(zip(argv[::2], argv[1::2]))
+        out = Path(a["--out"])
+        calls.append((out.name, a.get("--lr")))
+        _make_run(out, float(a["--dropout-p"]), int(a["--seed"]), fb_dice if out.name.endswith("lr1e-5") else 0.78)
+        return 0
+
+    from uncertainty_seg import train as train_mod
+    monkeypatch.setattr(train_mod, "main", fake_train)
+    for fb_dice, chosen, lr_seeds in ((0.80, "fallback", "1e-05"), (0.77, "default", None)):
+        calls.clear()
+        import shutil
+        shutil.rmtree(root, ignore_errors=True)
+        _make_run(base_run, None, 1, 0.80)
+        _make_run(e02.rate_dir(root, 0.3), 0.3, 1, 0.78)  # gap 0.02: fallback needed
+        (root / "selection.json").write_text(json.dumps({"dropout_p": 0.3, "T": 20}))
+        assert _cli(script, cfg_path, root, base_run, "fallback") == 0
+        assert _cli(script, cfg_path, root, base_run, "train-seeds") == 2  # lr not chosen yet
+        assert _cli(script, cfg_path, root, base_run, "train-fallback") == 0
+        lr = json.loads((root / "selection.json").read_text())["lr"]
+        assert lr["chosen"] == chosen and lr["val_dice_default"] == 0.78 and lr["val_dice_fallback"] == fb_dice
+        assert e02.headline_dir(root, 0.3).name == ("seed1_lr1e-5" if chosen == "fallback" else "seed1")
+        assert _cli(script, cfg_path, root, base_run, "train-seeds") == 0
+        seed_calls = [c for c in calls if c[0] in ("seed2", "seed3")]
+        assert len(seed_calls) == 2
+        assert all((float(c[1]) == 1e-5) if chosen == "fallback" else (float(c[1]) == 1e-4) for c in seed_calls)
