@@ -44,3 +44,8 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 - **What:** saif found the combined experiment too big. Split it into experiments 01–06, one hypothesis each. The shared settings became S1–S7 in [design.md](design.md); method-specific settings moved to 02 (MC dropout) and 03 (ensemble).
 - **Hypotheses:** the new H01 tests the baseline against random. The old H3, H1, H2, H5 and H4 became H02 to H06. H1 was narrowed to ensemble vs MC dropout (H03), and each now has an explicit refutation test.
 - **Next:** saif signs off the plans; then experiment 01 is implemented.
+
+### 2026-12-01: Briefs and issues
+
+- **What:** added a self-contained brief to each experiment README (read-first list, inputs and outputs, gates, rules, done-when), so each experiment can be run in its own session. Opened one GitHub issue per experiment, #9–#14, assigned to saif and linked from the [index](../README.md).
+- **Next:** saif runs each experiment's Plan phase in its own session.
