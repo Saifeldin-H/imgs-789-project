@@ -4,7 +4,7 @@ One folder per experiment, numbered in the order they start: `NN-short-name/`.
 
 | # | Experiment | Phase | Status |
 |---|---|---|---|
-| 01 | [MC dropout vs deep ensemble for selective review](01-mc-dropout-vs-ensemble/) | 1. Plan | Awaiting sign-off |
+| 01 | [MC dropout vs deep ensemble for selective review](01-mc-dropout-vs-ensemble/) | 2. Design | Plan signed off 2026-12-01; design awaiting sign-off |
 
 ## Each experiment folder holds
 

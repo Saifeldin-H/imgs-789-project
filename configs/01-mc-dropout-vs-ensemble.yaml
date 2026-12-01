@@ -1,0 +1,90 @@
+# Experiment 01: MC dropout vs deep ensemble for selective review.
+# Design draft (2026-12-01), awaiting sign-off. Rationale and sources for every value:
+# Experiments/01-mc-dropout-vs-ensemble/README.md, "Design specification" (D1-D10).
+experiment: 01-mc-dropout-vs-ensemble
+output_dir: results/01-mc-dropout-vs-ensemble
+
+data:                                   # D1
+  root: data/raw                        # override with ISIC_DATA_ROOT
+  split_file: data/splits/isic2018_seed42.csv
+  split_seed: 42
+  split_sizes: {train: 1500, val: 547, test: 547}
+  image_size: 256
+  normalize: imagenet
+  augment:                              # excludes noise, blur, contrast, brightness (report must say so)
+    hflip_p: 0.5
+    vflip_p: 0.5
+    rotate_deg: 20
+    scale: [0.9, 1.1]
+    hue: 0.02
+    saturation: 0.1
+
+model:                                  # D2
+  arch: unet
+  encoder: resnet34
+  encoder_weights: imagenet
+  decoder_channels: [256, 128, 64, 32, 16]
+  out_channels: 1
+
+train:                                  # D2
+  device: mps
+  precision: fp32
+  loss: {dice: 0.5, bce: 0.5}
+  optimizer: adam
+  lr: 1.0e-4
+  weight_decay: 1.0e-5
+  batch_size: 16
+  max_epochs: 100
+  lr_plateau: {factor: 0.5, patience: 5}
+  early_stop_patience: 15
+  select_on: val_dice                   # one deterministic pass for every model
+
+methods:
+  deterministic:                        # D4: ensemble member seed 1
+    seeds: [1, 2, 3, 4, 5]
+  mc_dropout:                           # D3
+    placement: [bottleneck, decoder_blocks]
+    dropout_type: elementwise
+    rate_grid: [0.1, 0.3, 0.5]
+    rate_select: {seed: 1, metric: val_nll, passes: 20}
+    extra_seeds: [2, 3]
+    passes_grid: [1, 2, 5, 10, 20, 30, 50]
+    passes_rule: smallest T with val NLL within 1% of T=50
+  ensemble:                             # D4
+    members: 5
+    member_seeds: [1, 2, 3, 4, 5]
+    also_report_members: [3]
+
+calibration:                            # D5
+  method: temperature
+  fit_on: val_clean
+  objective: pixel_nll
+  optimizer: lbfgs
+  apply_to: logit_of_mean_probability
+  mask_threshold: 0.5
+
+scores:                                 # D6
+  pixel: [entropy, variance]            # variance for stochastic methods only
+  image_candidates: [mean_all, mean_pred_foreground, boundary_band, p95]
+  boundary_band_px: 5
+  empty_prediction_fallback: mean_all
+  select_on: val_clean_aurc
+
+corruptions:                            # D7, test set only
+  seed: hash(image_id, type, severity)
+  types:
+    gaussian_noise: {sigma: [0.08, 0.12, 0.18, 0.26, 0.38]}
+    gaussian_blur: {sigma_px: [1, 2, 3, 4, 6]}
+    contrast: {c: [0.4, 0.3, 0.2, 0.1, 0.05]}
+    illumination_gradient: {a: [0.1, 0.2, 0.3, 0.4, 0.5]}
+
+metrics:                                # D8
+  mask: [dice, iou, hd95_px, failure_iou_lt_0.65]
+  calibration: {metrics: [nll, brier, ece], ece_bins: 15, regions: [image, ref_union_pred_bbox_dilate10]}
+  selective: {primary: aurc, coverage_points: [0.8, 0.9], references: [random, oracle], fixed_threshold_coverage: 0.8}
+  cost: {timing_batch: 16, warmup_batches: 10}
+
+statistics:                             # D9
+  bootstrap_resamples: 2000
+  bootstrap_unit: original_image_id
+  ci: 0.95

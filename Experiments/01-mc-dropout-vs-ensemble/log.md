@@ -15,3 +15,10 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 - **Why:** one copy and one split make every experiment comparable and avoid repeated downloads.
 - **Result:** Plan updated. Questions 2–7 still open.
 - **Next:** saif answers questions 2–7; the download/verify and split scripts are written in the Implement phase.
+
+### 2026-12-01: Plan signed off, Design drafted
+
+- **What:** saif accepted every recommendation for questions 2–7: a 1,500/547/547 split, tuning the dropout rate over {0.1, 0.3, 0.5}, M = 5, excluding the test corruptions from training augmentation (which the report must state), adding three sources, and the cut order. saif also restated the purpose: test the hypotheses and generate results, then choose the final form for the paper and presentation.
+- **Sources added:** `guo2017calibration`, `geifman2017selective`, `hendrycks2019corruptions` were added to the bibliography, with notes in `literature/notes/`. The cloud and the Mac shell could not download the PDFs (proxy 403), so they were read as arXiv HTML in the browser and are cited by section. ImageNet-C parameters were taken from the authors' reference code on GitHub.
+- **Result:** Design specification D1–D10 added to the README; [config](../../configs/01-mc-dropout-vs-ensemble.yaml) written. H3's basis now also cites Geifman (SR ≈ or > MC dropout for selection); the hypothesis itself is unchanged.
+- **Next:** saif signs off the design; then implementation, starting with the data script and the baseline run.
