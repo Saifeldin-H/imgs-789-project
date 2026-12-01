@@ -6,3 +6,4 @@ output_dir: results/05-inference-cost
 train: none
 reuse: {deterministic: 01-baseline-confidence, mc_dropout: 02-mc-dropout-vs-baseline, ensemble: 03-ensemble-vs-mc-dropout}
 cost: {timing_batches: [1, 16], warmup_batches: 10, ensemble_sizes: [3, 5]}
+# MC dropout is timed at the chosen T (02 selection.json). The ensemble is timed at M = 3 and at the M of 03 when its members exist.
