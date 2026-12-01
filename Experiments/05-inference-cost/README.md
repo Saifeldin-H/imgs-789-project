@@ -14,7 +14,7 @@ All data, training, score and metric settings come from the [shared design](../_
 - **Rules:**
   - Every claim and number needs a paper, with a page or section, or a stated reason.
   - Change shared settings only through a log entry in [`_shared/log.md`](../_shared/log.md).
-  - Training runs on saif's M5 Pro (MPS); the cloud has no GPU.
+  - Training runs on an Apple M5 Pro (PyTorch MPS backend).
   - Data, weights and outputs stay out of Git (`data/`, `results/05-inference-cost/`).
   - Commits and PRs carry no AI attribution.
 - **Done when:** the Outcome section answers the hypothesis below, every figure and table listed under Output is in `analysis/figures/`, and the log is complete.

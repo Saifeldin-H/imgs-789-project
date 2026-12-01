@@ -2,7 +2,7 @@
 
 **Chuan Guo, Geoff Pleiss, Yu Sun, Kilian Q. Weinberger.** "On Calibration of Modern Neural Networks." ICML 2017. arXiv:1706.04599v2. Key: `guo2017calibration`.
 
-**Evidence scope.** Read on 2026-12-01 from the arXiv HTML rendering of v2 (the cloud could not download the PDF, so no PDF is in `literature/papers/`). Locators are **section numbers**, not pages. Only the passages below were checked; tables were not.
+**Evidence scope.** Read on 2026-12-01 from the arXiv HTML rendering of v2 (the PDF could not be downloaded, so no PDF is in `literature/papers/`). Locators are **section numbers**, not pages. Only the passages below were checked; tables were not.
 
 ## What the paper shows
 

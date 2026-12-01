@@ -42,7 +42,7 @@ Measure mask accuracy, probability calibration, image-level selective review, an
 
 1. Read `Research log.md` before starting substantive work.
 2. Update `Research log.md` whenever you complete substantive research, planning, writing, implementation, experiments, verification, or publication.
-3. Update the log before ending the session or handing work to another agent.
+3. Update the log before ending a work session or handing work to someone else.
 4. Append dated steps in chronological order. Continue the existing step numbers.
 5. Record the request, action, result, affected paths, verification, and remaining work for each substantive step.
 6. Distinguish proposed, attempted, completed, failed, and unverified work.
@@ -50,8 +50,6 @@ Measure mask accuracy, probability calibration, image-level selective review, an
 8. Preserve earlier entries. Add a dated correction when evidence changes a previous conclusion.
 9. Use relative repository links for project files. Add commit hashes and PR links when available.
 10. Keep credentials, secrets, private tokens, and unrelated personal information out of the log.
-
-For parallel work, the coordinator collects worker results and records consolidated steps. Workers must report evidence and limitations to the coordinator.
 
 A log entry can use this format:
 
@@ -76,16 +74,14 @@ Update the current-status section when the project state changes. Keep plans sep
 - Keep predictive entropy, prediction variance, calibration, and whole-image review distinct.
 - Treat the contribution as a controlled evaluation unless additional evidence establishes methodological novelty.
 - Do not infer clinical benefit from segmentation scores or synthetic corruption tests.
-- Preserve the four-section LaTeX structure unless the user requests a change.
+- Preserve the four-section LaTeX structure unless the owner requests a change.
 - Keep the review body within two pages. References begin on a separate page.
 - Compile after meaningful LaTeX changes. Check citations, page count, and rendered layout.
 - Verify relative image links after Markdown changes. Use embedded image syntax when images must display in the review.
 
 ## Repository workflow
 
-Follow the user’s global branch and worktree rules. Use a dedicated branch and worktree for changes. Do not edit the default checkout directly.
-
-Merge only when the user authorizes a merge. Keep worktrees until the user requests removal.
+Make changes on a dedicated branch and merge them through a pull request. Do not commit directly to `main`. Commits and PRs carry no AI attribution.
 
 Keep permanent project documentation (agent guide, research question, research log, README) at the repository root. Keep each phase in its folder: proposal materials in `proposal/`, literature-review deliverables and supporting evidence in `literature/`, code in `src/`, `configs/`, `scripts/` and `tests/`, analysis and final figures in `analysis/`, the presentation in `presentation/`, and the final report in `report/`.
 
