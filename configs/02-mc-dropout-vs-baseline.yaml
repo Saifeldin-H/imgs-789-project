@@ -1,0 +1,18 @@
+# Experiment 02-mc-dropout-vs-baseline: see Experiments/02-mc-dropout-vs-baseline/README.md. Draft, awaiting sign-off.
+base: _base.yaml
+experiment: 02-mc-dropout-vs-baseline
+output_dir: results/02-mc-dropout-vs-baseline
+
+methods:
+  mc_dropout:
+    placement: [bottleneck, decoder_blocks]
+    dropout_type: elementwise
+    rate_grid: [0.1, 0.3, 0.5]
+    rate_select: {seed: 1, metric: val_nll, passes: 20}
+    extra_seeds: [2, 3]
+    passes_grid: [1, 2, 5, 10, 20, 30, 50]
+    passes_rule: smallest T with val NLL within 1% of T=50
+    lr_fallback: 1.0e-5        # only if val Dice trails the baseline by > 0.01 (Czolbe 2021 p.6); logged
+reuse: {deterministic: 01-baseline-confidence}
+compare: [mc_dropout_entropy, mc_dropout_variance, deterministic, random, oracle]
+eval: {conditions: [clean], calibration: none}
