@@ -19,3 +19,11 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 - **What:** uv environment with Python 3.12, committed `uv.lock` and `.python-version`; `src/uncertainty_seg/config.py` with `load_config` and `config_hash`.
 - **Result:** see [Research log.md](../../Research%20log.md) steps 27–28 for the proof commands and outputs.
 - **Next:** steps 3 and 6–8 (data download, model, metrics, scores).
+
+### 2026-12-02: Data, split, code and training start (steps 3–11)
+
+- **What:** data downloaded and verified (2,594 images and masks, IDs match, 0 empty masks, manifest committed). Lesion IDs from the ISIC Archive API field `metadata.clinical.lesion_id` (1,098 images, 12 lesions with 2–4 images); grouped split 1,500 / 547 / 547 committed (SHA-256 `dcdb6552…9174`). Code for steps 5–9 with unit tests.
+- **Timing probe (measured, not the final figure):** 23 s per epoch (epochs 2–3; epoch 1 is 29–31 s), peak MPS driver memory 4,315 MB. Projected run time 23 s × 60 = 23 min (range × 30 to × 100: 12–38 min).
+- **Result:** seed 1 training started 2026-12-02 00:44 (+04), log `results/01-baseline-confidence/seed1.log`. The first 3 epochs equal the probe exactly.
+- **Limitation:** 1,496 images have no lesion ID, so they cannot be grouped.
+- **Next:** record the finished run (wall time, best epoch, LR halvings), back up `best.pt` (D11), then step 12.
