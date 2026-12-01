@@ -32,11 +32,24 @@ def normalize(image_u8: np.ndarray) -> torch.Tensor:
     return torch.from_numpy(np.ascontiguousarray(x.transpose(2, 0, 1)))
 
 
+class TestAccessDenied(RuntimeError):
+    """A test image was requested without a token from an acquired TestGuard."""
+
+    __test__ = False
+
+
+_TEST_TOKEN = object()  # only `guard.open_split` passes this, after `TestGuard.acquire`
+
+
 class IsicDataset(Dataset):
     """Return (image float32 [3,H,W] ImageNet-normalised, mask float32 [1,H,W] in {0,1}, image_id)."""
 
     def __init__(self, split_csv: str | Path, partition: str, root: str | Path,
-                 transform: Any = None, ids: list[str] | None = None):
+                 transform: Any = None, ids: list[str] | None = None, _test_token: object = None):
+        if _test_token is not _TEST_TOKEN:
+            test_ids = set(read_split(split_csv, "test"))
+            if partition == "test" or (ids is not None and test_ids.intersection(ids)):
+                raise TestAccessDenied("test images need an acquired TestGuard; use guard.open_split")
         self.dir = Path(root)
         self.ids = ids if ids is not None else read_split(split_csv, partition)
         self.transform = transform
