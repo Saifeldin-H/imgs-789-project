@@ -1,0 +1,265 @@
+import csv
+import importlib.util
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+import yaml
+from PIL import Image
+
+from uncertainty_seg.config import load_config
+from uncertainty_seg.data.dataset import IMAGENET_MEAN, IMAGENET_STD, IsicDataset
+from uncertainty_seg.evaluation import selective
+from uncertainty_seg.experiments import e06
+from uncertainty_seg.guard import TestSetLocked
+from uncertainty_seg.predictors.base import Prediction, save_prediction
+
+ROOT = Path(__file__).resolve().parent.parent
+N_VAL, N_TEST = 8, 8
+
+
+def _load_script():
+    spec = importlib.util.spec_from_file_location("exp06_script", ROOT / "scripts" / "exp06.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _entropy(z):
+    p = 1 / (1 + np.exp(-z.astype(np.float64)))
+    p = np.clip(p, 1e-9, 1 - 1e-9)
+    return -(p * np.log(p) + (1 - p) * np.log(1 - p))
+
+
+def fake_rows(pred, refs, band_px=5):
+    """Stand-in for stream A's per_image_rows (its body is not in this branch)."""
+    rows = []
+    for i, iid in enumerate(pred.ids):
+        m = pred.logits[i] > 0
+        r = refs[i] > 0
+        inter = float((m & r).sum())
+        denom = float(m.sum() + r.sum())
+        dice = 1.0 if denom == 0 else 2 * inter / denom
+        rows.append({"image_id": iid, "dice": dice, "loss": 1 - dice,
+                     "score_mean": float(_entropy(pred.logits[i]).mean())})
+    return rows
+
+
+class FakePredictor:
+    """Logits come from the image brightness, so a corruption changes them."""
+
+    def predict(self, loader, device):
+        ids, out = [], []
+        for x, _m, i in loader:
+            out.append((6.0 * (x.mean(dim=1) * 0.226 + 0.45 - 0.5)).numpy())
+            ids += list(i)
+        return Prediction(ids=ids, logits=np.concatenate(out).astype(np.float32))
+
+
+def fake_factory(name, **kw):
+    return FakePredictor()
+
+
+def _clean_logits(ds):
+    imgs = np.stack([ds.load(i)[0] for i in range(len(ds))]).astype(np.float32) / 255.0
+    x = (imgs - IMAGENET_MEAN) / IMAGENET_STD
+    return (6.0 * (x.mean(axis=-1) * 0.226 + 0.45 - 0.5)).astype(np.float32)
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    monkeypatch.setattr(e06, "per_image_rows", fake_rows)
+    root = tmp_path / "data"
+    pdir = root / "processed" / "isic2018_256"
+    (pdir / "images").mkdir(parents=True)
+    (pdir / "masks").mkdir()
+    rng = np.random.default_rng(0)
+    rows = []
+    for part, pre, n in (("val", "v", N_VAL), ("test", "t", N_TEST)):
+        for k in range(n):
+            iid = f"{pre}{k}"
+            img = np.full((24, 24, 3), 200, np.uint8)
+            m = np.zeros((24, 24), np.uint8)
+            m[6:16, 6:16] = 255
+            img[m > 0] = 60 + 10 * k
+            img = np.clip(img + rng.normal(0, 8, img.shape), 0, 255).astype(np.uint8)
+            Image.fromarray(img).save(pdir / "images" / f"{iid}.png")
+            Image.fromarray(m).save(pdir / "masks" / f"{iid}.png")
+            rows.append(f"{iid},{part}\n")
+    split = tmp_path / "split.csv"
+    split.write_text("image_id,partition\n" + "".join(rows))
+    res = tmp_path / "results"
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(yaml.safe_dump({
+        "base": str(ROOT / "configs" / "06-corruption-robustness.yaml"),
+        "data": {"root": str(root), "split_file": str(split)},
+        "results_root": str(res),
+        "statistics": {"bootstrap_resamples": 30}}))
+    cfg = load_config(cfg_path)
+    cfg["results_root"] = str(res)
+    # frozen runs of experiments 01-04
+    dirs = {"deterministic": res / "01-baseline-confidence/seed1",
+            "mc_dropout": res / "02-mc-dropout-vs-baseline/p0.5/seed1",
+            "ensemble": res / "03-ensemble-vs-mc-dropout/ensemble_m3"}
+    ds = {p: IsicDataset(split, p, processed_dir_of(root)) for p in ("val", "test")}
+    for k, (m, d) in enumerate(dirs.items()):
+        (d / "best.pt").parent.mkdir(parents=True, exist_ok=True)
+        (d / "best.pt").write_bytes(b"x")
+        for part in ("val", "test"):
+            z = _clean_logits(ds[part]) * (1.0 + 0.3 * k) + 0.2 * k
+            save_prediction(Prediction(ids=list(ds[part].ids), logits=z.astype(np.float32)), d / part, part)
+    (res / "02-mc-dropout-vs-baseline").mkdir(parents=True, exist_ok=True)
+    (res / "02-mc-dropout-vs-baseline/selection.json").write_text(json.dumps({"p": 0.5, "T": 20}))
+    (res / "03-ensemble-vs-mc-dropout/seed2").mkdir(parents=True)
+    (res / "03-ensemble-vs-mc-dropout/seed2/best.pt").write_bytes(b"x")
+    (res / "03-ensemble-vs-mc-dropout/seed3").mkdir()
+    (res / "03-ensemble-vs-mc-dropout/seed3/best.pt").write_bytes(b"x")
+    (res / "03-ensemble-vs-mc-dropout/ensemble_size.json").write_text(json.dumps({"M": 3}))
+    t = res / "04-temperature-scaling"
+    (t / "val").mkdir(parents=True)
+    (t / "val/score_selection.json").write_text(json.dumps(
+        {m: "score_mean" for m in ("deterministic", "mc_dropout", "ensemble")}))
+    return {"cfg": cfg, "cfg_path": cfg_path, "res": res, "tau": t / "tau.json", "root": root, "split": split}
+
+
+def processed_dir_of(root):
+    return Path(root) / "processed" / "isic2018_256"
+
+
+def write_tau(env, tau=2.0):
+    env["tau"].write_text(json.dumps({"deterministic": tau, "mc_dropout": {"tau": tau}, "ensemble": tau}))
+
+
+def spy_test_reads(monkeypatch, res):
+    calls = []
+    orig = IsicDataset.load
+
+    def load(self, i):
+        if self.ids[i].startswith("t"):
+            calls.append((self.ids[i], (res / "06-corruption-robustness/test/test_lock.json").exists()))
+        return orig(self, i)
+
+    monkeypatch.setattr(IsicDataset, "load", load)
+    return calls
+
+
+def test_apply_tau_keeps_masks_and_scales():
+    z = np.array([[-3.0, 0.0, 2.0]], np.float32)
+    out = e06.apply_tau(z, 2.0)
+    assert np.array_equal(out > 0, z > 0) and out[0, 2] == 1.0
+    with pytest.raises(ValueError):
+        e06.apply_tau(z, 0.0)
+
+
+def test_fast_aurc_equals_selective_aurc():
+    rng = np.random.default_rng(0)
+    ids = [f"i{k}" for k in range(40)]
+    score = np.round(rng.uniform(0, 1, 40), 1)  # many ties
+    loss = rng.uniform(0, 1, 40)
+    rank = np.empty(40, dtype=np.int64)
+    rank[np.argsort(np.asarray(ids), kind="stable")] = np.arange(40)
+    tab = {"score": score, "loss": loss, "id_rank": rank}
+    assert e06.aurc_of(tab) == pytest.approx(selective.aurc(score, loss, ids))
+
+
+def test_threshold_transfer_on_synthetic_shift():
+    rng = np.random.default_rng(1)
+    val = rng.uniform(0, 1, 500)
+    ids = [f"i{k}" for k in range(500)]
+    thr = e06.threshold_at_coverage(val, ids, 80)
+    assert e06.fixed_threshold_stats(val, np.zeros(500), thr)["coverage"] == 0.8
+    same = e06.fixed_threshold_stats(rng.uniform(0, 1, 5000), np.zeros(5000), thr)
+    assert same["coverage"] == pytest.approx(0.8, abs=0.03)
+    shifted = e06.fixed_threshold_stats(rng.uniform(0, 1, 5000) + 0.3, np.zeros(5000), thr)
+    expected = 0.8 - 0.3  # uniform(0.3, 1.3): P(score <= thr) = thr - 0.3
+    assert shifted["coverage"] == pytest.approx(thr - 0.3, abs=0.03) and shifted["coverage"] < 0.55
+    assert expected == pytest.approx(0.5, abs=0.05)
+    assert np.isnan(e06.fixed_threshold_stats(np.array([5.0]), np.array([1.0]), 0.0)["risk"])
+
+
+def test_thresholds_stage_uses_val_only_and_writes_marker(env, monkeypatch):
+    write_tau(env)
+    calls = spy_test_reads(monkeypatch, env["res"])
+    out = e06.run_thresholds(env["cfg"])
+    assert calls == []
+    j = json.loads((env["res"] / "06-corruption-robustness/thresholds.json").read_text())
+    assert set(j["methods"]) == {"deterministic", "mc_dropout", "ensemble"} and j["coverage_percent"] == 80
+    for m in j["methods"].values():
+        assert m["val_coverage"] >= 0.8 and m["n"] == N_VAL and m["score"] == "score_mean"
+    marker = json.loads((env["res"] / "06-corruption-robustness/thresholds.done.json").read_text())
+    assert "time" in marker and "git_sha" in marker and marker["inputs_sha256"]
+    assert out["methods"]["deterministic"]["tau"] == 2.0
+
+
+def test_test_without_tau_exits_2_and_reads_no_test_image(env, monkeypatch, capsys):
+    calls = spy_test_reads(monkeypatch, env["res"])
+    code = _load_script().main(["test", "--config", str(env["cfg_path"]), "--device", "cpu"])
+    assert code == 2 and calls == []
+    assert not (env["res"] / "06-corruption-robustness/test/test_lock.json").exists()
+    assert "REFUSED" in capsys.readouterr().err
+
+
+def test_test_without_thresholds_exits_2(env, monkeypatch):
+    write_tau(env)
+    calls = spy_test_reads(monkeypatch, env["res"])
+    assert _load_script().main(["test", "--config", str(env["cfg_path"]), "--device", "cpu"]) == 2
+    assert calls == []
+
+
+def test_full_test_stage_lock_outputs_and_rerun(env, monkeypatch):
+    write_tau(env)
+    e06.run_thresholds(env["cfg"])
+    calls = spy_test_reads(monkeypatch, env["res"])
+    head = e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
+    assert calls and all(lock_exists for _, lock_exists in calls)  # lock written before the first test read
+    out = env["res"] / "06-corruption-robustness"
+    assert (out / "test.done.json").exists()
+    names = ["clean"] + [f"{t}_s{s}" for t in env["cfg"]["run"]["types"] for s in range(1, 6)]
+    assert len(names) == 21
+    for n in names:
+        with (out / "test" / f"per_image_{n}.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        assert len(rows) == 3 * N_TEST and {r["method"] for r in rows} == {"deterministic", "mc_dropout", "ensemble"}
+        assert {"accepted", "image_id", "loss"} <= set(rows[0])
+    assert head["hypothesis"] == "H06" and head["decision"].startswith("H06 ")
+    assert "gap_change_gaussian_noise_s5" in head["metrics"]
+    for v in head["metrics"].values():
+        assert set(v) == {"value", "ci_low", "ci_high"}
+    s = json.loads((out / "test/summary.json").read_text())
+    c = s["conditions"]["gaussian_noise_s5"]["deterministic"]
+    assert 0 <= c["coverage"] <= 1 and "aurc" in c
+    lock = json.loads((out / "test/test_lock.json").read_text())
+    assert len(lock["uses"]) == 1
+    with pytest.raises(TestSetLocked):
+        e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
+    e06.run_test(env["cfg"], rerun_reason="check", device="cpu", predictor_factory=fake_factory)
+    assert len(json.loads((out / "test/test_lock.json").read_text())["uses"]) == 2
+
+
+def test_figures_stage_marker_and_identical_rerun(env):
+    write_tau(env)
+    e06.run_thresholds(env["cfg"])
+    e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
+    fig = env["res"].parent / "figs"
+    script = _load_script()
+    args = ["figures", "--config", str(env["cfg_path"]), "--fig-dir", str(fig)]
+    assert script.main(args) == 0
+    assert (env["res"] / "06-corruption-robustness/figures.done.json").exists()
+    for f in ("06-aurc-vs-severity.png", "06-aurc-vs-severity.pdf", "06-aurc-table.csv", "06-aurc-table.md"):
+        assert (fig / f).stat().st_size > 0
+    before = {f: (fig / f).read_bytes() for f in ("06-aurc-table.csv", "06-aurc-table.md")}
+    assert script.main(args) == 0
+    assert before == {f: (fig / f).read_bytes() for f in before}
+
+
+def test_h06_decision_rule():
+    cfg = {"run": {"types": ["a", "b", "c", "d"], "h06_severity": 5}}
+
+    def m(lows):
+        return {f"gap_change_{t}_s5": {"value": 0, "ci_low": lo, "ci_high": 1} for t, lo in zip("abcd", lows)}
+
+    assert e06.h06_decision(m([0.1, 0.1, -0.1, -0.1]), cfg).startswith("H06 not refuted")
+    assert e06.h06_decision(m([0.1, -0.1, -0.1, -0.1]), cfg).startswith("H06 refuted")
+    assert torch is not None
