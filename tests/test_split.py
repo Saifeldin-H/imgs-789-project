@@ -59,3 +59,25 @@ def test_group_that_fits_nowhere_raises():
 def test_sizes_must_sum_to_id_count():
     with pytest.raises(ValueError):
         make_split(IDS[:100])
+
+
+def test_committed_split_matches_manifest_and_rebuild():
+    import csv
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parents[1]
+    manifest = (repo / "data" / "checksums" / "isic2018_task1.sha256").read_text().splitlines()
+    ids = sorted(line.split("  ")[1].split("/")[1][:-4] for line in manifest
+                 if line.split("  ")[1].startswith("ISIC2018_Task1-2_Training_Input/"))
+    assert len(ids) == 2594
+    with (repo / "data" / "splits" / "isic2018_lesion_groups.csv").open() as f:
+        lesion = {r["image_id"]: r["lesion_id"] for r in csv.DictReader(f)}
+    committed = (repo / "data" / "splits" / "isic2018_seed42.csv").read_text()
+    assert committed == split_csv_text(make_grouped_split(ids, lesion))
+    rows = dict(r.split(",") for r in committed.splitlines()[1:])
+    assert sorted(rows) == ids
+    groups = {}
+    for i, v in lesion.items():
+        if v:
+            groups.setdefault(v, set()).add(rows[i])
+    assert all(len(p) == 1 for p in groups.values())
