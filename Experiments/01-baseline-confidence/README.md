@@ -1,6 +1,6 @@
 # 01. Does a plain U-Net's own confidence pick out bad masks?
 
-**Phase:** 1. Plan (draft, awaiting saif's sign-off) · **Config:** [`configs/01-baseline-confidence.yaml`](../../configs/01-baseline-confidence.yaml) · **Results:** `results/01-baseline-confidence/` · **Log:** [log.md](log.md)
+**Phase:** 3. Implement and run (Plan and Design signed off by saif on 2026-12-02) · **Config:** [`configs/01-baseline-confidence.yaml`](../../configs/01-baseline-confidence.yaml) · **Results:** `results/01-baseline-confidence/` · **Log:** [log.md](log.md)
 
 All data, training, score and metric settings come from the [shared design](../_shared/design.md) unless stated below.
 
@@ -23,7 +23,7 @@ All data, training, score and metric settings come from the [shared design](../_
 
 This trains one ordinary U-Net and asks a single question: if images are accepted in order of the network's own pixel entropy, are the accepted masks better than a random selection of the same size? It is the baseline that every later method has to beat. It is also the cheapest check that the whole pipeline (data, training, scores, risk–coverage) works before nine more models are trained.
 
-**Output:** one risk–coverage figure on the clean test set, showing the baseline against random and oracle orderings, and one table of Dice, IoU, HD95, failure rate and AURC.
+**Output:** one risk–coverage figure on the clean test set, showing the baseline against random and oracle orderings, and one table of Dice, IoU, HD95, failure rate, AURC, and pixel NLL, Brier and ECE.
 
 ## Details
 
@@ -32,7 +32,7 @@ This trains one ordinary U-Net and asks a single question: if images are accepte
 | Model | One U-Net, seed 1, no dropout (shared settings S1–S2) | Source: a plain U-Net's entropy already associates with pixel error on ISIC 2018 [`czolbe2021useful`, pp. 7–8, Fig. 4]. Reason: this model is reused as ensemble member 1 in experiment 03. |
 | Score | Pixel entropy H(p̄); image score chosen from candidates (a)–(d) on clean validation (S4) | Source: Mehrtash found foreground entropy tracks mask quality [`mehrtash2020calibration`, p. 8]. Reason: the rule is fixed here and reused for this model in later experiments. |
 | Comparison | Baseline order vs random order (expected value) vs oracle order (true loss) | Source: research question; risk–coverage framing [`geifman2017selective`, §2]. |
-| Calibration | None here (experiment 04 tests temperature scaling) | Reason: one question per experiment. |
+| Calibration | No temperature scaling here (experiment 04). Pixel NLL, Brier and ECE (15 bins) before scaling are reported as context, with no hypothesis. | Source: ECE definition, 15 bins and the confidence = max(p, 1 − p) convention [`guo2017calibration`, §2, §5]. Reason: experiment 04 needs the same functions and the "before" values; one hypothesis per experiment stays. |
 | Also recorded | Wall time and peak memory for the training run | Reason: replaces the 1-hour-per-run guess before the other 9 runs are scheduled. |
 
 **Steps:**
