@@ -203,14 +203,15 @@ def run_train_seeds(cfg: dict, cfg_path: str, root: Path, train_extra: list[str]
     """Train the extra seeds at the chosen rate. A finished run (run.json) is skipped."""
     from .. import train as train_mod
     root = Path(root)
-    p = read_selection(root, ("dropout_p",))["dropout_p"]
+    sel = read_selection(root, ("dropout_p", "lr"))  # lr: written by the train-fallback stage
+    p, lr = sel["dropout_p"], float(sel["lr"]["lr"])
     runs = []
     for seed in _mc_cfg(cfg)["extra_seeds"]:
         out = rate_dir(root, p, int(seed))
         runs.append(out)
         if (out / "run.json").exists():
             continue
-        rc = train_mod.main(_train_args(cfg_path, int(seed), out, p, None, train_extra or []))
+        rc = train_mod.main(_train_args(cfg_path, int(seed), out, p, lr, train_extra or []))
         if rc != 0:
             raise RuntimeError(f"training seed {seed} failed with exit {rc}")
     _done(root, "train-seeds", [r / "run.json" for r in runs])
@@ -222,11 +223,14 @@ def fallback_dir(root: Path, p: float) -> Path:
 
 
 def headline_dir(root: Path, p: float) -> Path:
-    """Seed 1 at the chosen rate; the lr 1e-5 run replaces it if `fallback.json` says needed."""
+    """Seed 1 at the chosen rate: the lr 1e-5 run if `selection.json` chose it (higher val Dice)."""
     fb = Path(root) / "fallback.json"
     if not fb.is_file():
         raise TestSetLocked(f"{fb} is missing; run the fallback stage first")
-    return fallback_dir(root, p) if _read_json(fb)["needed"] else rate_dir(root, p)
+    if not _read_json(fb)["needed"]:
+        return rate_dir(root, p)
+    choice = read_selection(root, ("lr",))["lr"]
+    return fallback_dir(root, p) if choice["chosen"] == "fallback" else rate_dir(root, p)
 
 
 def run_fallback(cfg: dict, root: Path, baseline: Path) -> dict:
@@ -245,14 +249,18 @@ def run_fallback(cfg: dict, root: Path, baseline: Path) -> dict:
 
 
 def run_train_fallback(cfg: dict, cfg_path: str, root: Path, train_extra: list[str] | None = None) -> Path | None:
-    """Train seed 1 at the chosen rate with lr 1e-5, only if `fallback.json` says needed."""
+    """If `fallback.json` says needed, train seed 1 at the chosen rate with lr 1e-5, then keep the seed-1
+    run (default lr or lr 1e-5) with the higher val Dice. The choice and both val Dice values go to
+    `selection.json` (key `lr`). Always writes `lr`, also when no fallback is needed."""
     from .. import train as train_mod
     root = Path(root)
     fb = root / "fallback.json"
     if not fb.is_file():
         raise TestSetLocked(f"{fb} is missing; run the fallback stage first")
     p = read_selection(root, ("dropout_p",))["dropout_p"]
+    default_lr = float(cfg["train"]["lr"])
     out = None
+    lr = {"chosen": "default", "lr": default_lr}
     if _read_json(fb)["needed"]:
         out = fallback_dir(root, p)
         if not (out / "run.json").exists():
@@ -260,6 +268,13 @@ def run_train_fallback(cfg: dict, cfg_path: str, root: Path, train_extra: list[s
                                             train_extra or []))
             if rc != 0:
                 raise RuntimeError(f"fallback training failed with exit {rc}")
+        d_default = float(_read_json(rate_dir(root, p) / "run.json")["best_val_dice"])
+        d_fallback = float(_read_json(out / "run.json")["best_val_dice"])
+        use_fb = d_fallback > d_default  # val only; a tie keeps the default lr
+        lr = {"chosen": "fallback" if use_fb else "default",
+              "lr": float(_mc_cfg(cfg)["lr_fallback"]) if use_fb else default_lr,
+              "val_dice_default": d_default, "val_dice_fallback": d_fallback}
+    _update_selection(root, lr=lr)
     _done(root, "train-fallback", [fb])
     return out
 

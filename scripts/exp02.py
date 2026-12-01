@@ -12,8 +12,9 @@ Stages, in run order (each writes <root>/<stage>.done.json as its last action):
   select-rate    val NLL of the 20-pass mean per rate (seed 1); writes dropout_p to selection.json
   select-passes  val NLL for T in the grid; T = smallest within 1 % of the NLL at 50; writes T
   fallback       writes fallback.json (needed if MC val Dice trails the baseline by > 0.01)
-  train-fallback trains seed 1 at lr 1e-5 into <root>/p<P>/seed1_lr1e-5 if needed (else no-op)
-  train-seeds    trains seeds 2 and 3 at the chosen rate
+  train-fallback if needed: trains seed 1 at lr 1e-5 into <root>/p<P>/seed1_lr1e-5, keeps the run with the
+                 higher val Dice; always writes selection.json key lr
+  train-seeds    trains seeds 2 and 3 at the chosen rate and lr (after train-fallback)
   val            val inference of the headline run, image-score choice (entropy, variance)
   test           uses the test set once (guard); headline.json; exit 2 if a frozen file is missing
   figures        figures and table into analysis/figures/
