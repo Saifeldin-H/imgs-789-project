@@ -10,7 +10,6 @@ import os
 import platform
 import random
 import resource
-import socket
 import subprocess
 import sys
 import time
@@ -30,7 +29,7 @@ from .data.transforms import build_train_transform
 from .models.losses import DiceBCELoss, build_optimizer
 from .models.mc_dropout import build_model
 from .models.unet import encoder_weights_file
-from .runstatus import write_status
+from .runstatus import track, write_status
 
 REPO = Path(__file__).resolve().parents[2]
 LOG_FIELDS = ["epoch", "train_loss", "val_dice", "gain", "lr", "epoch_seconds", "mps_driver_mb"]
@@ -117,41 +116,6 @@ def output_dir(cfg: dict[str, Any], root: str | Path | None = None) -> Path:
     return resolve(p)
 
 
-class RunStatus:
-    """`status.json` of one run: running -> done | failed. Pass `with RunStatus(dir, command) as st:`
-    and call `st.update(progress)` at least once per epoch or stage. An exception sets state failed
-    with the error text and exit code, and is raised again. `exit_code` defaults to 1."""
-
-    def __init__(self, run_dir: str | Path, command: list[str] | str, exit_code_on_error: int = 1):
-        self.run_dir = Path(run_dir)
-        now = time.strftime("%Y-%m-%dT%H:%M:%S%z")
-        self.fields: dict[str, Any] = {
-            "command": command if isinstance(command, str) else " ".join(command),
-            "git_sha": git_sha(), "host": socket.gethostname(), "pid": os.getpid(), "start_time": now,
-            "state": "running", "exit_code": None, "last_update": now, "progress": None, "error": None}
-        self.exit_code_on_error = exit_code_on_error
-
-    def _write(self, **kw: Any) -> None:
-        self.fields.update(kw, last_update=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
-        write_status(self.run_dir, **self.fields)
-
-    def update(self, progress: Any) -> None:
-        self._write(progress=progress)
-
-    def __enter__(self) -> "RunStatus":
-        self._write()
-        return self
-
-    def __exit__(self, et, ev, tb) -> bool:
-        if et is None:
-            self._write(state="done", exit_code=0)
-        else:
-            code = getattr(ev, "exit_code", None)
-            self._write(state="failed", exit_code=code if isinstance(code, int) else self.exit_code_on_error,
-                        error=f"{et.__name__}: {ev}")
-        return False
-
-
 def resolve(path: str | Path) -> Path:
     p = Path(path)
     return p if p.is_absolute() else REPO / p
@@ -182,7 +146,7 @@ def train(cfg: dict[str, Any], seed: int, out: Path, max_epochs: int | None = No
           limit_train: int | None = None, limit_val: int | None = None,
           device_name: str | None = None, num_workers: int = 4,
           encoder_weights: str | None = "config", dropout_p: float | None = None,
-          lr: float | None = None, status: "RunStatus | None" = None) -> dict[str, Any]:
+          lr: float | None = None) -> dict[str, Any]:
     t_start = time.time()
     cfg = copy.deepcopy(cfg)
     if dropout_p is not None:
@@ -264,8 +228,8 @@ def train(cfg: dict[str, Any], seed: int, out: Path, max_epochs: int | None = No
         log_f.flush()
         print(f"epoch {epoch:3d} loss {train_loss:.4f} val_dice {val_dice:.4f} gain {int(gain)} "
               f"lr {lr:.2e} {secs:.1f}s mps_mb {mb if mb is None else round(mb)}", flush=True)
-        if status is not None:
-            status.update({"epoch": epoch, "of": max_epochs, "val_dice": val_dice, "best_val_dice": best_dice})
+        write_status(out, stage="train", epoch=epoch, max_epochs=max_epochs, val_dice=val_dice,
+                     best_val_dice=best_dice)
         if stop:
             stop_reason = "early_stop"
             break
@@ -317,9 +281,9 @@ def main(argv: list[str] | None = None) -> int:
     if (out / "run.json").exists():
         print(f"ERROR: {out / 'run.json'} exists; a finished run is never overwritten.", file=sys.stderr)
         return 2
-    with RunStatus(out, [sys.executable, *sys.argv] if argv is None else ["train", *argv]) as st:
+    with track(out, "train"):
         train(cfg, a.seed, out, a.max_epochs, a.limit_train, a.limit_val, a.device, a.num_workers,
-              None if a.no_pretrained else "config", a.dropout_p, a.lr, st)
+              None if a.no_pretrained else "config", a.dropout_p, a.lr)
         write_done_marker(out, "train", {"time": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "git_sha": git_sha(),
                                          "inputs_sha256": {}})
     return 0

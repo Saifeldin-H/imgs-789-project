@@ -63,38 +63,35 @@ def test_train_default_has_no_dropout(tmp_path, monkeypatch):
     assert run["dropout_p"] is None and run["lr"] == 1e-4
 
 
-def test_status_running_to_done_and_to_failed(tmp_path, monkeypatch):
+def test_training_status_running_to_done_and_to_failed(tmp_path, monkeypatch):
     import pytest
     from uncertainty_seg.runstatus import read_status
-    from uncertainty_seg.train import RunStatus
 
-    seen = []
-    with RunStatus(tmp_path / "ok", ["cmd", "a"]) as st:
-        seen.append(read_status(tmp_path / "ok")["state"])
-        st.update({"epoch": 3})
-        seen.append(read_status(tmp_path / "ok")["progress"])
-    s = read_status(tmp_path / "ok")
-    assert seen == ["running", {"epoch": 3}] and s["state"] == "done" and s["exit_code"] == 0
-    assert {"command", "git_sha", "host", "pid", "start_time", "last_update"} <= set(s)
-    with pytest.raises(RuntimeError):
-        with RunStatus(tmp_path / "bad", "cmd"):
-            raise RuntimeError("boom")
-    s = read_status(tmp_path / "bad")
-    assert s["state"] == "failed" and s["exit_code"] == 1 and "boom" in s["error"]
-
-    # a real training run: status updated per epoch, ends done, marker written; a crash ends failed
     monkeypatch.delenv("ISIC_DATA_ROOT", raising=False)
     cfg = synthetic(tmp_path)
     out = tmp_path / "run"
     args = ["--config", str(cfg), "--seed", "1", "--max-epochs", "2", "--limit-train", "8", "--limit-val", "4",
             "--device", "cpu", "--num-workers", "0", "--no-pretrained", "--out", str(out)]
+    states = []
+    import uncertainty_seg.train as T
+    real = T.write_status
+
+    def spy(d, **kw):
+        st = real(d, **kw)
+        states.append(st["state"])
+        return st
+
+    monkeypatch.setattr(T, "write_status", spy)
     assert main(args) == 0
     s = read_status(out)
-    assert s["state"] == "done" and s["progress"]["epoch"] == 2 and (out / "train.done.json").is_file()
+    assert states and set(states) == {"running"}  # every per-epoch update, while running
+    assert s["state"] == "done" and s["exit_code"] == 0 and s["epoch"] == 2 and s["stage"] == "train"
+    assert (out / "train.done.json").is_file()
     bad = tmp_path / "bad_run"
     with pytest.raises(Exception):
         main([*args[:-1], str(bad), "--dropout-p", "1.5"])  # invalid rate
-    assert read_status(bad)["state"] == "failed"
+    s = read_status(bad)
+    assert s["state"] == "failed" and s["exit_code"] == 1 and "dropout p" in s["error"]
 
 
 def test_results_root_from_env_and_flag(tmp_path, monkeypatch):
