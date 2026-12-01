@@ -306,3 +306,19 @@ def test_status_running_to_failed_with_error_text(env):
         e06.run_thresholds(env["cfg"])
     st = _status(env["res"])
     assert st["state"] == "failed" and st["exit_code"] == 1 and "logits_val" in st["error"]
+
+
+def test_mc_run_dir_comes_from_headline_dir(env):
+    res = env["res"]
+    sel = res / "02-mc-dropout-vs-baseline/selection.json"
+    paths = e06.Paths(env["cfg"])
+    assert paths.method_dir("mc_dropout") == res / "02-mc-dropout-vs-baseline/p0.5/seed1"  # fallback
+    old = res / "02-mc-dropout-vs-baseline/p0.5/seed1"
+    new = res / "02-mc-dropout-vs-baseline/p0.5/seed1_lr1e-5"
+    old.rename(new)
+    sel.write_text(json.dumps({"p": 0.5, "T": 20, "headline_dir": "p0.5/seed1_lr1e-5"}))
+    assert paths.method_dir("mc_dropout") == new
+    write_tau(env)
+    out = e06.run_thresholds(env["cfg"])  # reads val logits from the lr-fallback dir
+    assert "mc_dropout" in out["methods"]
+    e06.run_test(env["cfg"], device="cpu", predictor_factory=fake_factory)
