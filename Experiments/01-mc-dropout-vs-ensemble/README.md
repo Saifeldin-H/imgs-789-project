@@ -33,8 +33,9 @@ Every row below is a **proposal** for the Plan phase. "Source finding" means a p
 | Choice | Proposal | Why |
 |---|---|---|
 | Dataset | ISIC 2018 Task 1, the 2,594 training images with masks. | Source finding: this is the challenge set with released masks; validation and test masks were withheld at challenge time [`codella2019isic`, pp. 2–4]. |
-| Split | Split the 2,594 once, with a fixed seed, before any training: 1,500 / 547 / 547 train / val / test. | Source finding: Czolbe et al. used exactly this split size on ISIC 2018 [`czolbe2021useful`, p. 5], so our numbers sit next to the closest prior comparison. Project decision: a validation set is required to fit temperatures and choose the image score without touching the test set. Our scores will not be comparable with the official leaderboard [lit review §2.1]. |
+| Split | Split the 2,594 once, with a fixed seed, before any training: 1,500 / 547 / 547 train / val / test. Commit it as `data/splits/isic2018_seed42.csv` and reuse it in every later experiment. | Source finding: Czolbe et al. used exactly this split size on ISIC 2018 [`czolbe2021useful`, p. 5], so our numbers sit next to the closest prior comparison. Project decision: a validation set is required to fit temperatures and choose the image score without touching the test set. Our scores will not be comparable with the official leaderboard [lit review §2.1]. |
 | Grouping | Keep every corrupted copy of an image in that image's split. Group by lesion only if ISIC metadata gives lesion IDs (unchecked). | Source finding: neither Czolbe nor Kutlu reports patient or lesion grouping [`czolbe2021useful`, p. 5; `kutlu2026uncerkan`, p. 8]. Inference: duplicates of one lesion across splits would inflate test scores. |
+| Shared data | Download once to `data/raw/` with a verify script (counts and checksums); corruptions regenerated from a seed, not stored. | Project decision: one dataset copy and one split for every experiment makes results comparable across experiments and avoids repeated downloads. See [data/README.md](../../data/README.md). |
 | Resolution | Resize to 256 × 256. | Source finding: both ISIC comparators use 256 × 256 [`czolbe2021useful`, p. 5; `kutlu2026uncerkan`, p. 8]. Project decision: it fits Mac memory. |
 
 ### Model and training
@@ -92,11 +93,11 @@ Every row below is a **proposal** for the Plan phase. "Source finding" means a p
 | MC dropout extra seeds at the chosen p | 2 |
 | **Total** | **10** |
 
-At 256 × 256 with 1,500 training images, my unverified guess is about 1 hour per run on an Apple Silicon Mac, so roughly 10 hours in total. The first baseline run will replace this guess with a measurement.
+Hardware: saif's M5 Pro, 24 GB unified memory, PyTorch MPS backend. At 256 × 256 with 1,500 training images, my unverified guess is about 1 hour per run, so roughly 10 hours in total. 24 GB comfortably fits a ResNet34 U-Net at batch size 16; MC dropout inference can batch the T passes. The first baseline run will replace this guess with a measurement.
 
 ### Open questions for saif
 
-1. **Compute.** Which Mac (chip and RAM), and is a GPU box available? This sets M, the number of seeds and T. *Recommendation: plan for the Mac; use the GPU box only if a run takes over 2 hours.*
+1. ~~**Compute.**~~ **Answered 2026-12-01:** M5 Pro, 24 GB, MPS backend. Revisit only if the first baseline run takes over 2 hours.
 2. **Split.** Czolbe's 1,500 / 547 / 547 (comparable to the closest paper) or a 70 / 15 / 15 split like Kutlu's 1,815 / 389 / 390? *Recommendation: Czolbe's sizes.*
 3. **Dropout rate.** Sweep {0.1, 0.3, 0.5} (3 runs) or fix 0.5 as Czolbe and Mehrtash did (1 run)? *Recommendation: sweep, because no source sets a rate for a pretrained-encoder U-Net.*
 4. **Ensemble size.** M = 5, or M = 3 to save two runs? *Recommendation: 5, and report M = 3 from the same members.*

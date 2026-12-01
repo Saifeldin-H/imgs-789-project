@@ -13,7 +13,7 @@ One folder per experiment, numbered in the order they start: `NN-short-name/`.
 | `README.md` | The experiment itself: overview, details, expectation, outcome. Short and current. |
 | `log.md` | Dated, append-only record of decisions, runs, failures and changes. |
 
-Code stays in `src/` and `scripts/`, run settings in `configs/<NN-short-name>.yaml`, and raw outputs in `results/<NN-short-name>/` (not in Git). The README links to them instead of copying them.
+Data is shared, not per experiment: ISIC 2018 is downloaded once to `data/raw/`, and every experiment reads a committed split file from `data/splits/` (see [data/README.md](../data/README.md)). Code stays in `src/` and `scripts/`, run settings in `configs/<NN-short-name>.yaml`, and raw outputs in `results/<NN-short-name>/` (not in Git). The README links to them instead of copying them.
 
 ## Phases and gates
 

@@ -210,3 +210,10 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Verification: `scripts/check_links.py .` reports no broken relative links. Cited page numbers were checked against the paper notes, not re-read from the PDFs.
 - Not verified: three proposed sources outside the nine papers (Guo et al. 2017; Geifman and El-Yaniv 2017; Hendrycks and Dietterich 2019) are not yet in the bibliography or read in this project. The per-run training time (about 1 hour on the Mac) is a guess.
 - Remaining: saif answers the open questions and signs off the plan; then the Design phase.
+
+### 22. 2026-12-01 — Settle compute and shared data for experiments
+
+- Request: saif reported an M5 Pro with 24 GB RAM and asked to download the dataset once and reuse it across experiments.
+- Work and result: recorded MPS as the training backend in [experiment 01](Experiments/01-mc-dropout-vs-ensemble/README.md). Added a shared-data rule to [data/README.md](data/README.md) and [Experiments/README.md](Experiments/README.md): one download in `data/raw/`, a committed split in `data/splits/` (new `.gitignore` exception), corruptions regenerated from a seed, data root overridable by `ISIC_DATA_ROOT`.
+- Verification: `git check-ignore` confirms `data/splits/` files are tracked and `data/raw/` files are ignored; link check passes.
+- Remaining: open questions 2–7; download/verify and split scripts belong to the Implement phase.
