@@ -7,4 +7,4 @@ Put one YAML file in this folder for each experiment. Each file records the full
 - dataset split file and the corruption types and severities to evaluate;
 - calibration settings (temperature scaling on clean validation data) and the output folder in `results/`.
 
-No configurations exist yet.
+- [`01-mc-dropout-vs-ensemble.yaml`](01-mc-dropout-vs-ensemble.yaml): experiment 01 (Design draft).

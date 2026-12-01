@@ -10,7 +10,7 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Published: the literature-review materials and image correction reached `main` through PRs #1 and #2. The review revisions reached `main` through [PR #4](https://github.com/Saifeldin-H/imgs-789-project/pull/4), merged as `26f8e4f` (step 18).
 - Project documentation: the root [README](README.md), research question, research log, and agent guide.
 - Repository layout: `proposal/`, `literature/`, code scaffolding, `Experiments/`, `data/`, `results/`, `analysis/`, `presentation/`, and `report/` (steps 19–21; PRs #5 and #6 merged).
-- Experiments: [01 MC dropout vs deep ensemble](Experiments/01-mc-dropout-vs-ensemble/) is in the Plan phase, awaiting sign-off (step 21). No dataset preparation, model training, corruption evaluation, or experimental results are recorded. The code folders contain placeholders only.
+- Experiments: [01 MC dropout vs deep ensemble](Experiments/01-mc-dropout-vs-ensemble/) is in the Design phase: plan signed off, design awaiting sign-off (steps 21–23). No dataset preparation, model training, corruption evaluation, or experimental results are recorded. The code folders contain placeholders only.
 - Review assessment: the 2026-11-15 source audit supports the controlled-evaluation question and assignment compliance. See steps 14–18.
 - Remaining research: finalize remaining protocol parameters, implement the comparison, and test its hypotheses. No new experiments are complete.
 
@@ -217,3 +217,11 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Work and result: recorded MPS as the training backend in [experiment 01](Experiments/01-mc-dropout-vs-ensemble/README.md). Added a shared-data rule to [data/README.md](data/README.md) and [Experiments/README.md](Experiments/README.md): one download in `data/raw/`, a committed split in `data/splits/` (new `.gitignore` exception), corruptions regenerated from a seed, data root overridable by `ISIC_DATA_ROOT`.
 - Verification: `git check-ignore` confirms `data/splits/` files are tracked and `data/raw/` files are ignored; link check passes.
 - Remaining: open questions 2–7; download/verify and split scripts belong to the Implement phase.
+
+### 23. 2026-12-01 — Sign off the experiment 01 plan and draft its design
+
+- Request: saif accepted the plan recommendations (split 1,500/547/547, tuning the dropout rate, M = 5, excluding the test corruptions from augmentation with a disclosure in the report, three new sources, cut order). Move to design.
+- Work and result: added `guo2017calibration`, `geifman2017selective` and `hendrycks2019corruptions` to [references.bib](literature/review-latex/references.bib), with evidence notes ([Guo](literature/notes/Guo-2017-Temperature-Scaling.md), [Geifman](literature/notes/Geifman-2017-Selective-Classification.md), [Hendrycks](literature/notes/Hendrycks-2019-ImageNet-C.md)). Wrote the design specification D1–D10 in the [experiment README](Experiments/01-mc-dropout-vs-ensemble/README.md) and [configs/01-mc-dropout-vs-ensemble.yaml](configs/01-mc-dropout-vs-ensemble.yaml).
+- Verification: the YAML parses; link check passes. ImageNet-C severity parameters were read from the authors' `corruptions.py`.
+- Limitation: the PDFs of the three new sources could not be downloaded (proxy 403 in both the cloud and the Mac shell). They were read as arXiv HTML and are cited by section, not page; their tables were not checked. An empty folder `.tmp-papers/` was left in the Mac checkout from the failed download (deletion not permitted from the session).
+- Remaining: saif signs off the design; implementation.
