@@ -205,6 +205,8 @@ def test_full_flow_writes_markers_and_uses_test_once(env, monkeypatch):
     for s in (1, 2, 3):
         assert (e02.rate_dir(root, 0.3, s) / "test" / "per_image_test.csv").is_file()
     assert len(read_rows(e02.rate_dir(root, 0.3) / "test" / "per_image_test.csv")) == len(test_ids)
+    from uncertainty_seg.runstatus import read_status
+    assert read_status(root / "_status" / "val")["state"] == "done"
     for stage in ("select-rate", "select-passes", "fallback", "train-fallback", "val", "test"):
         done = json.loads((root / f"{stage}.done.json").read_text())
         assert {"time", "git_sha", "inputs_sha256"} <= set(done)
