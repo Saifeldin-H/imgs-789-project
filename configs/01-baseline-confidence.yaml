@@ -6,4 +6,11 @@ output_dir: results/01-baseline-confidence
 methods:
   deterministic: {seeds: [1]}
 compare: [deterministic, random, oracle]
-eval: {conditions: [clean], calibration: none, calibration_metrics: [nll, brier, ece]}
+eval:
+  conditions: [clean]
+  calibration: none
+  calibration_metrics: [nll, brier, ece]
+  image_score_candidates: [score_mean, score_fg, score_band, score_p95]   # tie order a, b, d, c (plan part 4.2)
+  boundary_maps: {split: val, picks: [best, median, worst]}                # val images only
+  figures_dir: analysis/figures
+  per_image_csv: analysis/data/01-per-image-test.csv                       # D12 option A
