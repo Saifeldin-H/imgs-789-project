@@ -21,6 +21,8 @@ __pycache__/
 # ISIC downloads and generated training data (keep only data/README.md)
 /data/**
 !/data/README.md
+!/data/splits/
+!/data/splits/**
 /datasets/
 ISIC2018_Task*_*/
 ISIC2018_Task*_*.zip
