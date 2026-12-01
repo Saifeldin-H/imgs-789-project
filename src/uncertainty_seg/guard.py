@@ -6,10 +6,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .data.dataset import IsicDataset
+from .data.dataset import _TEST_TOKEN, IsicDataset, TestAccessDenied
 
 
-class TestSetLocked(RuntimeError):
+class TestSetLocked(TestAccessDenied):
     """The test set may not be opened. Scripts map this error to exit code 2."""
 
     __test__ = False  # not a pytest class
@@ -48,4 +48,5 @@ def open_split(split_csv: str | Path, partition: str, root: str | Path,
     """Open a partition. For `test`, `guard` must be an acquired TestGuard."""
     if partition == "test" and (guard is None or not guard.acquired):
         raise TestSetLocked("the test partition needs an acquired TestGuard")
-    return IsicDataset(split_csv, partition, root, transform=transform)
+    return IsicDataset(split_csv, partition, root, transform=transform,
+                       _test_token=_TEST_TOKEN if partition == "test" else None)

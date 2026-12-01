@@ -119,18 +119,20 @@ def val_boundary_maps(run: Path, out_stem: Path) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """With --run, keep `<run>/status.json` up to date and write `<run>/01-figures.done.json` at the end."""
+    """With --run, keep `<run>/figures/status.json` up to date and write `<run>/01-figures.done.json` at the end."""
     a = _parser().parse_args(argv)
     run = resolve_run(a.run, a.results_root) if a.run else None
     if run is None:
         return _build(a, None)
-    write_status(run, state="running", stage="figures", exit_code=None, error=None)
+    sdir = run / "figures"   # own status dir: never the training run's status.json
+    (run / "01-figures.done.json").unlink(missing_ok=True)  # no stale marker while this stage runs
+    write_status(sdir, state="running", stage="figures", exit_code=None, error=None)
     try:
         code = _build(a, run)
     except BaseException as e:  # noqa: BLE001 - record the failure, then re-raise
-        write_status(run, state="failed", exit_code=1, error=f"{type(e).__name__}: {e}")
+        write_status(sdir, state="failed", exit_code=1, error=f"{type(e).__name__}: {e}")
         raise
-    write_status(run, state="done" if code == 0 else "failed", exit_code=code)
+    write_status(sdir, state="done" if code == 0 else "failed", exit_code=code)
     return code
 
 

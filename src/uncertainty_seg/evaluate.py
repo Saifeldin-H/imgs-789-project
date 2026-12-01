@@ -365,6 +365,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = _parser()
     a = ap.parse_args(argv)
     out = resolve_run(a.run, a.results_root) / a.split
+    refusal = _refuse_val_rerun(a, out)
+    if refusal:
+        print(f"ERROR: {refusal}", file=sys.stderr)
+        return 2
+    (out / f"{a.split}.done.json").unlink(missing_ok=True)  # no stale marker while this stage runs
     write_status(out, state="running", stage="start", exit_code=None, error=None)
     try:
         code = _evaluate(a)
@@ -374,6 +379,17 @@ def main(argv: list[str] | None = None) -> int:
     write_status(out, state="done" if code == 0 else "failed", exit_code=code,
                  **({} if code == 0 else {"error": f"exit code {code}"}))
     return code
+
+
+def _refuse_val_rerun(a: argparse.Namespace, out: Path) -> str | None:
+    """The val stage must not overwrite a frozen selection or run after the test set was used."""
+    if a.split != "val":
+        return None
+    if (out.parent / "test" / "test_lock.json").exists():
+        return "the test set was already used; the validation outputs are frozen"
+    if (out / "score_selection.json").exists() and not a.rerun_reason:
+        return "val/score_selection.json exists (frozen score); give --rerun-reason to redo the val stage"
+    return None
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -410,12 +426,18 @@ def _evaluate(a: argparse.Namespace) -> int:
     guard = None
     if a.split == "test":
         # The guard runs before any test image is opened (design S7 "Test discipline").
-        guard = TestGuard([sel_path], out / "test_lock.json")
+        guard = TestGuard([sel_path, ckpt], out / "test_lock.json")
         info: dict[str, Any] = {"git_sha": _git_sha(), "checkpoint_sha256": _sha256(ckpt) if ckpt.is_file() else None,
                                 "chosen_score": None}
-        if sel_path.is_file():
-            info["chosen_score"] = json.loads(sel_path.read_text(encoding="utf-8")).get("chosen")
         try:
+            # Checks before acquire: a failed check must not write the lock.
+            if sel_path.is_file() and ckpt.is_file():
+                sel = json.loads(sel_path.read_text(encoding="utf-8"))
+                if sel.get("chosen") not in SCORE_COLS:
+                    raise TestSetLocked(f"score_selection.json has an unknown chosen score: {sel.get('chosen')!r}")
+                if sel.get("checkpoint_sha256") not in (None, info["checkpoint_sha256"]):
+                    raise TestSetLocked("best.pt does not match the checkpoint of score_selection.json")
+                info["chosen_score"] = sel["chosen"]
             guard.acquire(a.rerun_reason, info)
         except TestSetLocked as e:
             print(f"ERROR: {e}", file=sys.stderr)
