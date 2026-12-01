@@ -1,4 +1,5 @@
-# Experiment 06-corruption-robustness: see Experiments/06-corruption-robustness/README.md. Draft, awaiting sign-off.
+# Experiment 06-corruption-robustness: see Experiments/06-corruption-robustness/README.md.
+# Owner decision 2026-12-02: full design tonight, all 5 severities (20 conditions).
 base: _base.yaml
 experiment: 06-corruption-robustness
 output_dir: results/06-corruption-robustness
@@ -6,3 +7,23 @@ output_dir: results/06-corruption-robustness
 train: none
 reuse: {deterministic: 01-baseline-confidence, mc_dropout: 02-mc-dropout-vs-baseline, ensemble: 03-ensemble-vs-mc-dropout, temperature: 04-temperature-scaling}
 eval: {conditions: [clean, corrupted], calibration: temperature_from_04, fixed_threshold_coverage: 0.8}
+
+# results root: --results-root, else env RESULTS_ROOT, else results/
+run:                                    # 4 types x 5 severities = 20 conditions, plus clean
+  types: [gaussian_noise, gaussian_blur, contrast, illumination_gradient]
+  severities: [1, 2, 3, 4, 5]
+  methods: [deterministic, mc_dropout, ensemble]   # baseline seed 1, MC at the chosen p seed 1, ensemble M = 5
+  batch_size: 16
+  fixed_threshold_coverage_percent: 80
+  h06_severity: 5                       # H06 compares the gap at this severity with the clean gap
+
+# Frozen inputs under the results root, read by file only (written by experiments 01-04).
+inputs:
+  tau: 04-temperature-scaling/tau.json
+  score_selection: 04-temperature-scaling/val/score_selection.json
+  deterministic: {run: 01-baseline-confidence/seed1, config: configs/01-baseline-confidence.yaml}
+  mc_dropout: {root: 02-mc-dropout-vs-baseline, selection: 02-mc-dropout-vs-baseline/selection.json, config: configs/02-mc-dropout-vs-baseline.yaml}
+  ensemble: {root: 03-ensemble-vs-mc-dropout, size: 03-ensemble-vs-mc-dropout/ensemble_size.json, config: configs/03-ensemble-vs-mc-dropout.yaml}
+
+deferred:                               # after the deliverable (plan part 3)
+  mc_dropout_seeds: [2, 3]
