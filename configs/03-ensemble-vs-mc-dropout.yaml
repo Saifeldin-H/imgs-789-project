@@ -7,7 +7,7 @@ methods:
   ensemble:
     member_seeds: [1, 2, 3, 4, 5]   # seed 1 reused from 01
     train_seeds: [2, 3, 4, 5]
-    also_report_members: [3]
+    also_report_ensemble_sizes: [3]   # M = 3 from members 1-3, context. M itself is read from results/03-.../ensemble_size.json (written by the runner)
 reuse: {deterministic: 01-baseline-confidence, mc_dropout: 02-mc-dropout-vs-baseline}
 compare: [ensemble, mc_dropout, deterministic, random, oracle]
 eval: {conditions: [clean], calibration: none}
