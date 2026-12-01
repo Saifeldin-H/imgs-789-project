@@ -16,7 +16,7 @@ All data, training, score and metric settings come from the [shared design](../_
   - Change shared settings only through a log entry in [`_shared/log.md`](../_shared/log.md).
   - Training runs on saif's M5 Pro (MPS); the cloud has no GPU.
   - Data, weights and outputs stay out of Git (`data/`, `results/01-baseline-confidence/`).
-  - Commits and PRs carry no Claude attribution.
+  - Commits and PRs carry no AI attribution.
 - **Done when:** the Outcome section answers the hypothesis below, every figure and table listed under Output is in `analysis/figures/`, and the log is complete.
 
 ## Overview
