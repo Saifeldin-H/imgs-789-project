@@ -1,6 +1,6 @@
 # 02. Does MC dropout pick out bad masks better than the baseline?
 
-**Phase:** 1. Plan (draft, awaiting saif's sign-off) · **Config:** [`configs/02-mc-dropout-vs-baseline.yaml`](../../configs/02-mc-dropout-vs-baseline.yaml) · **Results:** `results/02-mc-dropout-vs-baseline/` · **Log:** [log.md](log.md)
+**Phase:** 3. Implement and run (outcome recorded 2026-12-02) · **Config:** [`configs/02-mc-dropout-vs-baseline.yaml`](../../configs/02-mc-dropout-vs-baseline.yaml) · **Results:** `results/02-mc-dropout-vs-baseline/` · **Log:** [log.md](log.md)
 
 All data, training, score and metric settings come from the [shared design](../_shared/design.md) unless stated below.
 
@@ -59,4 +59,19 @@ A refutation would be good news for the proposal's method; support would mean th
 
 ## Outcome
 
-Not started.
+**Decision: H02 not refuted, so the hypothesis holds.** MC dropout (p = 0.1, T = 5) gives no selection gain over the baseline. ΔAURC with entropy (MC − baseline) = +0.00085, 95 % CI [−0.00089, +0.00262]. The interval includes 0.
+
+Clean test set, 547 images, MC seed 1. Small result file: [`analysis/data/headlines/02-mc-dropout-vs-baseline.json`](../../analysis/data/headlines/02-mc-dropout-vs-baseline.json).
+
+| Score | Quantity | MC dropout | Baseline | Delta [95 % CI] |
+|---|---|---|---|---|
+| Entropy | AURC | 0.05464 | 0.05379 | +0.00085 [−0.00089, +0.00262] |
+| Variance | AURC | 0.06309 | 0.05379 | +0.00930 [+0.00633, +0.01258] |
+| Both | Dice | 0.90077 | 0.90008 | +0.00070 [−0.00457, +0.00560] |
+| Both | Pixel NLL | 0.10533 | 0.11140 | −0.00607 [−0.01506, +0.00247] |
+
+- **Selection on validation:** rate p = 0.1 (val NLL 0.1149, against 0.1164 and 0.1232 for 0.3 and 0.5). T = 5 (NLL within 1 % of T = 50). The lr 1e-5 fallback was not needed (val Dice gap 0.00054).
+- **Variance is worse:** MC variance has a higher AURC than baseline entropy, and the interval excludes 0. Bad masks accepted at 80 % coverage: MC entropy 7, baseline 11, MC variance 21. Counts have no interval.
+- **Seed spread** over MC seeds 1–3: AURC entropy 0.05464–0.05609 (SD 0.00074), close to the size of the delta.
+- **Literature:** agrees with `czolbe2021useful` (pp. 7–8, Fig. 4: MC dropout has a weaker entropy–error relation on skin images) and with `geifman2017selective` (§1, §5: softmax response close to MC dropout). Czolbe and Mehrtash used p = 0.5 and 16–50 passes (`czolbe2021useful`, p. 7; `mehrtash2020calibration`, p. 6); our p and T were chosen on validation.
+- **Limits:** T = 5 is below every published pass count. With p = 0.1 and dropout only in the decoder, the passes differ little (inference). One seed for the headline.

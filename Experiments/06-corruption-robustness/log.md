@@ -15,3 +15,9 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 - **Result:** Tests use CPU, synthetic data and a stub predictor. No real run, no test image read.
 - **Assumed file formats of other streams:** see the docstring of `src/uncertainty_seg/experiments/e06.py`.
 - **Next:** the overnight runner calls the three stages after experiment 04.
+
+### 2026-12-02: Night-1 results recorded
+
+- **What:** Night run finished (4 types × 5 severities). H06 **refuted** at severity 5 (pre-registered test): the gap is larger than the clean gap for 1 of 4 types (illumination gradient). Limitation: severity 5 noise often gives empty masks, and the foreground score then reads confident.
+- **Result:** the Outcome section of [README.md](README.md) holds the numbers with intervals and citations. Small result files are in [`analysis/data/headlines/`](../../analysis/data/headlines/06-corruption-robustness.json) and [`analysis/data/night1-summary.json`](../../analysis/data/night1-summary.json).
+- **Next:** the final report.
