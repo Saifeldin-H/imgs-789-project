@@ -1,0 +1,52 @@
+{
+  "cuts": [],
+  "decision": "supported",
+  "hypothesis": "H05",
+  "metrics": {
+    "ensemble_m3_infer_b16_ratio": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 3.2512869851288846
+    },
+    "ensemble_m3_infer_b1_ratio": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 3.107930028434536
+    },
+    "ensemble_m3_train_ratio": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 3.547394721301049
+    },
+    "ensemble_m5_infer_b16_ratio": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 5.361264759344432
+    },
+    "ensemble_m5_infer_b1_ratio": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 5.21986065412337
+    },
+    "ensemble_m5_train_ratio": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 5.550056784627265
+    },
+    "mc_dropout_infer_b16_ratio": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 5.1157381615349955
+    },
+    "mc_dropout_infer_b1_ratio": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 4.430612785192073
+    },
+    "mc_dropout_train_ratio": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.8683868623086357
+    }
+  }
+}
