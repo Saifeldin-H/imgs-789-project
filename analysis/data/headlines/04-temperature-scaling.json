@@ -1,0 +1,142 @@
+{
+  "cuts": [],
+  "decision": "refuted: baseline_seed1: AURC interval excludes 0; mc_dropout_seed1: AURC interval excludes 0",
+  "hypothesis": "H04",
+  "metrics": {
+    "baseline_seed1_aurc_delta": {
+      "ci_high": 0.0012763176167102535,
+      "ci_low": 2.4215815583916898e-05,
+      "value": 0.0006457533791005901
+    },
+    "baseline_seed1_ece_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.008143731137129098
+    },
+    "baseline_seed1_nll_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.008974892394463307
+    },
+    "baseline_seed2_aurc_delta": {
+      "ci_high": 0.0012488484272740318,
+      "ci_low": -0.0006815746731802177,
+      "value": 0.0002752672952195806
+    },
+    "baseline_seed2_ece_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.012275195987244815
+    },
+    "baseline_seed2_nll_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.018197441387200974
+    },
+    "baseline_seed3_aurc_delta": {
+      "ci_high": 0.0014410895217660444,
+      "ci_low": 0.00011485334089792742,
+      "value": 0.0007981555233130683
+    },
+    "baseline_seed3_ece_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.008903912314233667
+    },
+    "baseline_seed3_nll_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.01619150740770446
+    },
+    "baseline_seed4_aurc_delta": {
+      "ci_high": 0.0016951721806382767,
+      "ci_low": 0.00047392324854650045,
+      "value": 0.0010706917042522454
+    },
+    "baseline_seed4_ece_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.0054927567203471705
+    },
+    "baseline_seed4_nll_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.005859535337718852
+    },
+    "baseline_seed5_aurc_delta": {
+      "ci_high": 0.001204326664996902,
+      "ci_low": -0.00010386092205603887,
+      "value": 0.000562855592124184
+    },
+    "baseline_seed5_ece_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.007296789569106973
+    },
+    "baseline_seed5_nll_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.010471603521252357
+    },
+    "ensemble_aurc_delta": {
+      "ci_high": 0.0,
+      "ci_low": 0.0,
+      "value": 0.0
+    },
+    "ensemble_ece_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.005782606329228088
+    },
+    "ensemble_nll_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.004095826386053894
+    },
+    "mc_dropout_seed1_aurc_delta": {
+      "ci_high": 0.0012896540058259603,
+      "ci_low": 0.00017106979685896763,
+      "value": 0.0007473927294398552
+    },
+    "mc_dropout_seed1_ece_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.005785116658988515
+    },
+    "mc_dropout_seed1_nll_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.00615256191424951
+    },
+    "mc_dropout_seed2_aurc_delta": {
+      "ci_high": 0.0008659661658315047,
+      "ci_low": 1.9039600128223034e-05,
+      "value": 0.0004433024766541255
+    },
+    "mc_dropout_seed2_ece_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.005046938845098506
+    },
+    "mc_dropout_seed2_nll_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.004202726183529404
+    },
+    "mc_dropout_seed3_aurc_delta": {
+      "ci_high": 0.0016479302356322606,
+      "ci_low": 0.0006571246311782419,
+      "value": 0.001152635777323989
+    },
+    "mc_dropout_seed3_ece_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.006527066473355953
+    },
+    "mc_dropout_seed3_nll_change": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": -0.007243548644478778
+    }
+  }
+}
