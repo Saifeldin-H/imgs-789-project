@@ -1,0 +1,622 @@
+{
+  "created_utc": "2026-12-02T01:07:53Z",
+  "cuts": [
+    "02: p = 0.1, T = 5 chosen on val",
+    "02: no lr fallback run used (default lr)",
+    "06: severities [1, 2, 3, 4, 5]",
+    "06: MC dropout seed 1 only"
+  ],
+  "ensemble_size": 5,
+  "experiments": {
+    "01": {
+      "cuts": [],
+      "decision": "supported: score order beats random order (2.5th percentile of delta > 0)",
+      "figures": [
+        "figures/01-boundary-maps.png",
+        "figures/01-risk-coverage-clean-test.png"
+      ],
+      "headline": "01-baseline-confidence/seed1/test/headline.json",
+      "hypothesis": "H01",
+      "metrics": {
+        "aurc_entropy": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.0537925903718465
+        },
+        "aurc_oracle": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.04231768163891661
+        },
+        "aurc_random": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.09992184238150732
+        },
+        "delta_aurc_random_minus_entropy": {
+          "ci_high": 0.05357886357247414,
+          "ci_low": 0.03888829257096484,
+          "value": 0.04612925200966082
+        },
+        "dice": {
+          "ci_high": 0.9088623357492781,
+          "ci_low": 0.8905015279797366,
+          "value": 0.9000781576184926
+        },
+        "failure_rate": {
+          "ci_high": 0.10968921389396709,
+          "ci_low": 0.06398537477148081,
+          "value": 0.08592321755027423
+        },
+        "gap_closed": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.8007972239330674
+        },
+        "hd95": {
+          "ci_high": 13.81201394119714,
+          "ci_low": 10.97542339614008,
+          "value": 12.327596623000407
+        },
+        "iou": {
+          "ci_high": 0.8440822725233587,
+          "ci_low": 0.82021132585231,
+          "value": 0.8325036470497127
+        },
+        "risk_at_80": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.06907093203578588
+        },
+        "risk_at_90": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.0798142535430579
+        }
+      }
+    },
+    "02": {
+      "cuts": [
+        "p = 0.1, T = 5 chosen on val",
+        "no lr fallback run used (default lr)"
+      ],
+      "decision": "H02 not refuted: MC dropout did not beat the baseline on AURC and risk at 80 % and 90 %",
+      "figures": [
+        "figures/02-risk-coverage.png"
+      ],
+      "headline": "02-mc-dropout-vs-baseline/test/headline.json",
+      "hypothesis": "H02",
+      "metrics": {
+        "aurc_baseline": {
+          "ci_high": 0.058107349926746724,
+          "ci_low": 0.05001175167004941,
+          "value": 0.0537925903718465
+        },
+        "aurc_mc_entropy": {
+          "ci_high": 0.058951891753647546,
+          "ci_low": 0.05087306549119306,
+          "value": 0.05463768346306128
+        },
+        "aurc_mc_variance": {
+          "ci_high": 0.06871613318186813,
+          "ci_low": 0.05816824235203967,
+          "value": 0.0630884445206485
+        },
+        "delta_aurc_entropy": {
+          "ci_high": 0.0026245514787877986,
+          "ci_low": -0.0008912833425939114,
+          "value": 0.0008450930912147839
+        },
+        "delta_aurc_variance": {
+          "ci_high": 0.012584990318182237,
+          "ci_low": 0.006328038276346141,
+          "value": 0.009295854148802005
+        },
+        "delta_dice_entropy": {
+          "ci_high": 0.005599897738754371,
+          "ci_low": -0.0045654158213151354,
+          "value": 0.000695216778137886
+        },
+        "delta_dice_variance": {
+          "ci_high": 0.005599897738754371,
+          "ci_low": -0.0045654158213151354,
+          "value": 0.000695216778137886
+        },
+        "delta_nll_entropy": {
+          "ci_high": 0.0024664850590519157,
+          "ci_low": -0.01506244957304562,
+          "value": -0.006070366342748254
+        },
+        "delta_nll_variance": {
+          "ci_high": 0.0024664850590519157,
+          "ci_low": -0.01506244957304562,
+          "value": -0.006070366342748254
+        },
+        "delta_risk80_entropy": {
+          "ci_high": 0.004619399923027908,
+          "ci_low": -0.004388394378152957,
+          "value": -0.0011389471384277844
+        },
+        "delta_risk80_variance": {
+          "ci_high": 0.015726608235395883,
+          "ci_low": 0.004483070128308447,
+          "value": 0.009718750171859011
+        },
+        "delta_risk90_entropy": {
+          "ci_high": 0.0039015023787016614,
+          "ci_low": -0.00571777046009994,
+          "value": -0.0006497545270046368
+        },
+        "delta_risk90_variance": {
+          "ci_high": 0.010720773842955096,
+          "ci_low": -0.00012315358962918156,
+          "value": 0.005470015776898984
+        }
+      }
+    },
+    "03": {
+      "cuts": [],
+      "decision": "refuted on AURC",
+      "figures": [
+        "figures/03-risk-coverage.png"
+      ],
+      "headline": "03-ensemble-vs-mc-dropout/test/headline.json",
+      "hypothesis": "H03",
+      "metrics": {
+        "aurc_delta": {
+          "ci_high": 0.0021609062526555412,
+          "ci_low": -0.00308754548688489,
+          "value": -0.00047090961738477377
+        },
+        "aurc_delta_vs_mc_seed2": {
+          "ci_high": 0.0011527085608391446,
+          "ci_low": -0.003912321792424498,
+          "value": -0.001432349617550413
+        },
+        "aurc_delta_vs_mc_seed3": {
+          "ci_high": 0.0007777926677521443,
+          "ci_low": -0.004470824456327935,
+          "value": -0.0019185999260495842
+        },
+        "aurc_entropy_delta": {
+          "ci_high": -0.0016826921359949154,
+          "ci_low": -0.004904829526048324,
+          "value": -0.003253259784483313
+        },
+        "baseline_aurc": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.0537925903718465
+        },
+        "baseline_dice": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.9000781576184926
+        },
+        "dice_delta": {
+          "ci_high": 0.01038519056562783,
+          "ci_low": 0.0022512399378688624,
+          "value": 0.006139443664375244
+        },
+        "dice_delta_vs_mc_seed2": {
+          "ci_high": 0.008829864971785168,
+          "ci_low": 0.001207250646121666,
+          "value": 0.004891628561262906
+        },
+        "dice_delta_vs_mc_seed3": {
+          "ci_high": 0.01207757057435865,
+          "ci_low": 0.004276384357018115,
+          "value": 0.008022296882342905
+        },
+        "ensemble_m3_aurc": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.05188348270534144
+        },
+        "ensemble_m3_dice": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.9059619328736448
+        },
+        "ensemble_m5_aurc": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.05416677384567651
+        },
+        "ensemble_m5_dice": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.9069128180610058
+        },
+        "mc_dropout_aurc": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.05463768346306128
+        },
+        "mc_dropout_dice": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.9007733743966305
+        },
+        "nll_delta": {
+          "ci_high": -0.005273310685263284,
+          "ci_low": -0.025938605259977463,
+          "value": -0.014215650327651569
+        },
+        "nll_delta_vs_mc_seed2": {
+          "ci_high": -0.0013038598850004517,
+          "ci_low": -0.01164055335410797,
+          "value": -0.006339271070520833
+        },
+        "nll_delta_vs_mc_seed3": {
+          "ci_high": -0.005857329177806528,
+          "ci_low": -0.016855669757520925,
+          "value": -0.01115334317635755
+        }
+      }
+    },
+    "04": {
+      "cuts": [],
+      "decision": "refuted: baseline_seed1: AURC interval excludes 0; mc_dropout_seed1: AURC interval excludes 0",
+      "figures": [
+        "figures/04-reliability.png"
+      ],
+      "headline": "04-temperature-scaling/test/headline.json",
+      "hypothesis": "H04",
+      "metrics": {
+        "baseline_seed1_aurc_delta": {
+          "ci_high": 0.0012763176167102535,
+          "ci_low": 2.4215815583916898e-05,
+          "value": 0.0006457533791005901
+        },
+        "baseline_seed1_ece_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.008143731137129098
+        },
+        "baseline_seed1_nll_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.008974892394463307
+        },
+        "baseline_seed2_aurc_delta": {
+          "ci_high": 0.0012488484272740318,
+          "ci_low": -0.0006815746731802177,
+          "value": 0.0002752672952195806
+        },
+        "baseline_seed2_ece_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.012275195987244815
+        },
+        "baseline_seed2_nll_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.018197441387200974
+        },
+        "baseline_seed3_aurc_delta": {
+          "ci_high": 0.0014410895217660444,
+          "ci_low": 0.00011485334089792742,
+          "value": 0.0007981555233130683
+        },
+        "baseline_seed3_ece_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.008903912314233667
+        },
+        "baseline_seed3_nll_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.01619150740770446
+        },
+        "baseline_seed4_aurc_delta": {
+          "ci_high": 0.0016951721806382767,
+          "ci_low": 0.00047392324854650045,
+          "value": 0.0010706917042522454
+        },
+        "baseline_seed4_ece_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.0054927567203471705
+        },
+        "baseline_seed4_nll_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.005859535337718852
+        },
+        "baseline_seed5_aurc_delta": {
+          "ci_high": 0.001204326664996902,
+          "ci_low": -0.00010386092205603887,
+          "value": 0.000562855592124184
+        },
+        "baseline_seed5_ece_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.007296789569106973
+        },
+        "baseline_seed5_nll_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.010471603521252357
+        },
+        "ensemble_aurc_delta": {
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "value": 0.0
+        },
+        "ensemble_ece_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.005782606329228088
+        },
+        "ensemble_nll_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.004095826386053894
+        },
+        "mc_dropout_seed1_aurc_delta": {
+          "ci_high": 0.0012896540058259603,
+          "ci_low": 0.00017106979685896763,
+          "value": 0.0007473927294398552
+        },
+        "mc_dropout_seed1_ece_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.005785116658988515
+        },
+        "mc_dropout_seed1_nll_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.00615256191424951
+        },
+        "mc_dropout_seed2_aurc_delta": {
+          "ci_high": 0.0008659661658315047,
+          "ci_low": 1.9039600128223034e-05,
+          "value": 0.0004433024766541255
+        },
+        "mc_dropout_seed2_ece_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.005046938845098506
+        },
+        "mc_dropout_seed2_nll_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.004202726183529404
+        },
+        "mc_dropout_seed3_aurc_delta": {
+          "ci_high": 0.0016479302356322606,
+          "ci_low": 0.0006571246311782419,
+          "value": 0.001152635777323989
+        },
+        "mc_dropout_seed3_ece_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.006527066473355953
+        },
+        "mc_dropout_seed3_nll_change": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": -0.007243548644478778
+        }
+      }
+    },
+    "05": {
+      "cuts": [],
+      "decision": "supported",
+      "figures": [
+        "figures/05-aurc-vs-ms.png"
+      ],
+      "headline": "05-inference-cost/test/headline.json",
+      "hypothesis": "H05",
+      "metrics": {
+        "ensemble_m3_infer_b16_ratio": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 3.2512869851288846
+        },
+        "ensemble_m3_infer_b1_ratio": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 3.107930028434536
+        },
+        "ensemble_m3_train_ratio": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 3.547394721301049
+        },
+        "ensemble_m5_infer_b16_ratio": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 5.361264759344432
+        },
+        "ensemble_m5_infer_b1_ratio": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 5.21986065412337
+        },
+        "ensemble_m5_train_ratio": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 5.550056784627265
+        },
+        "mc_dropout_infer_b16_ratio": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 5.1157381615349955
+        },
+        "mc_dropout_infer_b1_ratio": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 4.430612785192073
+        },
+        "mc_dropout_train_ratio": {
+          "ci_high": null,
+          "ci_low": null,
+          "value": 0.8683868623086357
+        }
+      }
+    },
+    "06": {
+      "cuts": [
+        "severities [1, 2, 3, 4, 5]",
+        "MC dropout seed 1 only"
+      ],
+      "decision": "H06 refuted: the gap at severity 5 is larger than the clean gap for 1 of 4 types (illumination_gradient).",
+      "figures": [
+        "figures/06-aurc-vs-severity.png"
+      ],
+      "headline": "06-corruption-robustness/test/headline.json",
+      "hypothesis": "H06",
+      "metrics": {
+        "gap_change_contrast_s1": {
+          "ci_high": 0.04771201972425118,
+          "ci_low": -0.007860324623708418,
+          "value": 0.017699869569221482
+        },
+        "gap_change_contrast_s2": {
+          "ci_high": 0.045822255059842436,
+          "ci_low": -0.018487691376233507,
+          "value": 0.012491088816769233
+        },
+        "gap_change_contrast_s3": {
+          "ci_high": 0.017748337322305855,
+          "ci_low": -0.06312050636424067,
+          "value": -0.021203792086921552
+        },
+        "gap_change_contrast_s4": {
+          "ci_high": -0.042121751768708644,
+          "ci_low": -0.10165684645010013,
+          "value": -0.07203292467152847
+        },
+        "gap_change_contrast_s5": {
+          "ci_high": -0.023121742459728135,
+          "ci_low": -0.0427695188291444,
+          "value": -0.0322962405310008
+        },
+        "gap_change_gaussian_blur_s1": {
+          "ci_high": 0.003639599991895035,
+          "ci_low": -0.0005105423692650416,
+          "value": 0.0015609165183176552
+        },
+        "gap_change_gaussian_blur_s2": {
+          "ci_high": 0.00568788046791531,
+          "ci_low": 4.954350316702733e-05,
+          "value": 0.002859016735560757
+        },
+        "gap_change_gaussian_blur_s3": {
+          "ci_high": 0.00839211486041039,
+          "ci_low": 0.0018478987537655547,
+          "value": 0.005072130296615157
+        },
+        "gap_change_gaussian_blur_s4": {
+          "ci_high": 0.0070140873657882595,
+          "ci_low": -0.004488524999303292,
+          "value": 0.0017714668255925797
+        },
+        "gap_change_gaussian_blur_s5": {
+          "ci_high": 0.03542429267348636,
+          "ci_low": -0.003712753471218476,
+          "value": 0.012348657795320586
+        },
+        "gap_change_gaussian_noise_s1": {
+          "ci_high": -0.04766276848814699,
+          "ci_low": -0.10735503286257649,
+          "value": -0.07825206773951686
+        },
+        "gap_change_gaussian_noise_s2": {
+          "ci_high": -0.10125899476221736,
+          "ci_low": -0.16282285757766285,
+          "value": -0.1323286052639114
+        },
+        "gap_change_gaussian_noise_s3": {
+          "ci_high": -0.24585416033263457,
+          "ci_low": -0.31528233782520726,
+          "value": -0.28173469966758613
+        },
+        "gap_change_gaussian_noise_s4": {
+          "ci_high": -0.27454787481339393,
+          "ci_low": -0.36788236612522396,
+          "value": -0.3227167901037158
+        },
+        "gap_change_gaussian_noise_s5": {
+          "ci_high": -0.04823357477315356,
+          "ci_low": -0.09621059785427462,
+          "value": -0.06966205425291386
+        },
+        "gap_change_illumination_gradient_s1": {
+          "ci_high": 0.00048358068240564724,
+          "ci_low": -0.0006217347974736724,
+          "value": -7.414421848647018e-05
+        },
+        "gap_change_illumination_gradient_s2": {
+          "ci_high": 0.0011093320606930886,
+          "ci_low": -0.0009372000686591617,
+          "value": 5.6332632101724345e-05
+        },
+        "gap_change_illumination_gradient_s3": {
+          "ci_high": 0.0022425017486229974,
+          "ci_low": -0.00032671438587516703,
+          "value": 0.0009022221763392776
+        },
+        "gap_change_illumination_gradient_s4": {
+          "ci_high": 0.020358124863564562,
+          "ci_low": -0.0011134552731502606,
+          "value": 0.0063118374980401515
+        },
+        "gap_change_illumination_gradient_s5": {
+          "ci_high": 0.024535747832707046,
+          "ci_low": 0.00018842465701878996,
+          "value": 0.008603117384848667
+        },
+        "gap_clean": {
+          "ci_high": 0.002582182689159943,
+          "ci_low": -0.002085616502433976,
+          "value": 0.00027156990527058
+        }
+      }
+    }
+  },
+  "figures": [
+    "figures/00-headlines.png"
+  ],
+  "git_sha": "da9d66dcd7d11dbde1d669bab2814798b9dcb978",
+  "results_root": ".",
+  "runner": {
+    "failed": [],
+    "skipped": [],
+    "state": "running"
+  },
+  "timings": {
+    "01-figures": 0.09,
+    "01-test": 0.35,
+    "01-val": 0.34,
+    "02-fallback": 0.03,
+    "02-figures": 0.03,
+    "02-select-passes": 1.48,
+    "02-select-rate": 1.79,
+    "02-test": 0.83,
+    "02-train-fallback": 0.06,
+    "02-train-p0.1-s1": 16.89,
+    "02-train-p0.3-s1": 19.11,
+    "02-train-p0.5-s1": 26.57,
+    "02-train-seeds": 30.98,
+    "02-val": 0.86,
+    "03-ensemble-size": 0.0,
+    "03-figures": 0.04,
+    "03-test": 0.77,
+    "03-train-s2": 25.75,
+    "03-train-s3": 22.08,
+    "03-train-s4": 16.37,
+    "03-train-s5": 21.45,
+    "03-val": 0.67,
+    "04-figures": 0.03,
+    "04-fit": 1.04,
+    "04-test": 1.98,
+    "05-figures": 0.03,
+    "05-time": 0.62,
+    "06-figures": 0.02,
+    "06-test": 14.77,
+    "06-thresholds": 0.27
+  }
+}

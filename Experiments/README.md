@@ -6,12 +6,12 @@ One experiment tests one hypothesis. Settings shared by all experiments (data, s
 
 | # | Experiment | Hypothesis | Trains | Phase | Issue |
 |---|---|---|---|---|---|
-| 01 | [Baseline confidence](01-baseline-confidence/) | A plain U-Net's entropy ranks bad masks better than chance | 1 | 3. Implement and run | [#9](https://github.com/Saifeldin-H/imgs-789-project/issues/9) |
-| 02 | [MC dropout vs baseline](02-mc-dropout-vs-baseline/) | MC dropout adds little or nothing for selective review | 5 | 1. Plan | [#10](https://github.com/Saifeldin-H/imgs-789-project/issues/10) |
-| 03 | [Ensemble vs MC dropout](03-ensemble-vs-mc-dropout/) | The ensemble beats MC dropout on Dice, NLL and AURC | 4 | 1. Plan | [#11](https://github.com/Saifeldin-H/imgs-789-project/issues/11) |
-| 04 | [Temperature scaling](04-temperature-scaling/) | Scaling improves calibration, not ranking | 0 | 1. Plan | [#12](https://github.com/Saifeldin-H/imgs-789-project/issues/12) |
-| 05 | [Inference cost](05-inference-cost/) | Cost is about T× (MC dropout) and M× (ensemble) | 0 | 1. Plan | [#13](https://github.com/Saifeldin-H/imgs-789-project/issues/13) |
-| 06 | [Corruption robustness](06-corruption-robustness/) | The ensemble's advantage grows with severity | 0 | 1. Plan | [#14](https://github.com/Saifeldin-H/imgs-789-project/issues/14) |
+| 01 | [Baseline confidence](01-baseline-confidence/) | A plain U-Net's entropy ranks bad masks better than chance | 1 | 3. Implement and run (outcome recorded) | [#9](https://github.com/Saifeldin-H/imgs-789-project/issues/9) |
+| 02 | [MC dropout vs baseline](02-mc-dropout-vs-baseline/) | MC dropout adds little or nothing for selective review | 5 | 3. Implement and run (outcome recorded) | [#10](https://github.com/Saifeldin-H/imgs-789-project/issues/10) |
+| 03 | [Ensemble vs MC dropout](03-ensemble-vs-mc-dropout/) | The ensemble beats MC dropout on Dice, NLL and AURC | 4 | 3. Implement and run (outcome recorded) | [#11](https://github.com/Saifeldin-H/imgs-789-project/issues/11) |
+| 04 | [Temperature scaling](04-temperature-scaling/) | Scaling improves calibration, not ranking | 0 | 3. Implement and run (outcome recorded) | [#12](https://github.com/Saifeldin-H/imgs-789-project/issues/12) |
+| 05 | [Inference cost](05-inference-cost/) | Cost is about T× (MC dropout) and M× (ensemble) | 0 | 3. Implement and run (outcome recorded) | [#13](https://github.com/Saifeldin-H/imgs-789-project/issues/13) |
+| 06 | [Corruption robustness](06-corruption-robustness/) | The ensemble's advantage grows with severity | 0 | 3. Implement and run (outcome recorded) | [#14](https://github.com/Saifeldin-H/imgs-789-project/issues/14) |
 
 The shared design's planning history is in [`_shared/log.md`](_shared/log.md).
 

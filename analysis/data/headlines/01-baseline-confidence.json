@@ -1,0 +1,62 @@
+{
+  "cuts": [],
+  "decision": "supported: score order beats random order (2.5th percentile of delta > 0)",
+  "hypothesis": "H01",
+  "metrics": {
+    "aurc_entropy": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.0537925903718465
+    },
+    "aurc_oracle": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.04231768163891661
+    },
+    "aurc_random": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.09992184238150732
+    },
+    "delta_aurc_random_minus_entropy": {
+      "ci_high": 0.05357886357247414,
+      "ci_low": 0.03888829257096484,
+      "value": 0.04612925200966082
+    },
+    "dice": {
+      "ci_high": 0.9088623357492781,
+      "ci_low": 0.8905015279797366,
+      "value": 0.9000781576184926
+    },
+    "failure_rate": {
+      "ci_high": 0.10968921389396709,
+      "ci_low": 0.06398537477148081,
+      "value": 0.08592321755027423
+    },
+    "gap_closed": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.8007972239330674
+    },
+    "hd95": {
+      "ci_high": 13.81201394119714,
+      "ci_low": 10.97542339614008,
+      "value": 12.327596623000407
+    },
+    "iou": {
+      "ci_high": 0.8440822725233587,
+      "ci_low": 0.82021132585231,
+      "value": 0.8325036470497127
+    },
+    "risk_at_80": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.06907093203578588
+    },
+    "risk_at_90": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.0798142535430579
+    }
+  }
+}

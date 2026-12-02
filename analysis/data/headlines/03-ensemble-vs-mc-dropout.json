@@ -1,0 +1,97 @@
+{
+  "cuts": [],
+  "decision": "refuted on AURC",
+  "hypothesis": "H03",
+  "metrics": {
+    "aurc_delta": {
+      "ci_high": 0.0021609062526555412,
+      "ci_low": -0.00308754548688489,
+      "value": -0.00047090961738477377
+    },
+    "aurc_delta_vs_mc_seed2": {
+      "ci_high": 0.0011527085608391446,
+      "ci_low": -0.003912321792424498,
+      "value": -0.001432349617550413
+    },
+    "aurc_delta_vs_mc_seed3": {
+      "ci_high": 0.0007777926677521443,
+      "ci_low": -0.004470824456327935,
+      "value": -0.0019185999260495842
+    },
+    "aurc_entropy_delta": {
+      "ci_high": -0.0016826921359949154,
+      "ci_low": -0.004904829526048324,
+      "value": -0.003253259784483313
+    },
+    "baseline_aurc": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.0537925903718465
+    },
+    "baseline_dice": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.9000781576184926
+    },
+    "dice_delta": {
+      "ci_high": 0.01038519056562783,
+      "ci_low": 0.0022512399378688624,
+      "value": 0.006139443664375244
+    },
+    "dice_delta_vs_mc_seed2": {
+      "ci_high": 0.008829864971785168,
+      "ci_low": 0.001207250646121666,
+      "value": 0.004891628561262906
+    },
+    "dice_delta_vs_mc_seed3": {
+      "ci_high": 0.01207757057435865,
+      "ci_low": 0.004276384357018115,
+      "value": 0.008022296882342905
+    },
+    "ensemble_m3_aurc": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.05188348270534144
+    },
+    "ensemble_m3_dice": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.9059619328736448
+    },
+    "ensemble_m5_aurc": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.05416677384567651
+    },
+    "ensemble_m5_dice": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.9069128180610058
+    },
+    "mc_dropout_aurc": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.05463768346306128
+    },
+    "mc_dropout_dice": {
+      "ci_high": null,
+      "ci_low": null,
+      "value": 0.9007733743966305
+    },
+    "nll_delta": {
+      "ci_high": -0.005273310685263284,
+      "ci_low": -0.025938605259977463,
+      "value": -0.014215650327651569
+    },
+    "nll_delta_vs_mc_seed2": {
+      "ci_high": -0.0013038598850004517,
+      "ci_low": -0.01164055335410797,
+      "value": -0.006339271070520833
+    },
+    "nll_delta_vs_mc_seed3": {
+      "ci_high": -0.005857329177806528,
+      "ci_low": -0.016855669757520925,
+      "value": -0.01115334317635755
+    }
+  }
+}

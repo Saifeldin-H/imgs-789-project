@@ -1,0 +1,75 @@
+{
+  "cuts": [
+    "p = 0.1, T = 5 chosen on val",
+    "no lr fallback run used (default lr)"
+  ],
+  "decision": "H02 not refuted: MC dropout did not beat the baseline on AURC and risk at 80 % and 90 %",
+  "hypothesis": "H02",
+  "metrics": {
+    "aurc_baseline": {
+      "ci_high": 0.058107349926746724,
+      "ci_low": 0.05001175167004941,
+      "value": 0.0537925903718465
+    },
+    "aurc_mc_entropy": {
+      "ci_high": 0.058951891753647546,
+      "ci_low": 0.05087306549119306,
+      "value": 0.05463768346306128
+    },
+    "aurc_mc_variance": {
+      "ci_high": 0.06871613318186813,
+      "ci_low": 0.05816824235203967,
+      "value": 0.0630884445206485
+    },
+    "delta_aurc_entropy": {
+      "ci_high": 0.0026245514787877986,
+      "ci_low": -0.0008912833425939114,
+      "value": 0.0008450930912147839
+    },
+    "delta_aurc_variance": {
+      "ci_high": 0.012584990318182237,
+      "ci_low": 0.006328038276346141,
+      "value": 0.009295854148802005
+    },
+    "delta_dice_entropy": {
+      "ci_high": 0.005599897738754371,
+      "ci_low": -0.0045654158213151354,
+      "value": 0.000695216778137886
+    },
+    "delta_dice_variance": {
+      "ci_high": 0.005599897738754371,
+      "ci_low": -0.0045654158213151354,
+      "value": 0.000695216778137886
+    },
+    "delta_nll_entropy": {
+      "ci_high": 0.0024664850590519157,
+      "ci_low": -0.01506244957304562,
+      "value": -0.006070366342748254
+    },
+    "delta_nll_variance": {
+      "ci_high": 0.0024664850590519157,
+      "ci_low": -0.01506244957304562,
+      "value": -0.006070366342748254
+    },
+    "delta_risk80_entropy": {
+      "ci_high": 0.004619399923027908,
+      "ci_low": -0.004388394378152957,
+      "value": -0.0011389471384277844
+    },
+    "delta_risk80_variance": {
+      "ci_high": 0.015726608235395883,
+      "ci_low": 0.004483070128308447,
+      "value": 0.009718750171859011
+    },
+    "delta_risk90_entropy": {
+      "ci_high": 0.0039015023787016614,
+      "ci_low": -0.00571777046009994,
+      "value": -0.0006497545270046368
+    },
+    "delta_risk90_variance": {
+      "ci_high": 0.010720773842955096,
+      "ci_low": -0.00012315358962918156,
+      "value": 0.005470015776898984
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # 01. Does a plain U-Net's own confidence pick out bad masks?
 
-**Phase:** 3. Implement and run (Plan and Design signed off by saif on 2026-12-02) · **Config:** [`configs/01-baseline-confidence.yaml`](../../configs/01-baseline-confidence.yaml) · **Results:** `results/01-baseline-confidence/` · **Log:** [log.md](log.md)
+**Phase:** 3. Implement and run (outcome recorded 2026-12-02) · **Config:** [`configs/01-baseline-confidence.yaml`](../../configs/01-baseline-confidence.yaml) · **Results:** `results/01-baseline-confidence/` · **Log:** [log.md](log.md)
 
 All data, training, score and metric settings come from the [shared design](../_shared/design.md) unless stated below.
 
@@ -51,4 +51,23 @@ Also reported for context, with no hypothesis attached: how much of the gap betw
 
 ## Outcome
 
-Not started.
+**Decision: H01 supported.** The baseline's foreground-entropy order has a lower AURC than random order: ΔAURC (random − entropy) = 0.0461, 95 % CI [0.0389, 0.0536]. The lower bound is above 0.
+
+Clean test set, 547 images, seed 1, 95 % paired bootstrap (10,000 resamples). Small result files: [`analysis/data/headlines/01-baseline-confidence.json`](../../analysis/data/headlines/01-baseline-confidence.json) and [`analysis/data/01-per-image-test.csv`](../../analysis/data/01-per-image-test.csv).
+
+| Quantity | Value | 95 % CI |
+|---|---|---|
+| Dice | 0.9001 | [0.8905, 0.9089] |
+| IoU | 0.8325 | [0.8202, 0.8441] |
+| HD95 (px) | 12.33 | [10.98, 13.81] |
+| Failure rate (IoU < 0.65) | 0.0859 (47 images) | [0.0640, 0.1097] |
+| AURC entropy / random / oracle | 0.0538 / 0.0999 / 0.0423 | none |
+| Gap closed (random → oracle) | 0.801 | none |
+| Risk at 80 % coverage: entropy / random / oracle | 0.0691 / 0.0999 / 0.0595 | none |
+| Spearman ρ (score, 1 − Dice) | 0.717 | none |
+| Bad masks accepted at 80 % / 90 % coverage | 11 / 21 (of 47) | none |
+
+- **Score chosen on validation:** foreground entropy (val AURC 0.0654) beat the boundary band (0.0806), the mean (0.0830) and the 95th percentile (0.0838).
+- **Figures:** risk–coverage and boundary entropy maps are in `presentation/figures/` (`01-risk-coverage-clean-test.png`, `01-boundary-maps.png`).
+- **Literature:** the pixel-level link between deterministic entropy and error on ISIC 2018 (`czolbe2021useful`, pp. 7–8, Fig. 4) carries over to whole masks. Foreground entropy also won on validation, as in `mehrtash2020calibration` (p. 8, Fig. 3). Simple confidence works for selection (`geifman2017selective`, §1, §5). Our 8.6 % failure rate is in the range of the ISIC 2018 leaders, 7.9–9.3 % (`codella2019isic`, p. 10, Table 1), but the splits differ, so this is not a leaderboard comparison.
+- **Limits:** one training seed. Baseline AURC over seeds 1–5 has SD 0.00039. Random and oracle AURC have no interval.
