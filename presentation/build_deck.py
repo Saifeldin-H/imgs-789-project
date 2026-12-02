@@ -5,15 +5,18 @@ Usage:
         presentation/IMGS789_Final_Presentation.pptx
 
 Every font in the template (theme, masters, layouts, slides) is switched to Calibri.
-Results slides are placeholders until Experiment 01 runs; regenerate after filling them.
+Results slides use figures from presentation/figures/ and numbers from the night-1 results.
 """
 
+import io
 import re
 import sys
 import zipfile
+from pathlib import Path
 
 import numpy as np
 from lxml import etree
+from PIL import Image
 from pptx import Presentation
 from pptx.chart.data import XyChartData
 from pptx.dml.color import RGBColor
@@ -136,6 +139,26 @@ def arrow(slide, x1, y1, x2, y2, color=MUTED, width=1.5, dash=False):
     tail.set("w", "med")
     tail.set("len", "med")
     return c
+
+
+FIG = Path(__file__).resolve().parent / "figures"
+
+
+def pic(slide, name, x, y, w=None, h=None):
+    """Add a figure from presentation/figures/ at the given width or height (inches)."""
+    return slide.shapes.add_picture(str(FIG / name), Inches(x), Inches(y),
+                                    Inches(w) if w else None, Inches(h) if h else None)
+
+
+def pic_crop(slide, name, box_px, x, y, w):
+    """Add a crop (left, top, right, bottom in pixels) of a figure at width w inches."""
+    l, t, r, b = box_px
+    with Image.open(FIG / name) as im:
+        im = im.convert("RGB").crop(box_px)
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    buf.seek(0)
+    return slide.shapes.add_picture(buf, Inches(x), Inches(y), Inches(w), Inches(w * (b - t) / (r - l)))
 
 
 SECTIONS = {1: "01  PROBLEM AND SIGNIFICANCE", 2: "02  ROBUST ML METHOD",
@@ -285,12 +308,14 @@ s2.notes_slide.notes_text_frame.text = (
 
 # ---------------------------------------------------------------- 3: the task
 s = new_slide("Segmenting skin lesions", 1,
-              cite="Codella et al. 2019, pp. 2–4 (ISIC 2018 Task 1). Image challenges as stated in the project proposal.",
+              cite="Codella et al. 2019, pp. 2–4, p. 10, Table 1 (ISIC 2018 Task 1; the 0.65 Jaccard cut-off is the challenge's failure rule, not a clinical threshold).",
               notes="~1 min. Task 1 of ISIC 2018: given a dermoscopic image, output a binary lesion mask. "
                     "2,594 training images have expert masks; validation and test masks were withheld at "
                     "challenge time, so we split the 2,594 ourselves. Boundaries feed later diagnosis steps, "
                     "so a bad boundary propagates. Real images are hard: low contrast, uneven lighting, hair "
-                    "and other occlusion, and fuzzy borders.")
+                    "and other occlusion, and fuzzy borders. The 2018 winner averaged Jaccard 0.838, but 9.3% of "
+                    "its masks fell below 0.65, the challenge's failure line; the top five teams failed on 7.9 to "
+                    "9.3%. The average does not say which masks are bad: that is the gap this project targets.")
 # schematic: image -> model -> mask
 box(s, 0.5, 1.45, 1.6, 1.6, fill=RGBColor(0xE8, 0xC4, 0xA8), radius=0.04, name="Dermoscopy image")
 les = box(s, 0.85, 1.8, 0.95, 0.85, fill=RGBColor(0x6B, 0x3E, 0x2E), shape=MSO_SHAPE.OVAL)
@@ -306,11 +331,12 @@ box(s, 4.65, 1.45, 1.6, 1.6, fill=DARK, radius=0.04, name="Mask")
 box(s, 5.0, 1.8, 0.95, 0.85, fill=WHITE, shape=MSO_SHAPE.OVAL)
 text(s, 0.5, 3.12, 1.6, 0.3, ["Dermoscopic image"], size=12, color=MUTED, align=PP_ALIGN.CENTER, margin=0)
 text(s, 4.65, 3.12, 1.6, 0.3, ["Lesion mask"], size=12, color=MUTED, align=PP_ALIGN.CENTER, margin=0)
-boxtext(s, 0.5, 3.6, 5.75, 1.45, [
+boxtext(s, 0.5, 3.5, 5.75, 1.6, [
     {"runs": [("ISIC 2018 Task 1  ", {"bold": True, "color": ORANGE}),
               ("lesion boundary segmentation", {"bold": True})]},
     {"runs": "2,594 training images with expert masks", "bullet": True},
     {"runs": "Validation and test masks withheld, so we split the 2,594 ourselves", "bullet": True},
+    {"runs": "The 2018 winner: mean Jaccard 0.838, yet 9.3% of its masks failed (Jaccard < 0.65)", "bullet": True},
 ], size=14)
 text(s, 6.6, 1.3, 3.0, 0.35, ["What makes it hard"], size=16, bold=True, margin=0)
 for i, (head, body) in enumerate([("Low contrast", "Lesion close to skin tone"),
@@ -320,28 +346,6 @@ for i, (head, body) in enumerate([("Low contrast", "Lesion close to skin tone"),
     y = 1.75 + i * 0.83
     boxtext(s, 6.6, y, 3.0, 0.7, [{"runs": head, "bold": True, "space_after": 0},
                                   {"runs": body, "color": MUTED, "size": 13}], size=14, pad=0.1)
-
-# ---------------------------------------------------------------- 4: big stat
-s = new_slide("A good average hides bad masks", 1,
-              cite="Codella et al. 2019, p. 10, Table 1. The 0.65 Jaccard cut-off is the challenge's failure rule, not a clinical threshold.",
-              notes="~1 min. The 2018 winner averaged Jaccard 0.838, which sounds strong. But 9.3% of its test "
-                    "masks fell below 0.65, the challenge's own failure line. The top five teams all failed on "
-                    "7.9 to 9.3% of images. The average does not tell you which masks are the bad ones. That is "
-                    "the gap this project targets: a per-image signal that flags masks for human review, "
-                    "computed without the reference mask.")
-boxtext(s, 0.5, 1.4, 4.2, 2.3, [
-    {"runs": "0.838", "size": 66, "bold": True, "color": DARK, "align": PP_ALIGN.CENTER, "space_after": 0},
-    {"runs": "mean Jaccard of the ISIC 2018 winner", "size": 16, "color": MUTED, "align": PP_ALIGN.CENTER}],
-    anchor=MSO_ANCHOR.MIDDLE)
-boxtext(s, 5.3, 1.4, 4.2, 2.3, [
-    {"runs": "9.3%", "size": 66, "bold": True, "color": ORANGE, "align": PP_ALIGN.CENTER, "space_after": 0},
-    {"runs": "of its masks still failed (Jaccard < 0.65)", "size": 16, "color": MUTED, "align": PP_ALIGN.CENTER}],
-    anchor=MSO_ANCHOR.MIDDLE)
-boxtext(s, 0.5, 3.95, 9.0, 1.05, [
-    {"runs": [("So what? ", {"bold": True, "color": ORANGE}),
-              ("The top five teams all failed on 7.9–9.3% of images. A deployed model needs a per-image "
-               "signal that says “don’t trust this mask” before anyone sees the reference.", {})]}],
-    fill=TINT, size=16, anchor=MSO_ANCHOR.MIDDLE)
 
 # ---------------------------------------------------------------- 5: gap + RQ
 s = new_slide("Why uncertainty is not solved yet", 1,
@@ -373,7 +377,7 @@ boxtext(s, 0.5, 3.55, 9.0, 1.5, [
 
 # ---------------------------------------------------------------- 6: pipeline
 s = new_slide("Method at a glance", 2,
-              cite="Pipeline from the Experiment 01 design (D1–D10). Final method is chosen after the experiment.",
+              cite="Pipeline from the shared design (Experiments/_shared/design.md, S1–S7), run as six experiments.",
               notes="~1 min. The whole method on one slide. Split once. Train three kinds of model on identical "
                     "settings. Fit one temperature per method on clean validation data. Turn the probabilities "
                     "into pixel uncertainty, then into one score per image. Accept the lowest-uncertainty images "
@@ -451,18 +455,18 @@ boxtext(s, 5.4, 1.15, 4.2, 3.85, [
 
 # ---------------------------------------------------------------- 8: three methods
 s = new_slide("Three ways to get uncertainty", 2,
-              cite="Gal & Ghahramani 2016, p. 4, Eq. 6 · Lakshminarayanan et al. 2017, pp. 4–5, 8 · Czolbe et al. 2021, p. 7 · dropout rates 0.3–0.5 and T = 16–50 used in prior work.",
+              cite="Gal & Ghahramani 2016, p. 4, Eq. 6 · Lakshminarayanan et al. 2017, pp. 4–5, 8 · Czolbe et al. 2021, p. 7 · prior work used p = 0.3–0.5 and T = 16–50; here p and T were chosen on validation.",
               notes="~1.5 min. All three end in an averaged foreground probability p-bar, and its entropy is the "
                     "shared uncertainty score. Deterministic: one pass, its own softmax, here sigmoid, confidence. "
                     "MC dropout keeps dropout on at test time and averages T passes; Gal and Ghahramani show this "
-                    "approximates Bayesian model averaging. We tune the rate over 0.1, 0.3, 0.5 and fix T on "
-                    "validation, expected around 20. Deep ensemble: five independently seeded networks, averaged. "
+                    "approximates Bayesian model averaging. We tuned the rate over 0.1, 0.3, 0.5 and T on "
+                    "validation by NLL: p = 0.1 and T = 5. Deep ensemble: five independently seeded networks, averaged. "
                     "Strongest in prior work but five times the training. Caveat: with a shared pretrained "
                     "encoder the members may be less diverse than in the original paper.")
 cols = [("Deterministic U-Net", "Baseline", "p = σ(f(x))",
          ["Pixel entropy of its own output", "1 model · 1 pass"]),
         ("MC dropout", "Main candidate", "p̄ = 1/T · Σₜ σ(f(x; ωₜ))",
-         ["Dropout on at test time, T passes", "p ∈ {0.1, 0.3, 0.5}, T ≈ 20 (val)", "1 model · T passes"]),
+         ["Dropout on at test time, T passes", "p = 0.1, T = 5 (chosen on val)", "1 model · T passes"]),
         ("Deep ensemble", "Strong reference", "p̄ = 1/M · Σₘ σ(fₘ(x))",
          ["M = 5 seeds (M = 3 also reported)", "No dropout in members", "M models · M passes"])]
 for i, (h, tag, eq, pts) in enumerate(cols):
@@ -476,41 +480,8 @@ for i, (h, tag, eq, pts) in enumerate(cols):
     text(s, x + 0.15, 2.8, 2.6, 1.45, [{"runs": p_, "bullet": True} for p_ in pts], size=13, margin=0)
 boxtext(s, 0.5, 4.45, 9.0, 0.62, [{"runs": [
     ("Shared score: ", {"bold": True, "color": ORANGE}),
-    ("entropy H(p̄) = −p̄ log p̄ − (1 − p̄) log(1 − p̄); stochastic methods also report variance across passes or members.", {})]}],
+    ("entropy H(p̄) = −p̄ log p̄ − (1 − p̄) log(1 − p̄), pooled to one number per image (foreground entropy won on validation); variance across passes or members is reported separately.", {})]}],
     fill=WHITE, size=14, anchor=MSO_ANCHOR.MIDDLE)
-
-# ---------------------------------------------------------------- 9: calibration + scores
-s = new_slide("Calibrate, then score each image", 2,
-              cite="Guo et al. 2017, §4.2 (temperature scaling) · Czolbe et al. 2021, p. 7 (entropy ≠ variance) · Mehrtash et al. 2020, p. 8 (foreground entropy vs Dice).",
-              notes="~1 min. Left: temperature scaling divides the logit by one scalar tau, fit by NLL on clean "
-                    "validation. Because it never moves a probability across 0.5, the mask and Dice do not "
-                    "change; only the confidence values do. Middle: entropy and variance are different things. "
-                    "If every pass says 0.5, entropy is maximal and variance is zero. If passes disagree 0 and 1, "
-                    "the mean is still 0.5 but variance is high. We keep them separate. Right: a whole image "
-                    "needs one number. We test four pooling rules and pick one per method on validation.")
-boxtext(s, 0.5, 1.3, 2.9, 2.95, [
-    {"runs": "Temperature scaling", "bold": True, "size": 16, "color": ORANGE},
-    {"runs": "p_cal = σ( logit(p̄) / τ )", "size": 15, "bold": True, "space_after": 8},
-    {"runs": "One τ per method, fit by pixel NLL on clean validation", "bullet": True},
-    {"runs": "Threshold 0.5 unchanged, so masks and Dice stay the same", "bullet": True},
-    {"runs": "Changes confidence values, not predictions", "bullet": True}], size=14)
-boxtext(s, 3.55, 1.3, 2.9, 2.95, [
-    {"runs": "Entropy ≠ variance", "bold": True, "size": 16, "color": ORANGE},
-    {"runs": "All passes say 0.5", "bold": True, "space_after": 0},
-    {"runs": "entropy high · variance 0", "color": MUTED, "space_after": 10},
-    {"runs": "Passes split 0 and 1", "bold": True, "space_after": 0},
-    {"runs": "entropy high · variance high", "color": MUTED, "space_after": 10},
-    {"runs": "Reported as separate scores", "bullet": True}], size=14)
-boxtext(s, 6.6, 1.3, 2.9, 2.95, [
-    {"runs": "Pixel map → image score", "bold": True, "size": 16, "color": ORANGE},
-    {"runs": "Mean over the whole image", "bullet": True},
-    {"runs": "Mean over predicted lesion", "bullet": True},
-    {"runs": "Mean over a ±5 px boundary band", "bullet": True},
-    {"runs": "95th-percentile pixel", "bullet": True},
-    {"runs": "Best rule picked per method on validation, then frozen", "space_after": 0, "color": MUTED}], size=14)
-boxtext(s, 0.5, 4.45, 9.0, 0.6, [{"runs": [("Output: ", {"bold": True, "color": ORANGE}),
-    ("one calibrated uncertainty score per image, computed without the reference mask.", {})]}],
-    fill=TINT, size=14, anchor=MSO_ANCHOR.MIDDLE)
 
 # ---------------------------------------------------------------- 10: risk–coverage
 s = new_slide("How we judge it: risk–coverage", 2,
@@ -610,168 +581,230 @@ for i, (big, small) in enumerate([("21", "test conditions (clean + 4 × 5)"), ("
                                    {"runs": small, "size": 14, "color": MUTED}], fill=TINT if i == 2 else WHITE,
             anchor=MSO_ANCHOR.MIDDLE)
 
-# ---------------------------------------------------------------- 12: implementation
-s = new_slide("Implementation plan", 3,
-              cite="Experiment 01 design, D1–D10 (configs/01-mc-dropout-vs-ensemble.yaml). Run time is an estimate until the first baseline run.",
-              notes="~1 min. Status: the plan is signed off and the design is under review; no runs yet. "
-                    "Ten training runs in total: five seeds for the deterministic models, which double as the "
-                    "ensemble members, a three-run dropout sweep, and two extra dropout seeds. Everything runs on "
-                    "an M5 Pro with 24 GB using PyTorch's MPS backend. My estimate is about an hour per run. "
-                    "Validation data is used to choose the dropout rate, T, the temperatures and the image score; "
-                    "all are frozen before the test set is touched.")
-pending_tag(s, "PLANNED  ·  design under review, no runs yet")
-for i, (big, small) in enumerate([("1,500 / 547 / 547", "train / val / test, split once (seed 42)"),
-                                  ("10", "training runs (5 seeds + 3 sweep + 2 seeds)"),
-                                  ("≈ 10 h", "on an M5 Pro, 24 GB, PyTorch MPS (estimate)")]):
-    x = 0.5 + i * 3.05
-    boxtext(s, x, 1.3, 2.9, 1.35, [{"runs": big, "size": 26 if i == 0 else 34, "bold": True, "space_after": 0},
-                                   {"runs": small, "size": 13, "color": MUTED}], anchor=MSO_ANCHOR.MIDDLE)
-steps = ["Download and split data", "Train baseline, time it", "Dropout sweep; pick p and T",
-         "Train remaining seeds", "Fit τ, pick image score; freeze", "Test on 21 conditions"]
-sw = 9.0 / 6
-for i, st in enumerate(steps):
-    x = 0.5 + i * sw
-    circ = box(s, x + sw / 2 - 0.22, 3.0, 0.44, 0.44, fill=DARK if i < 5 else ORANGE, shape=MSO_SHAPE.OVAL)
-    tf = circ.text_frame
-    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    p = tf.paragraphs[0]
-    p.alignment = PP_ALIGN.CENTER
-    r = p.add_run()
-    r.text = str(i + 1)
-    _font(r, 14, WHITE, bold=True)
-    if i < 5:
-        arrow(s, x + sw / 2 + 0.25, 3.22, x + sw * 1.5 - 0.25, 3.22, color=MUTED, width=1.25)
-    text(s, x + 0.05, 3.55, sw - 0.1, 0.75, [st], size=13, align=PP_ALIGN.CENTER, margin=0)
-text(s, 0.5, 4.45, 9.0, 0.6, [[("Validation only ", {"bold": True, "color": ORANGE}),
-                               ("chooses p, T, τ and the image score. The test set is opened once, at step 6.", {})]],
-     size=14, margin=0, anchor=MSO_ANCHOR.MIDDLE)
+# ---------------------------------------------------------------- 10b: six experiments
+s = new_slide("Six experiments, one hypothesis each", 3,
+              cite="Hypotheses from the README of each experiment under Experiments/, written before any run. Shared settings: Experiments/_shared/design.md (S1–S7).",
+              notes="~1 min. The work is split into six experiments, one hypothesis each, fixed before the run. "
+                    "01 asks whether the plain U-Net's entropy beats random order. 02 asks whether MC dropout adds "
+                    "anything. 03 compares the ensemble with MC dropout. 04 asks what temperature scaling changes. "
+                    "05 measures cost. 06 stresses all three under corruption. Data: ISIC 2018, 1,500, 547 and 547 "
+                    "images at 256 by 256. One overnight run on an Apple M5 Pro: 33 stages, none failed.")
+table(s, 0.5, 1.25, 9.0, 3.1, [
+    ["#", "Experiment", "Hypothesis (written before the run)"],
+    ["01", "Baseline confidence", "Baseline entropy ranks bad masks better than random order"],
+    ["02", "MC dropout vs baseline", "MC dropout's AURC is not lower than the baseline's"],
+    ["03", "Ensemble vs MC dropout", "A 5-member ensemble beats MC dropout on Dice, NLL and AURC"],
+    ["04", "Temperature scaling", "Scaling lowers NLL and ECE; the AURC change stays inside its interval"],
+    ["05", "Inference cost", "MC dropout costs about T×, the ensemble about M×"],
+    ["06", "Corruption robustness", "The ensemble's AURC advantage over the baseline grows with severity"],
+], col_w=[0.5, 2.7, 5.8], size=13)
+boxtext(s, 0.5, 4.5, 9.0, 0.6, [{"runs": [("One night run: ", {"bold": True, "color": ORANGE}),
+    ("33 stages, 0 failed, on an Apple M5 Pro (PyTorch MPS, fp32). The test set was opened once per experiment.", {})]}],
+    fill=TINT, size=13, anchor=MSO_ANCHOR.MIDDLE)
 
-# ---------------------------------------------------------------- 13: hypotheses
-s = new_slide("What we expect, and what would refute it", 3,
-              cite="H1: Mehrtash 2020, p. 7; Lakshminarayanan 2017, p. 8; Singh 2022, p. 14 · H2: Guo 2017, §4.2 · H3: Czolbe 2021, pp. 7–8; Geifman 2017, §5 · H4: Lakshminarayanan 2017, pp. 8–9 · H5: Kutlu 2026, p. 18.",
-              notes="~1.5 min. Written before any run so the results can't be bent to fit. H1: on clean data the "
-                    "ensemble is best on Dice and NLL, but the gaps are small. H2: temperature scaling fixes "
-                    "calibration but barely changes which images get deferred. H3: everyone beats random, but MC "
-                    "dropout gains little over plain entropy, which is what Czolbe's skin results suggest. H4: "
-                    "under corruption the ensemble's advantage grows. H5: cost scales with T and M. A result where "
-                    "the ensemble wins and MC dropout gains little is still a finding: it prices reliability.")
-table(s, 0.5, 1.25, 9.0, 3.4, [
-    ["", "Hypothesis", "Refuted if"],
-    ["H1", "Clean accuracy: ensemble ≥ MC dropout ≥ deterministic, small gaps (~0.01 Dice)",
-     "MC dropout or deterministic beats the ensemble beyond bootstrap intervals"],
-    ["H2", "Temperature scaling lowers NLL and ECE but barely moves risk–coverage",
-     "Calibration changes risk–coverage area beyond intervals"],
-    ["H3", "All scores beat random; MC dropout gains little over plain entropy",
-     "MC dropout clearly wins at 80% and 90% coverage"],
-    ["H4", "Under corruption, risk rises and the ensemble's lead grows with severity",
-     "The gap is flat or shrinks with severity"],
-    ["H5", "MC dropout costs ≈ T× inference; ensemble ≈ M× training and inference",
-     "Measured ratios differ from T and M by more than 2×"],
-], col_w=[0.55, 4.45, 4.0], size=13)
+# ---------------------------------------------------------------- 11: decision table
+s = new_slide("Six hypotheses, six decisions", 3,
+              cite="Decisions from summary/summary.json of the night-1 run (committed as analysis/data/night1-summary.json). 95% paired-bootstrap intervals, 547 test images.",
+              notes="~1 min. Night-1 run: 33 stages, none failed. Six experiments, one pre-registered hypothesis "
+                    "each, all written before any run. Two are supported (01 baseline entropy beats random, 05 cost "
+                    "scales as expected). 02 is 'not refuted': the hypothesis was that MC dropout adds nothing, and "
+                    "that holds. 03, 04 and 06 are refuted. A refuted hypothesis is still a finding. The next slides "
+                    "give the key number and interval for each.")
+pic(s, "00-headlines.png", 0.5, 1.2, w=9.0)
 
-# ---------------------------------------------------------------- 14: results placeholder (clean)
-s = new_slide("Results: accuracy and calibration", 3,
-              cite="Test set, clean images, mean ± 95% paired-bootstrap interval. Fill from results/01-mc-dropout-vs-ensemble/.",
-              notes="PLACEHOLDER. ~1.5 min once filled. Walk through the table: accuracy first (Dice, IoU, HD95, "
-                    "failure rate), then calibration before and after temperature scaling. Link back to H1 and H2.")
-pending_tag(s)
-D = "—"
-table(s, 0.5, 1.3, 9.0, 2.55, [
-    ["Method", "Dice ↑", "IoU ↑", "HD95 px ↓", "Fail % ↓", "NLL raw → cal", "ECE raw → cal"],
-    ["Deterministic", D, D, D, D, D, D],
-    ["MC dropout (T = ?)", D, D, D, D, D, D],
-    ["Ensemble M = 3", D, D, D, D, D, D],
-    ["Ensemble M = 5", D, D, D, D, D, D],
-], col_w=[2.1, 1.0, 1.0, 1.15, 1.05, 1.35, 1.35], size=13)
-boxtext(s, 0.5, 4.05, 4.4, 1.0, [{"runs": [("H1 verdict: ", {"bold": True}), ("[supported / refuted]", {"color": MUTED})]},
-                                 {"runs": "[one-line takeaway]", "color": MUTED}],
-        fill=None, line=ORANGE, dash=True, size=14)
-boxtext(s, 5.1, 4.05, 4.4, 1.0, [{"runs": [("H2 verdict: ", {"bold": True}), ("[supported / refuted]", {"color": MUTED})]},
-                                 {"runs": "[one-line takeaway]", "color": MUTED}],
-        fill=None, line=ORANGE, dash=True, size=14)
+# ---------------------------------------------------------------- 12: experiment 01
+s = new_slide("01  The plain U-Net already ranks bad masks", 3,
+              cite="Czolbe et al. 2021, pp. 7–8 · Geifman & El-Yaniv 2017, §5 · Mehrtash et al. 2020, p. 8. Clean test, 547 images, seed 1; foreground-entropy score chosen on validation.",
+              notes="~1.5 min. Hypothesis H01: the baseline's entropy orders images better than random. Supported: "
+                    "AURC of random order minus entropy order is 0.0461, interval 0.0389 to 0.0536, so it excludes "
+                    "zero. The entropy order closes 80% of the gap between random and the oracle. Reviewing the 20% "
+                    "most uncertain images cuts accepted bad masks (IoU below 0.65) from 47 to 11. Right top: entropy "
+                    "maps for a best, median and worst case. The entropy sits on the lesion edge for the good masks. "
+                    "For the worst mask the prediction is empty, so no cyan contour and entropy is low and patchy.")
+pic(s, "01-risk-coverage-clean-test.png", 0.4, 1.2, w=4.4)
+for i, (a, b) in enumerate([(20, 625), (640, 1245), (1255, 1860)]):
+    pic_crop(s, "01-boundary-maps.png", (0, a, 640, b), 5.0 + i * 1.55, 1.25, w=1.5)
+text(s, 5.0, 2.72, 4.6, 0.25, ["Entropy maps: best, median, worst mask. Cyan = prediction, green = reference."],
+     size=9, color=MUTED, margin=0)
+boxtext(s, 5.0, 3.0, 4.6, 2.1, [
+    {"runs": [("SUPPORTED  ", {"bold": True, "color": ORANGE}), ("H01", {"bold": True})], "size": 15},
+    {"runs": [("ΔAURC (random − entropy) = 0.0461  [0.0389, 0.0536]", {"bold": True})], "bullet": True},
+    {"runs": "Gap to oracle closed: 0.80", "bullet": True},
+    {"runs": "Bad masks accepted at 80% coverage: 11 of 47 (risk 0.0691 vs 0.0999 random)", "bullet": True},
+    {"runs": "Dice 0.9001 [0.8905, 0.9089]; failure rate 8.6%", "bullet": True},
+], size=12, space_after=3)
+boxtext(s, 0.4, 4.5, 4.4, 0.62, [{"runs": "Curves: retained risk vs coverage, with random and oracle order as references. Lower is better.",
+                                  "size": 11, "color": MUTED}], fill=None, size=11, pad=0.05)
 
-# ---------------------------------------------------------------- 15: results placeholder (risk–coverage)
-s = new_slide("Results: selective review and robustness", 3,
-              cite="Figures from analysis/figures/. Curves include random and oracle references; intervals by paired bootstrap over test images.",
-              notes="PLACEHOLDER. ~2 min once filled. Left: clean risk-coverage curves for the three methods with "
-                    "random and oracle lines. Right: area under the curve against corruption severity, one panel "
-                    "per corruption. State H3 and H4 verdicts and the fixed-threshold coverage drift.")
-pending_tag(s)
-for i, (h, f) in enumerate([("Risk–coverage, clean test", "analysis/figures/rc_clean.png"),
-                            ("AURC vs severity, 4 corruptions", "analysis/figures/aurc_severity.png")]):
-    x = 0.5 + i * 4.6
-    boxtext(s, x, 1.3, 4.4, 2.75, [{"runs": h, "bold": True, "size": 15, "align": PP_ALIGN.CENTER},
-                                   {"runs": "Figure goes here", "color": MUTED, "align": PP_ALIGN.CENTER},
-                                   {"runs": f, "color": MUTED, "size": 12, "align": PP_ALIGN.CENTER}],
-            fill=WHITE, line=ORANGE, dash=True, anchor=MSO_ANCHOR.MIDDLE)
-boxtext(s, 0.5, 4.25, 9.0, 0.8, [{"runs": [("Key finding: ", {"bold": True, "color": ORANGE}),
-                                           ("[which score keeps the least error at 80–90% coverage, and how that changes with severity]",
-                                            {"color": MUTED})]}],
-        fill=WHITE, size=14, anchor=MSO_ANCHOR.MIDDLE)
+# ---------------------------------------------------------------- 13: experiments 02 and 03
+s = new_slide("02 and 03  MC dropout and ensemble", 3,
+              cite="Czolbe et al. 2021, pp. 7–8 · Geifman & El-Yaniv 2017, §1, §5 · Mehrtash et al. 2020, p. 7 · Lakshminarayanan et al. 2017, p. 8. Clean test, seed 1 for baseline and MC dropout; p = 0.1, T = 5.",
+              notes="~1.5 min. 02: the hypothesis is that MC dropout adds little or nothing. It holds. MC entropy AURC "
+                    "minus baseline is +0.00085, interval spans zero. MC variance is clearly worse, +0.0093. 03: the "
+                    "ensemble beats MC dropout on Dice, +0.006, and NLL, -0.014, both with intervals that exclude "
+                    "zero. On AURC the pre-registered comparison uses the score chosen on validation for each method: "
+                    "ensemble variance against MC entropy. That gives -0.00047 with an interval spanning zero, so H03 "
+                    "is refuted. The dashed box is a post-hoc sensitivity analysis: with entropy on both sides the "
+                    "ensemble does win, -0.00325. It was not the pre-registered decision and does not change it.")
+pic(s, "03-risk-coverage.png", 0.4, 1.2, w=4.0)
+boxtext(s, 0.4, 4.15, 4.0, 0.98, [
+    {"runs": [("Post-hoc sensitivity (not the decision)  ", {"bold": True, "color": ORANGE}),
+              ("entropy vs entropy: ΔAURC (ensemble − MC) = −0.00325 [−0.00490, −0.00168]", {})]}],
+    fill=None, line=ORANGE, dash=True, size=12, anchor=MSO_ANCHOR.MIDDLE, pad=0.08)
+boxtext(s, 4.6, 1.2, 5.0, 1.75, [
+    {"runs": [("02  NOT REFUTED  ", {"bold": True, "color": ORANGE}), ("MC dropout adds no gain", {"bold": True})], "size": 14},
+    {"runs": "ΔAURC entropy (MC − baseline) = +0.00085 [−0.00089, +0.00262]", "bullet": True},
+    {"runs": "ΔAURC variance = +0.00930 [+0.00633, +0.01258]: worse", "bullet": True},
+    {"runs": "Dice +0.00070 [−0.00457, +0.00560]", "bullet": True},
+], size=12, space_after=3)
+boxtext(s, 4.6, 3.05, 5.0, 2.07, [
+    {"runs": [("03  REFUTED on AURC  ", {"bold": True, "color": ORANGE}), ("ensemble M = 5 vs MC dropout", {"bold": True})], "size": 14},
+    {"runs": "Dice +0.00614 [+0.00225, +0.01039]; NLL −0.01422 [−0.02594, −0.00527]: ensemble better", "bullet": True},
+    {"runs": [("Pre-registered AURC (val-chosen scores: ensemble variance vs MC entropy) = −0.00047 [−0.00309, +0.00216]", {"bold": True})], "bullet": True},
+    {"runs": "The interval includes 0, so no clear ranking gain", "bullet": True},
+], size=12, space_after=3)
 
-# ---------------------------------------------------------------- 16: results placeholder (cost)
-s = new_slide("Results: what reliability costs", 3,
-              cite="Same hardware and batch size for every method: median ms per image at batch 16 after 10 warm-up batches.",
-              notes="PLACEHOLDER. ~1 min once filled. The price of each method in training time, inference time, "
-                    "memory and storage, next to the risk it saves. Close the results with the H5 verdict.")
-pending_tag(s)
-table(s, 0.5, 1.3, 9.0, 2.2, [
-    ["Method", "Training time", "Inference ms / image", "Peak memory", "Storage", "Expected (H5)"],
-    ["Deterministic", D, D, D, D, "1×"],
-    ["MC dropout", D, D, D, D, "≈ T× inference"],
-    ["Ensemble M = 5", D, D, D, D, "≈ 5× train + infer"],
-], col_w=[1.8, 1.35, 1.75, 1.3, 1.1, 1.7], size=13)
-boxtext(s, 0.5, 3.75, 9.0, 1.0, [{"runs": [("Trade-off: ", {"bold": True, "color": ORANGE}),
-                                           ("[risk at 90% coverage saved per extra ms of inference, per method]", {"color": MUTED})]},
-                                 {"runs": [("H5 verdict: ", {"bold": True}), ("[supported / refuted]", {"color": MUTED})]}],
-        fill=None, line=ORANGE, dash=True, size=14)
+# ---------------------------------------------------------------- 14: experiment 04
+s = new_slide("04  Calibration improves, ranking does not", 3,
+              cite="Guo et al. 2017, §4.2, §5 · Mehrtash et al. 2020, p. 6. Clean test; τ fit on clean validation NLL. Ensemble: score is variance of unscaled probabilities.",
+              notes="~45 s. One temperature per model, fit on validation. Every tau is above 1, so all models were "
+                    "over-confident. Left: reliability diagrams before and after scaling; the curves move toward the "
+                    "diagonal. NLL and ECE fall for all nine models. But AURC gets slightly worse, by 0.00065 for the "
+                    "baseline and 0.00075 for MC dropout, both with intervals that exclude zero, so H04 is refuted. "
+                    "The ensemble ranking arm is not tested: its chosen score is variance, computed from unscaled "
+                    "probabilities, so its AURC change is zero by construction. The decision rests on the baseline "
+                    "and MC dropout.")
+pic(s, "04-reliability.png", 0.5, 1.2, h=3.9)
+table(s, 3.6, 1.25, 6.0, 1.6, [
+    ["Model", "τ", "NLL before → after", "ECE before → after", "ΔAURC [95% CI]"],
+    ["Baseline s1", "1.372", "0.1114 → 0.1024", "0.0194 → 0.0113", "+0.00065 [+0.00002, +0.00128]"],
+    ["MC dropout s1", "1.326", "0.1053 → 0.0992", "0.0173 → 0.0115", "+0.00075 [+0.00017, +0.00129]"],
+    ["Ensemble M = 5", "1.321", "0.0911 → 0.0870", "0.0129 → 0.0071", "0 by construction"],
+], col_w=[1.2, 0.55, 1.2, 1.2, 1.85], size=10)
+boxtext(s, 3.6, 3.15, 6.0, 1.95, [
+    {"runs": [("REFUTED  ", {"bold": True, "color": ORANGE}), ("H04", {"bold": True})], "size": 14},
+    {"runs": "NLL and ECE fall for all 9 models; masks are unchanged", "bullet": True},
+    {"runs": "AURC rises slightly for baseline and MC dropout, with intervals that exclude 0", "bullet": True},
+    {"runs": "Ensemble ranking arm not tested: variance uses unscaled probabilities, so ΔAURC = 0 by construction", "bullet": True},
+    {"runs": "Use scaling to report probabilities, not to choose which images to review", "bullet": True},
+], size=12, space_after=3)
 
-# ---------------------------------------------------------------- 17: conclusion
-s = new_slide("Conclusion", 4,
-              cite="Scope per the research question: a controlled evaluation of established methods, not a new method or a clinical claim.",
-              notes="~1 min. What the study contributes: a controlled, pre-registered comparison of three "
-                    "uncertainty methods for deciding which lesion masks need review, under realistic image "
-                    "degradation, with cost measured. Findings go here once the experiment runs; the final "
-                    "method is chosen from them. Limitations: synthetic corruptions are not clinical evidence; "
-                    "one reference mask per image does not capture observer disagreement; one ensemble only; "
-                    "scores are not comparable with the official leaderboard.")
-boxtext(s, 0.5, 1.3, 4.4, 2.35, [
-    {"runs": "What this study delivers", "bold": True, "size": 16, "color": ORANGE},
-    {"runs": "A fair comparison: one backbone, one loss, one split", "bullet": True},
-    {"runs": "Uncertainty judged by the decision it supports: which masks to review", "bullet": True},
-    {"runs": "Accuracy, calibration, robustness and cost reported separately", "bullet": True}], size=14, space_after=6)
-boxtext(s, 5.1, 1.3, 4.4, 2.35, [
-    {"runs": "Limitations", "bold": True, "size": 16},
-    {"runs": "Synthetic corruptions, not clinical evidence", "bullet": True},
-    {"runs": "One reference mask per image", "bullet": True},
-    {"runs": "One ensemble only", "bullet": True},
-    {"runs": "Not comparable with the challenge leaderboard", "bullet": True}], size=14, space_after=4)
-boxtext(s, 0.5, 3.85, 9.0, 1.2, [
-    {"runs": [("Findings and final method  ", {"bold": True, "color": ORANGE}),
-              ("pending Experiment 01", {"color": MUTED, "size": 12})]},
-    {"runs": "[selected final method and the one-sentence reason it was chosen]", "color": MUTED}],
-    fill=None, line=ORANGE, dash=True, size=14)
+# ---------------------------------------------------------------- 15: experiment 05
+s = new_slide("05  Cost grows with passes and members", 3,
+              cite="Lakshminarayanan et al. 2017, p. 9 · Kutlu & Çolak 2026, p. 18 (own protocol). Apple M5 Pro, PyTorch MPS, fp32; median ms per image, 10 warm-up and 30 timed batches, val images.",
+              notes="~45 s. H05: MC dropout costs about T times and the ensemble about M times. Supported. At batch 1 "
+                    "MC dropout with T = 5 is 4.43 times the baseline and the 5-member ensemble 5.22 times; training "
+                    "the ensemble takes 5.55 times as long and its checkpoint is 5 times as large. Batching the "
+                    "passes does not hide the cost: 5.12 times at batch 16. Memory: only the baseline value at batch "
+                    "1, 165 MB, is a clean per-model number. The other peak-memory values are cumulative MPS memory, "
+                    "so we do not report them.")
+table(s, 0.5, 1.25, 9.0, 1.75, [
+    ["Method", "Passes", "ms/img b1", "× b1", "ms/img b16", "× b16", "Train h", "Checkpoint MB"],
+    ["Baseline", "1", "7.96", "1", "3.05", "1", "0.31", "93.4"],
+    ["MC dropout", "5", "35.26", "4.43", "15.62", "5.12", "0.27", "93.4"],
+    ["Ensemble M = 3", "3", "24.73", "3.11", "9.93", "3.25", "1.08", "280.1"],
+    ["Ensemble M = 5", "5", "41.54", "5.22", "16.37", "5.36", "1.70", "466.9"],
+], col_w=[1.7, 0.8, 1.1, 0.8, 1.15, 0.8, 0.9, 1.75], size=12)
+pic(s, "05-aurc-vs-ms.png", 0.5, 3.15, w=4.6)
+boxtext(s, 5.3, 3.15, 4.3, 1.95, [
+    {"runs": [("SUPPORTED  ", {"bold": True, "color": ORANGE}), ("H05", {"bold": True})], "size": 14},
+    {"runs": "Every ratio is within a factor of 2 of T or M", "bullet": True},
+    {"runs": "Ensemble training 5.55×; storage 5.0×", "bullet": True},
+    {"runs": "Peak memory: baseline at batch 1 only, 165 MB; other values are cumulative MPS memory", "bullet": True},
+], size=12, space_after=3)
+
+# ---------------------------------------------------------------- 16: experiment 06
+s = new_slide("06  No method is safe under strong shift", 3,
+              cite="Hendrycks & Dietterich 2019, §4 · Lakshminarayanan et al. 2017, p. 8 · Mehrtash et al. 2020, p. 8. Noise σ 0.08–0.38, blur σ 1–6 px, contrast c 0.4–0.05, illumination a 0.1–0.5; severities 1–5; 547 test images.",
+              notes="~1.25 min. Four corruptions at five severities, applied to test images only. Training used "
+                    "geometric augmentation only, so these are a true shift. H06: the ensemble's AURC advantage "
+                    "over the baseline grows with severity. Pre-registered test at severity 5: refuted, the gap "
+                    "grows for one of four types, illumination, and only just. For noise and contrast the ensemble "
+                    "ranks significantly worse. Limitation: at severity 5 noise often gives empty masks, 297 of 547 "
+                    "for the baseline and 541 for the ensemble, and the foreground score then reads confident. "
+                    "MC dropout accepts 97.4% of images at the clean threshold while their risk is 1.000. So severity "
+                    "5 mostly measures which model collapses least. The curves for severities 1 to 5 are shown for context.")
+pic(s, "06-aurc-vs-severity.png", 0.4, 1.2, w=9.2)
+table(s, 0.5, 3.2, 5.5, 1.8, [
+    ["Severity 5", "Gap change vs clean [95% CI]", "Reading"],
+    ["Gaussian noise", "−0.070 [−0.096, −0.048]", "Ensemble worse"],
+    ["Gaussian blur", "+0.012 [−0.004, +0.035]", "CI includes 0"],
+    ["Contrast", "−0.032 [−0.043, −0.023]", "Ensemble worse"],
+    ["Illumination", "+0.0086 [+0.0002, +0.0245]", "Larger, just"],
+], col_w=[1.35, 2.5, 1.65], size=11)
+boxtext(s, 6.2, 3.2, 3.4, 1.9, [
+    {"runs": [("REFUTED  ", {"bold": True, "color": ORANGE}), ("H06 at severity 5", {"bold": True})], "size": 13},
+    {"runs": "Gap grows for 1 of 4 types", "bullet": True},
+    {"runs": "Limitation: noise at severity 5 gives empty masks (297 / 533 / 541 of 547); the foreground score then reads confident", "bullet": True},
+], size=11, space_after=2, pad=0.1)
+
+# ---------------------------------------------------------------- 17: answer to the aim
+s = new_slide("Answer to the project aim", 4,
+              cite="Aim: Research question.md. Numbers: clean test, 547 images, seed 1; one training run per method. No clinical claim.",
+              notes="~1 min. The aim had four parts. One: better identification of unreliable masks. Yes, and the "
+                    "plain U-Net's entropy already does most of it. Two: uncertainty that matches real errors. The "
+                    "baseline score and the loss have Spearman correlation 0.717. Three: the computation cost. 4.4 "
+                    "times for MC dropout, 5.2 times for the ensemble, at batch 1. Four: does selective review reduce "
+                    "accepted bad masks, and does it hold under degradation. On clean images yes; under strong noise "
+                    "and low contrast no, because the masks collapse to empty and the score reads confident.")
+items = [("Identify unreliable masks", "Yes. Reviewing the 20% most uncertain images cuts accepted bad masks from 47 to 11 with the plain U-Net. MC dropout and the ensemble give no clear ranking gain."),
+         ("Uncertainty matches real error", "Spearman ρ between the baseline score and 1 − Dice is 0.717. Temperature scaling improves probabilities but not the ranking."),
+         ("Computation cost", "At batch 1: MC dropout (T = 5) 4.4×, ensemble (M = 5) 5.2× the baseline. The ensemble buys better Dice (+0.006) and NLL (−0.014), not a clearly better review order."),
+         ("Selective review under shift", "Holds on clean images. Under strong noise and low contrast the masks go empty and every score accepts them.")]
+for i, (h, b) in enumerate(items):
+    x = 0.5 + (i % 2) * 4.6
+    y = 1.3 + (i // 2) * 1.9
+    boxtext(s, x, y, 4.4, 1.75, [{"runs": h, "bold": True, "size": 15, "color": ORANGE, "space_after": 4},
+                                 {"runs": b, "size": 13}], size=13)
+
+# ---------------------------------------------------------------- 18: conclusion
+s = new_slide("Conclusion: cost versus reliability", 4,
+              cite="Sources: Experiments 01, 03, 05, 06 (night-1 run). Clean AURC uses each method's validation-chosen score. Scope: a controlled evaluation of established methods, not a clinical claim.",
+              notes="~1.25 min. Read the table left to right: cost rises with passes and members, but the review "
+                    "order does not improve in step. The cheapest model already does most of the selection. "
+                    "Calibration is cheap and fixes probabilities but not ranking. Limitations: single training "
+                    "seeds, one ensemble, timings on Apple MPS not a CUDA GPU, geometric-only augmentation so the "
+                    "corruptions are a true shift, partial lesion grouping in the split, one reference mask per "
+                    "image, synthetic corruptions. None of this is evidence of clinical benefit.")
+table(s, 0.5, 1.25, 9.0, 1.65, [
+    ["Method", "ms/img (b1)", "× baseline", "Dice", "NLL", "Clean AURC", "Bad masks accepted at 80%"],
+    ["Baseline", "7.96", "1", "0.900", "0.111", "0.0538", "11 of 47"],
+    ["MC dropout (T = 5)", "35.26", "4.4", "0.901", "0.105", "0.0546", "7 of 47"],
+    ["Ensemble M = 5", "41.54", "5.2", "0.907", "0.091", "0.0542", "8 of 44"],
+], col_w=[1.9, 1.1, 1.1, 0.8, 0.8, 1.2, 2.1], size=12)
+boxtext(s, 0.5, 3.1, 4.5, 2.0, [
+    {"runs": "What we conclude", "bold": True, "size": 14, "color": ORANGE},
+    {"runs": "The cheapest model already does most of the selection", "bullet": True},
+    {"runs": "Extra compute buys better masks, not a clearly better review order", "bullet": True},
+    {"runs": "Calibration fixes probabilities, not ranking", "bullet": True},
+    {"runs": "No method is safe under strong unseen photometric shift", "bullet": True},
+], size=12, space_after=3)
+boxtext(s, 5.2, 3.1, 4.4, 2.0, [
+    {"runs": "Limitations", "bold": True, "size": 14},
+    {"runs": "Single training seeds; one ensemble", "bullet": True},
+    {"runs": "Timings on Apple MPS, not a CUDA GPU", "bullet": True},
+    {"runs": "Geometric-only augmentation; partial lesion grouping; one reference mask per image", "bullet": True},
+    {"runs": "Synthetic corruptions; no clinical claim", "bullet": True},
+], size=12, space_after=3)
 
 # ---------------------------------------------------------------- 18: references
 s = new_slide("References", None,
               notes="Not presented; for reference.")
 refs = [
-    "Codella, N. et al. (2019). Skin lesion analysis toward melanoma detection 2018: A challenge hosted by ISIC. arXiv:1902.03368.",
-    "Czolbe, S., Arnavaz, K., Krause, O., Feragen, A. (2021). Is segmentation uncertainty useful? IPMI, 715–726.",
-    "Gal, Y., Ghahramani, Z. (2016). Dropout as a Bayesian approximation. ICML, PMLR 48, 1050–1059.",
-    "Geifman, Y., El-Yaniv, R. (2017). Selective classification for deep neural networks. NeurIPS 30.",
-    "Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). On calibration of modern neural networks. ICML, PMLR 70.",
-    "Hendrycks, D., Dietterich, T. (2019). Benchmarking neural network robustness to common corruptions and perturbations. ICLR.",
-    "Kutlu, H., Çolak, C. (2026). UncerKAN-Mamba: Low-latency skin lesion segmentation with deterministic single-pass uncertainty. MAKE 8(6), 153.",
-    "Lakshminarayanan, B., Pritzel, A., Blundell, C. (2017). Simple and scalable predictive uncertainty estimation using deep ensembles. NeurIPS 30, 6402–6413.",
-    "Mehrtash, A. et al. (2020). Confidence calibration and predictive uncertainty estimation for deep medical image segmentation. IEEE TMI 39(12), 3868–3878.",
-    "Ronneberger, O., Fischer, P., Brox, T. (2015). U-Net: Convolutional networks for biomedical image segmentation. MICCAI, 234–241.",
-    "Singh, R. K. et al. (2022). SkiNet: Skin lesion diagnosis with uncertainty estimation and explainability. PLOS ONE 17(10), e0276836.",
+    "codella2019isic: Codella, N. et al. (2019). Skin lesion analysis toward melanoma detection 2018: A challenge hosted by ISIC. arXiv:1902.03368.",
+    "czolbe2021useful: Czolbe, S., Arnavaz, K., Krause, O., Feragen, A. (2021). Is segmentation uncertainty useful? IPMI, 715–726.",
+    "gal2016dropout: Gal, Y., Ghahramani, Z. (2016). Dropout as a Bayesian approximation. ICML, PMLR 48, 1050–1059.",
+    "geifman2017selective: Geifman, Y., El-Yaniv, R. (2017). Selective classification for deep neural networks. NeurIPS 30.",
+    "guo2017calibration: Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). On calibration of modern neural networks. ICML, PMLR 70.",
+    "hendrycks2019corruptions: Hendrycks, D., Dietterich, T. (2019). Benchmarking neural network robustness to common corruptions and perturbations. ICLR.",
+    "kutlu2026uncerkan: Kutlu, H., Çolak, C. (2026). UncerKAN-Mamba: Low-latency skin lesion segmentation with deterministic single-pass uncertainty. MAKE 8(6), 153.",
+    "lakshminarayanan2017ensembles: Lakshminarayanan, B., Pritzel, A., Blundell, C. (2017). Simple and scalable predictive uncertainty estimation using deep ensembles. NeurIPS 30, 6402–6413.",
+    "mehrtash2020calibration: Mehrtash, A. et al. (2020). Confidence calibration and predictive uncertainty estimation for deep medical image segmentation. IEEE TMI 39(12), 3868–3878.",
+    "ronneberger2015unet: Ronneberger, O., Fischer, P., Brox, T. (2015). U-Net: Convolutional networks for biomedical image segmentation. MICCAI, 234–241.",
 ]
-half = 6
+half = 5
 for i, chunk in enumerate([refs[:half], refs[half:]]):
-    text(s, 0.5 + i * 4.6, 1.0, 4.4, 4.4, chunk, size=12, space_after=6, margin=0)
+    text(s, 0.5 + i * 4.6, 1.0, 4.4, 4.4, chunk, size=10, space_after=4, margin=0)
 
 # ---------------------------------------------------------------- closing slide
 s5 = tpl[4]
