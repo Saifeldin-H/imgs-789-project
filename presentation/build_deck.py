@@ -449,7 +449,7 @@ boxtext(s, 0.5, 3.55, 9.0, 1.6, [
 
 # ---------------------------------------------------------------- 4: aim, question, gap
 s = new_slide("Aim, research question and gap", 1,
-              cite="Aim: proposal abstract. Question: Research question.md. Gap: literature review; the contribution is a controlled comparison of established methods, not a new method.",
+              cite="Aim: proposal abstract. Question: project research question. Gap: literature review; the contribution is a controlled comparison of established methods, not a new method.",
               notes="~1.5 min. The proposal states four aims: find unreliable masks, make uncertainty match real "
                     "errors, quantify the computation cost, and test whether selective review reduces accepted bad "
                     "masks, also on degraded images. The literature shows that pixel uncertainty relates to pixel "
@@ -500,7 +500,7 @@ boxtext(s, 0.4, 3.9, 9.2, 1.25, [
 
 # ---------------------------------------------------------------- 6: data, model, training
 s = new_slide("Data, model and training", 2,
-              cite="Setup: Experiments/_shared/design.md (S1–S2). Figure reproduced from Ronneberger et al. (2015), Fig. 1, p. 2. Split sizes as in Czolbe et al. (2021), p. 5.",
+              cite="Setup: shared design of all experiments. Figure reproduced from Ronneberger et al. (2015), Fig. 1, p. 2. Split sizes as in Czolbe et al. (2021), p. 5.",
               notes="~1 min. Data: ISIC 2018 Task 1, 2,594 images, split once with seed 42 into 1,500 train, 547 "
                     "validation and 547 test, grouped by lesion where an ID exists. Only 1,098 images have a lesion "
                     "ID, so the grouping is partial. All images are 256 by 256. Model: a U-Net with an ImageNet-"
@@ -593,7 +593,7 @@ boxtext(s, 5.3, 2.5, 4.3, 2.6, [
 
 # ---------------------------------------------------------------- 9: corruptions
 s = new_slide("Stress test: four corruptions, five severities", 2,
-              cite="Hendrycks & Dietterich (2019), §4 (five severities; noise, blur, contrast). The lighting ramp is a project choice. Kutlu & Çolak (2026), pp. 16–17, tested one noise level. Design S5.",
+              cite="Hendrycks & Dietterich (2019), §4 (five severities; noise, blur, contrast). The lighting ramp is a project choice. Kutlu & Çolak (2026), pp. 16–17, tested one noise level.",
               notes="~1 min. Robustness is tested with four corruptions at five severities each, applied to the "
                     "547 test images only; masks are unchanged. Noise, blur and contrast follow ImageNet-C. Dermoscopic "
                     "lighting is uneven, so we use an illumination gradient instead of a uniform brightness shift. "
@@ -622,7 +622,7 @@ for i, (big, small) in enumerate([("21", "test conditions (clean + 4 × 5)"), ("
 
 # ---------------------------------------------------------------- 10b: six experiments
 s = new_slide("Six experiments, one hypothesis each", 3,
-              cite="Hypotheses from the README of each experiment under Experiments/, written before any run. Shared settings: Experiments/_shared/design.md (S1–S7).",
+              cite="Hypotheses written before any run. Settings shared by all six experiments.",
               notes="~1 min. The work is split into six experiments, one hypothesis each, fixed before the run. "
                     "01 asks whether the plain U-Net's entropy beats random order. 02 asks whether MC dropout adds "
                     "anything. 03 compares the ensemble with MC dropout. 04 asks what temperature scaling changes. "
@@ -643,7 +643,7 @@ boxtext(s, 0.5, 4.5, 9.0, 0.6, [{"runs": [("One night run: ", {"bold": True, "co
 
 # ---------------------------------------------------------------- 11: decision table
 s = new_slide("Six hypotheses, six decisions", 3,
-              cite="Decisions from summary/summary.json of the night-1 run (committed as analysis/data/night1-summary.json). 95% paired-bootstrap intervals, 547 test images.",
+              cite="Night-1 results, 547 test images. 95% paired-bootstrap intervals.",
               notes="~1 min. Night-1 run: 33 stages, none failed. Six experiments, one pre-registered hypothesis "
                     "each, all written before any run. Two are supported (01 baseline entropy beats random, 05 cost "
                     "scales as expected). 02 is 'not refuted': the hypothesis was that MC dropout adds nothing, and "
@@ -801,7 +801,7 @@ boxtext(s, 6.2, 3.2, 3.4, 1.9, [
 
 # ---------------------------------------------------------------- 17: answer to the aim
 s = new_slide("Answer to the project aim", 4,
-              cite="Aim: Research question.md. Numbers: clean test, 547 images, seed 1; one training run per method. No clinical claim.",
+              cite="Aim: project research question. Numbers: clean test, 547 images, seed 1; one training run per method. No clinical claim.",
               notes="~1 min. The aim had four parts. One: better identification of unreliable masks. Yes, and the "
                     "plain U-Net's entropy already does most of it. Two: uncertainty that matches real errors. The "
                     "baseline score and the loss have Spearman correlation 0.717. Three: the computation cost. 4.4 "
@@ -850,7 +850,7 @@ boxtext(s, 5.2, 3.1, 4.4, 2.0, [
 
 # ---------------------------------------------------------------- future work
 s = new_slide("Future work", 4,
-              cite="Future work section of the night-1 results report (PDF); suspect results S1, S2 and S4 in results-report.md.",
+              cite="Future work section of the night-1 results report.",
               notes="~1 min. Left: three fixes that matter most for the conclusions. The empty-mask score: at severity 5 "
                     "the foreground score reads confident on empty masks, so rerun experiment 06 after a fix and report "
                     "severities 2 and 3 as the main corruption result. A pre-registered entropy-versus-entropy test for "
@@ -877,16 +877,16 @@ boxtext(s, 5.1, 1.25, 4.4, 3.3, [
 s = new_slide("References", None,
               notes="Not presented; for reference.")
 refs = [
-    "codella2019isic: Codella, N. et al. (2019). Skin lesion analysis toward melanoma detection 2018: A challenge hosted by ISIC. arXiv:1902.03368.",
-    "czolbe2021useful: Czolbe, S., Arnavaz, K., Krause, O., Feragen, A. (2021). Is segmentation uncertainty useful? IPMI, 715–726.",
-    "gal2016dropout: Gal, Y., Ghahramani, Z. (2016). Dropout as a Bayesian approximation. ICML, PMLR 48, 1050–1059.",
-    "geifman2017selective: Geifman, Y., El-Yaniv, R. (2017). Selective classification for deep neural networks. NeurIPS 30.",
-    "guo2017calibration: Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). On calibration of modern neural networks. ICML, PMLR 70.",
-    "hendrycks2019corruptions: Hendrycks, D., Dietterich, T. (2019). Benchmarking neural network robustness to common corruptions and perturbations. ICLR.",
-    "kutlu2026uncerkan: Kutlu, H., Çolak, C. (2026). UncerKAN-Mamba: Low-latency skin lesion segmentation with deterministic single-pass uncertainty. MAKE 8(6), 153.",
-    "lakshminarayanan2017ensembles: Lakshminarayanan, B., Pritzel, A., Blundell, C. (2017). Simple and scalable predictive uncertainty estimation using deep ensembles. NeurIPS 30, 6402–6413.",
-    "mehrtash2020calibration: Mehrtash, A. et al. (2020). Confidence calibration and predictive uncertainty estimation for deep medical image segmentation. IEEE TMI 39(12), 3868–3878.",
-    "ronneberger2015unet: Ronneberger, O., Fischer, P., Brox, T. (2015). U-Net: Convolutional networks for biomedical image segmentation. MICCAI, 234–241.",
+    "Codella, N. et al. (2019). Skin lesion analysis toward melanoma detection 2018: A challenge hosted by ISIC. arXiv:1902.03368.",
+    "Czolbe, S., Arnavaz, K., Krause, O., Feragen, A. (2021). Is segmentation uncertainty useful? IPMI, 715–726.",
+    "Gal, Y., Ghahramani, Z. (2016). Dropout as a Bayesian approximation. ICML, PMLR 48, 1050–1059.",
+    "Geifman, Y., El-Yaniv, R. (2017). Selective classification for deep neural networks. NeurIPS 30.",
+    "Guo, C., Pleiss, G., Sun, Y., Weinberger, K. Q. (2017). On calibration of modern neural networks. ICML, PMLR 70.",
+    "Hendrycks, D., Dietterich, T. (2019). Benchmarking neural network robustness to common corruptions and perturbations. ICLR.",
+    "Kutlu, H., Çolak, C. (2026). UncerKAN-Mamba: Low-latency skin lesion segmentation with deterministic single-pass uncertainty. MAKE 8(6), 153.",
+    "Lakshminarayanan, B., Pritzel, A., Blundell, C. (2017). Simple and scalable predictive uncertainty estimation using deep ensembles. NeurIPS 30, 6402–6413.",
+    "Mehrtash, A. et al. (2020). Confidence calibration and predictive uncertainty estimation for deep medical image segmentation. IEEE TMI 39(12), 3868–3878.",
+    "Ronneberger, O., Fischer, P., Brox, T. (2015). U-Net: Convolutional networks for biomedical image segmentation. MICCAI, 234–241.",
 ]
 half = 5
 for i, chunk in enumerate([refs[:half], refs[half:]]):
