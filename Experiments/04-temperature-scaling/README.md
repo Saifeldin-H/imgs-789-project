@@ -1,6 +1,6 @@
 # 04. Does temperature scaling change calibration, ranking, or both?
 
-**Phase:** 1. Plan (draft, awaiting saif's sign-off) · **Config:** [`configs/04-temperature-scaling.yaml`](../../configs/04-temperature-scaling.yaml) · **Results:** `results/04-temperature-scaling/` · **Log:** [log.md](log.md)
+**Phase:** 3. Implement and run (outcome recorded 2026-12-02) · **Config:** [`configs/04-temperature-scaling.yaml`](../../configs/04-temperature-scaling.yaml) · **Results:** `results/04-temperature-scaling/` · **Log:** [log.md](log.md)
 
 All data, training, score and metric settings come from the [shared design](../_shared/design.md) unless stated below.
 
@@ -42,4 +42,17 @@ This needs no new training. For each of the three methods from 01–03, it fits 
 
 ## Outcome
 
-Not started.
+**Decision: H04 refuted.** Temperature scaling improves NLL and ECE for all 9 models, but the AURC change is not inside its interval: baseline seed 1 ΔAURC = +0.00065, 95 % CI [+0.00002, +0.00128]. MC dropout seed 1: +0.00075 [+0.00017, +0.00129]. Ranking gets slightly worse.
+
+Clean test set, whole image. Small result file: [`analysis/data/headlines/04-temperature-scaling.json`](../../analysis/data/headlines/04-temperature-scaling.json).
+
+| Model | τ | NLL before → after | ECE before → after | ΔAURC [95 % CI] |
+|---|---|---|---|---|
+| Baseline seed 1 | 1.372 | 0.1114 → 0.1024 | 0.0194 → 0.0113 | +0.00065 [+0.00002, +0.00128] |
+| MC dropout seed 1 | 1.326 | 0.1053 → 0.0992 | 0.0173 → 0.0115 | +0.00075 [+0.00017, +0.00129] |
+| Ensemble M = 5 | 1.321 | 0.0911 → 0.0870 | 0.0129 → 0.0071 | 0 by construction |
+
+- **Ensemble ranking arm not tested.** The chosen ensemble score is variance, which uses unscaled probabilities, so ΔAURC = 0 by construction. The decision rests on the baseline and MC dropout.
+- **Calibration:** every τ is above 1 (all models over-confident). ECE falls by 33–56 %, and masks are unchanged.
+- **Literature:** agrees with `guo2017calibration` (§4.2, §5: temperature scaling is effective and keeps the predicted class). The README inference that scaling leaves the image order nearly unchanged was too strong: the order changes a little, always for the worse. Box-region ECE is larger than whole-image ECE, as `mehrtash2020calibration` (p. 6) suggests.
+- **Limits:** the effect on AURC is small (+0.5 % to +2.1 %). The decision uses seed-1 models only. "Refuted" means a detectable change, not a large one.
