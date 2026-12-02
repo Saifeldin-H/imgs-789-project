@@ -22,3 +22,5 @@ python presentation/build_deck.py presentation/template/RIT_Presentation_templat
 ```
 
 Requires `python-pptx`, `lxml` and `pillow` (all in `pyproject.toml`; run with `uv run python presentation/build_deck.py ...`). Edits made directly in PowerPoint are lost on rebuild, so either edit the script or stop using it once you start hand-editing the deck.
+
+Speaker-notes lines "Figure x: ..." and "Table y: ..." come from `add_figure_notes.py` (`uv run python presentation/add_figure_notes.py presentation/IMGS789_Final_Presentation.pptx`; safe to run again). After hand edits in PowerPoint, do not rebuild the deck with `build_deck.py`: the .pptx is now the source.
