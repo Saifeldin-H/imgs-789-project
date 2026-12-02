@@ -1,0 +1,115 @@
+{
+  "cuts": [
+    "severities [1, 2, 3, 4, 5]",
+    "MC dropout seed 1 only"
+  ],
+  "decision": "H06 refuted: the gap at severity 5 is larger than the clean gap for 1 of 4 types (illumination_gradient).",
+  "hypothesis": "H06",
+  "metrics": {
+    "gap_change_contrast_s1": {
+      "ci_high": 0.04771201972425118,
+      "ci_low": -0.007860324623708418,
+      "value": 0.017699869569221482
+    },
+    "gap_change_contrast_s2": {
+      "ci_high": 0.045822255059842436,
+      "ci_low": -0.018487691376233507,
+      "value": 0.012491088816769233
+    },
+    "gap_change_contrast_s3": {
+      "ci_high": 0.017748337322305855,
+      "ci_low": -0.06312050636424067,
+      "value": -0.021203792086921552
+    },
+    "gap_change_contrast_s4": {
+      "ci_high": -0.042121751768708644,
+      "ci_low": -0.10165684645010013,
+      "value": -0.07203292467152847
+    },
+    "gap_change_contrast_s5": {
+      "ci_high": -0.023121742459728135,
+      "ci_low": -0.0427695188291444,
+      "value": -0.0322962405310008
+    },
+    "gap_change_gaussian_blur_s1": {
+      "ci_high": 0.003639599991895035,
+      "ci_low": -0.0005105423692650416,
+      "value": 0.0015609165183176552
+    },
+    "gap_change_gaussian_blur_s2": {
+      "ci_high": 0.00568788046791531,
+      "ci_low": 4.954350316702733e-05,
+      "value": 0.002859016735560757
+    },
+    "gap_change_gaussian_blur_s3": {
+      "ci_high": 0.00839211486041039,
+      "ci_low": 0.0018478987537655547,
+      "value": 0.005072130296615157
+    },
+    "gap_change_gaussian_blur_s4": {
+      "ci_high": 0.0070140873657882595,
+      "ci_low": -0.004488524999303292,
+      "value": 0.0017714668255925797
+    },
+    "gap_change_gaussian_blur_s5": {
+      "ci_high": 0.03542429267348636,
+      "ci_low": -0.003712753471218476,
+      "value": 0.012348657795320586
+    },
+    "gap_change_gaussian_noise_s1": {
+      "ci_high": -0.04766276848814699,
+      "ci_low": -0.10735503286257649,
+      "value": -0.07825206773951686
+    },
+    "gap_change_gaussian_noise_s2": {
+      "ci_high": -0.10125899476221736,
+      "ci_low": -0.16282285757766285,
+      "value": -0.1323286052639114
+    },
+    "gap_change_gaussian_noise_s3": {
+      "ci_high": -0.24585416033263457,
+      "ci_low": -0.31528233782520726,
+      "value": -0.28173469966758613
+    },
+    "gap_change_gaussian_noise_s4": {
+      "ci_high": -0.27454787481339393,
+      "ci_low": -0.36788236612522396,
+      "value": -0.3227167901037158
+    },
+    "gap_change_gaussian_noise_s5": {
+      "ci_high": -0.04823357477315356,
+      "ci_low": -0.09621059785427462,
+      "value": -0.06966205425291386
+    },
+    "gap_change_illumination_gradient_s1": {
+      "ci_high": 0.00048358068240564724,
+      "ci_low": -0.0006217347974736724,
+      "value": -7.414421848647018e-05
+    },
+    "gap_change_illumination_gradient_s2": {
+      "ci_high": 0.0011093320606930886,
+      "ci_low": -0.0009372000686591617,
+      "value": 5.6332632101724345e-05
+    },
+    "gap_change_illumination_gradient_s3": {
+      "ci_high": 0.0022425017486229974,
+      "ci_low": -0.00032671438587516703,
+      "value": 0.0009022221763392776
+    },
+    "gap_change_illumination_gradient_s4": {
+      "ci_high": 0.020358124863564562,
+      "ci_low": -0.0011134552731502606,
+      "value": 0.0063118374980401515
+    },
+    "gap_change_illumination_gradient_s5": {
+      "ci_high": 0.024535747832707046,
+      "ci_low": 0.00018842465701878996,
+      "value": 0.008603117384848667
+    },
+    "gap_clean": {
+      "ci_high": 0.002582182689159943,
+      "ci_low": -0.002085616502433976,
+      "value": 0.00027156990527058
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # 05. What does each method cost?
 
-**Phase:** 1. Plan (draft, awaiting saif's sign-off) · **Config:** [`configs/05-inference-cost.yaml`](../../configs/05-inference-cost.yaml) · **Results:** `results/05-inference-cost/` · **Log:** [log.md](log.md)
+**Phase:** 3. Implement and run (outcome recorded 2026-12-02) · **Config:** [`configs/05-inference-cost.yaml`](../../configs/05-inference-cost.yaml) · **Results:** `results/05-inference-cost/` · **Log:** [log.md](log.md)
 
 All data, training, score and metric settings come from the [shared design](../_shared/design.md) unless stated below.
 
@@ -42,4 +42,18 @@ This needs no new training. Using the frozen models from 01–03, it measures tr
 
 ## Outcome
 
-Not started.
+**Decision: H05 supported.** Cost scales with passes and members. MC dropout (T = 5) costs 4.43× the baseline per image at batch 1. The 5-member ensemble costs 5.22× at batch 1 and 5.55× in training time. Every ratio is within a factor of 2 of T or M.
+
+Apple M5 Pro, PyTorch MPS, fp32; median ms per image, 10 warm-up and 30 timed batches. Small result file: [`analysis/data/headlines/05-inference-cost.json`](../../analysis/data/headlines/05-inference-cost.json).
+
+| Method | Passes | Train h | Checkpoint MB | ms/img b1 | ms/img b16 | Ratio b1 | Ratio b16 |
+|---|---|---|---|---|---|---|---|
+| Baseline | 1 | 0.306 | 93.4 | 7.96 | 3.05 | 1 | 1 |
+| MC dropout | 5 | 0.265 | 93.4 | 35.26 | 15.62 | 4.43 | 5.12 |
+| Ensemble M = 3 | 3 | 1.085 | 280.1 | 24.73 | 9.93 | 3.11 | 3.25 |
+| Ensemble M = 5 | 5 | 1.697 | 466.9 | 41.54 | 16.37 | 5.22 | 5.36 |
+
+- **Memory:** peak memory is reported only for the baseline at batch 1 (165 MB). The other values are cumulative MPS memory, not per model.
+- **Training time:** MC dropout trained slightly faster than the baseline because its run stopped earlier (42 against 46 epochs).
+- **Literature:** batching the passes did not hide the cost, unlike the constant-runtime argument of `gal2016dropout` (p. 4). Ensemble storage is M times the parameters (`lakshminarayanan2017ensembles`, p. 9): 466.9 MB = 5.0 × 93.4 MB. Latencies in `kutlu2026uncerkan` (p. 18, Table 12) use another protocol and GPU, so they are not comparable.
+- **Limits:** one timing run per method, no interval. Timings are on MPS, not a CUDA GPU.

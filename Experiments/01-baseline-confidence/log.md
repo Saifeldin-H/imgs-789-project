@@ -33,3 +33,9 @@ Append-only. Newest entry at the bottom. Record failed runs and changed decision
 - **What:** `src/uncertainty_seg/evaluate.py` (per-image rows, pixel stats, score selection, selective report, summary, paired delta, CLI), `DeterministicPredictor`, `scripts/evaluate.py`, `analysis/01_baseline_confidence.py`, `analysis/boundary_maps.py`, `analysis/_common.py`. Config `eval:` block extended.
 - **Result:** unit tests pass on CPU with synthetic data. The test guard uses `TestGuard` from the A0 contract: `--split test` exits 2 without `val/score_selection.json` and on a second use without `--rerun-reason`. The pixel error AUROC uses 4096 entropy bins (ties count 0.5). No real run yet: steps 13 and 15 run after the overnight runner.
 - **Next:** the runner calls `scripts/evaluate.py --split val`, then `--split test`, then `analysis/01_baseline_confidence.py --run ...`.
+
+### 2026-12-02: Night-1 results recorded
+
+- **What:** Night run finished; test set opened once. H01 **supported**: ΔAURC (random − entropy) = 0.0461 [0.0389, 0.0536]; gap closed 0.80; bad masks accepted at 80 % coverage 11 of 47. Score chosen on validation: foreground entropy.
+- **Result:** the Outcome section of [README.md](README.md) holds the numbers with intervals and citations. Small result files are in [`analysis/data/headlines/`](../../analysis/data/headlines/01-baseline-confidence.json) and [`analysis/data/night1-summary.json`](../../analysis/data/night1-summary.json).
+- **Next:** the final report.

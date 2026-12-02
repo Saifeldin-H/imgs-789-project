@@ -1,6 +1,6 @@
 # 06. Which method stays reliable when images degrade?
 
-**Phase:** 1. Plan (draft, awaiting saif's sign-off) · **Config:** [`configs/06-corruption-robustness.yaml`](../../configs/06-corruption-robustness.yaml) · **Results:** `results/06-corruption-robustness/` · **Log:** [log.md](log.md)
+**Phase:** 3. Implement and run (outcome recorded 2026-12-02) · **Config:** [`configs/06-corruption-robustness.yaml`](../../configs/06-corruption-robustness.yaml) · **Results:** `results/06-corruption-robustness/` · **Log:** [log.md](log.md)
 
 All data, training, score and metric settings come from the [shared design](../_shared/design.md) unless stated below.
 
@@ -44,4 +44,17 @@ This needs no new training. It runs the frozen models from 01–03 on corrupted 
 
 ## Outcome
 
-Not started.
+**Decision: H06 refuted (pre-registered test at severity 5).** The AURC gap between baseline and ensemble at severity 5 is larger than the clean gap for only 1 of 4 corruption types (illumination gradient: +0.0086, 95 % CI [+0.0002, +0.0245]). Under noise and low contrast the ensemble ranks significantly worse than the baseline.
+
+Four corruptions × five severities, 547 test images, baseline seed 1, MC dropout seed 1, ensemble M = 5. Clean gap = +0.00027 [−0.00209, +0.00258]. Small result file: [`analysis/data/headlines/06-corruption-robustness.json`](../../analysis/data/headlines/06-corruption-robustness.json).
+
+| Type | Gap change at severity 5 [95 % CI] | Larger than clean? |
+|---|---|---|
+| Gaussian noise | −0.070 [−0.096, −0.048] | No (ensemble worse) |
+| Gaussian blur | +0.012 [−0.004, +0.035] | No (CI includes 0) |
+| Contrast | −0.032 [−0.043, −0.023] | No (ensemble worse) |
+| Illumination gradient | +0.0086 [+0.0002, +0.0245] | Yes (just) |
+
+- **Limitation of the severity-5 test.** At severity 5, noise and contrast give many empty masks (noise: 297 / 533 / 541 of 547 for baseline / MC dropout / ensemble). The foreground score then reads confident: MC dropout accepts 97.4 % of images at the clean threshold while their risk is 1.000. Severity 5 mostly measures which model collapses least. The severity curve 1–5 (`presentation/figures/06-aurc-vs-severity.png`) gives context.
+- **Literature:** the ensemble's lead does not grow, unlike the expectation from `lakshminarayanan2017ensembles` (p. 8, Figs. 3 and 5), whose unfamiliar inputs are unknown classes. MC dropout's over-confidence on shifted inputs is consistent with the same paper (p. 8). The foreground score fails on empty masks as the review warned (lit review §3.4; `mehrtash2020calibration`, p. 8, leaves empty masks unspecified). Severity levels follow `hendrycks2019corruptions` (§4).
+- **Limits:** single seed per method, no interval for MC dropout against baseline under corruption. Training used geometric augmentation only, so the corruptions are a true shift by design.
