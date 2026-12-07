@@ -1,3 +1,76 @@
 \section{Introduction}
 \label{sec:introduction}
-% TODO: problem, research question, and contribution (controlled evaluation).
+
+Skin lesion segmentation finds the lesion pixels in a dermoscopic image. Low
+contrast, uneven illumination, hair and unclear borders can make a mask
+inaccurate, and a good mean overlap does not show these single failures. In the
+ISIC 2018 challenge, the best segmentation entry reached a mean Jaccard index of
+0.838, but 9.3\,\% of its masks had a Jaccard index below
+0.65~\cite{codella2019isic}. The challenge scored such masks as zero. A system
+that uses automatic masks must therefore know which masks to trust. Selective
+review is one answer: each mask gets an uncertainty score, the most certain
+masks are accepted, and the least certain images go to a person for review.
+
+Several methods can give this score. Monte Carlo (MC) dropout keeps dropout
+active at test time and averages repeated stochastic passes, which approximates
+Bayesian inference~\cite{gal2016dropout}. Deep ensembles average independently
+trained networks; they are not Bayesian, and they cost more training and
+storage~\cite{lakshminarayanan2017ensembles}. Probabilities from modern networks
+are often over-confident, and temperature scaling was the most effective
+correction in a classification study, with unchanged
+predictions~\cite{guo2017calibration}. Selective classification gives the
+evaluation frame: a model accepts a fraction of its inputs, the coverage, and
+the risk-coverage curve measures the mean error of the accepted
+inputs~\cite{geifman2017selective}. In that frame, the softmax response of one
+network was close to MC dropout~\cite{geifman2017selective}. Robustness is often
+tested with synthetic corruptions at graded severities~\cite{hendrycks2019corruptions}.
+
+In segmentation, Czolbe et al.\ compared a deterministic U-Net, MC dropout and
+ensembles on ISIC 2018~\cite{czolbe2021useful}. Pixel entropy followed the
+pixel error, the deterministic model also gave a useful signal, and MC dropout
+stayed uncertain on some correct skin predictions. That study did not test
+whether a score can select whole masks for review. Mehrtash et al.\ found that
+the mean entropy of the predicted foreground follows the Dice score in three
+MRI tasks~\cite{mehrtash2020calibration}. SkiNet uses a segmentation
+uncertainty threshold to route images in a diagnosis
+pipeline~\cite{singh2022skinet}, but it does not measure the error of the
+accepted masks. A recent dermoscopy study ranks pixels within each image, not
+whole masks, and tests only one mild noise level~\cite{kutlu2026uncerkan}.
+
+No study in this set gives a controlled test of whole-image review on
+dermoscopic images that also reports the cost of each method, the effect of
+calibration on the ranking, and the behaviour under graded corruptions. The
+added cost of MC dropout and ensembles is only useful if their scores select
+bad masks better than the confidence of one network.
+
+The aim of this study is to find whether Bayesian and ensemble uncertainty
+identify unreliable skin lesion masks better than the confidence of one U-Net,
+at what compute cost, and whether selective review lowers the number of
+accepted inaccurate masks. Six hypotheses, each with a decision rule fixed
+before the test set was used (Table~\ref{tab:hypotheses}), state that the
+baseline entropy ranks images better than a random order (H1), that MC dropout
+does not rank better than the baseline (H2), that a five-member ensemble beats
+MC dropout (H3), that temperature scaling improves the probabilities without a
+change in the ranking (H4), that the cost grows with the number of passes or
+members (H5), and that the ensemble advantage grows with corruption severity
+(H6).
+
+The study makes three contributions. First, it compares the deterministic
+baseline, MC dropout and a deep ensemble under one U-Net, one data split, one
+training recipe and pre-registered decision rules, with paired bootstrap
+intervals. Second, it evaluates the methods at the image level, with
+risk--coverage curves, the AURC and the number of accepted bad masks. Third, it
+gives the results. The entropy of one U-Net already ranks masks well: at 80\,\%
+coverage, it accepts 11 of 47 bad masks, against about 38 for a random order.
+MC dropout and the ensemble cost 4.4 and 5.2 times as much at inference, and
+neither ranks images clearly better. The ensemble gives better masks and
+probabilities. Temperature scaling improves the calibration but makes the
+ranking slightly worse. Under strong noise and contrast loss, most masks are
+empty, and the foreground score then marks failed images as safe. The code and
+the experiment configuration are public\footnote{Code:
+\texttt{github.com/Saifeldin-H/imgs-789-project}}.
+
+Section~\ref{sec:methods} describes the data, the methods and the evaluation.
+Section~\ref{sec:results} gives the results for each hypothesis,
+Section~\ref{sec:discussion} compares them with the literature and states the
+limitations, and Section~\ref{sec:conclusion} concludes.
