@@ -1,3 +1,29 @@
 \section{Conclusion}
 \label{sec:conclusion}
-% TODO: answer the research question and name future work.
+
+This study asked whether Bayesian and ensemble uncertainty identify unreliable
+skin lesion masks better than the confidence of one U-Net, at what compute
+cost, and whether selective review lowers the number of accepted inaccurate
+masks. Selective review already works with one network: at 80\,\% coverage, the
+baseline entropy accepts 11 of 47 bad masks, against about 38 for a random
+order. MC dropout and the five-member ensemble do not identify unreliable masks
+clearly better, although they cost 4.4 and 5.2 times as much at inference, and
+batching does not remove this cost. The ensemble gives better masks and
+probabilities. Temperature scaling improves the calibration but makes the
+ranking slightly worse. Under strong noise and contrast loss, most masks are
+empty, and the foreground score then marks failed images as safe.
+
+Three practical recommendations follow. For selective review, the entropy of
+one U-Net is sufficient, because the extra passes give no clear ranking gain
+for their cost. Temperature scaling is useful only when the probabilities
+themselves are reported, since it does not improve the order of the images.
+Before any claim about degraded images, the score needs a different treatment
+of empty masks.
+
+Future work has three directions. More training seeds and several independent
+ensembles would let the intervals include training variation, which is of the
+same size as the H2 and H3 differences. A score rule for empty masks, together
+with noise and blur augmentation in training, would make the corruption test a
+test of the scores and not of mask failure. Finally, real device and skin-tone
+shift and masks from several annotators would show whether the results hold
+beyond synthetic corruptions and one reference mask per image.
