@@ -1,3 +1,189 @@
 \section{Results}
 \label{sec:results}
-% TODO: mask accuracy, calibration, risk--coverage on clean and corrupted images, and cost.
+
+All values in this section are for the 547 clean test images, except in
+Section~\ref{sec:res-h6}. Intervals are 95\,\% paired bootstrap intervals
+(Section~\ref{sec:evaluation}). Table~\ref{tab:decisions} lists the decision for
+each hypothesis in Table~\ref{tab:hypotheses}. Of the six hypotheses, two are
+supported, one is not refuted and three are refuted.
+
+\begin{table}[t]
+\caption{Decisions for H1 to H6 on the test set. $\Delta$ is the paired
+difference that the rule in Table~\ref{tab:hypotheses} uses, with its 95\,\%
+bootstrap interval.}
+\label{tab:decisions}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l p{4.9cm}@{}}
+\toprule
+ & Decision & Key result \tabularnewline
+\midrule
+H1 & Supported & \raggedright AURC(random) $-$ AURC(baseline) $=0.0461$ [0.0389, 0.0536]\tabularnewline
+H2 & Not refuted & \raggedright $\Delta$AURC (MC $-$ baseline) $=+0.00085$ [$-0.00089$, $+0.00262$]\tabularnewline
+H3 & Refuted & \raggedright $\Delta$AURC (ensemble $-$ MC) $=-0.00047$ [$-0.00309$, $+0.00216$]; Dice and NLL favour the ensemble\tabularnewline
+H4 & Refuted & \raggedright NLL and ECE fall for all models; $\Delta$AURC (baseline) $=+0.00065$ [$+0.00002$, $+0.00128$]\tabularnewline
+H5 & Supported & \raggedright Cost ratio 4.43 (MC, $T{=}5$) and 5.22 (ensemble, $M{=}5$)\tabularnewline
+H6 & Refuted & \raggedright Advantage larger at severity 5 for 1 of 4 corruption types\tabularnewline
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Baseline Entropy Against a Random Order (H1)}
+\label{sec:res-h1}
+The baseline U-Net reaches a mean Dice of 0.9001 [0.8905, 0.9089] and an IoU
+of 0.8325. Its failure rate is 8.6\,\% (47 of 547 images have an IoU below
+0.65). Fig.~\ref{fig:riskcov}(a) shows its risk--coverage curve. The AURC of
+the foreground entropy score is 0.0538, against 0.0999 for a random order and
+0.0423 for the oracle. The difference to the random order is 0.0461 [0.0389,
+0.0536], so H1 is supported. The score closes 80\,\% of the gap between the
+random and the oracle order, and its Spearman correlation with the image loss
+is $\rho=0.717$.
+
+The gain is also clear at fixed coverage. At 80\,\% coverage, the retained risk
+is 0.0691, against 0.0999 for a random order and 0.0595 for the oracle; at
+90\,\% coverage, it is 0.0798, 0.0999 and 0.0718. When the 20\,\% most uncertain
+images go to review, 11 of the 47 bad masks are accepted; a random order
+accepts about 38 in expectation. At 90\,\% coverage, 21 bad masks are accepted.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.48\textwidth]{01-risk-coverage-clean-test}\hfill
+\includegraphics[width=0.48\textwidth]{03-risk-coverage}
+\caption{Risk--coverage curves on the clean test set; lower is better. Dashed
+lines mark 80\,\% and 90\,\% coverage. (a) Baseline entropy with the random and
+oracle orders of the baseline. (b) All methods, each with its frozen image
+score. In (b), the random and oracle lines belong to the five-member ensemble,
+whose full-coverage risk (0.0931) is lower than that of the baseline (0.0999).}
+\label{fig:riskcov}
+\end{figure*}
+
+\subsection{MC Dropout and the Deep Ensemble (H2, H3)}
+\label{sec:res-h2h3}
+MC dropout does not rank images better than the baseline
+(Fig.~\ref{fig:riskcov}(b)). The AURC difference (MC dropout $-$ baseline) is
+$+0.00085$ [$-0.00089$, $+0.00262$], and the risk differences at 80\,\% and
+90\,\% coverage are $-0.00114$ [$-0.00439$, $+0.00462$] and $-0.00065$
+[$-0.00572$, $+0.00390$]. No interval excludes 0, so H2 is not refuted. MC
+dropout also gives no clear gain in Dice ($+0.00070$ [$-0.00457$, $+0.00560$])
+or NLL ($-0.00607$ [$-0.01506$, $+0.00247$]). With the variance score instead of
+the entropy, MC dropout ranks worse than the baseline: $+0.00930$ [$+0.00633$,
+$+0.01258$].
+
+The five-member ensemble gives better masks and probabilities than MC dropout.
+The Dice difference (ensemble $-$ MC dropout) is $+0.00614$ [$+0.00225$,
+$+0.01039$], and the NLL difference is $-0.01422$ [$-0.02594$, $-0.00527$]. On
+the pre-registered AURC comparison (ensemble variance against MC dropout
+entropy), the difference is $-0.00047$ [$-0.00309$, $+0.00216$]. This interval
+includes 0, so H3 is refuted. The same pattern holds against MC dropout seeds 2
+and 3: Dice and NLL favour the ensemble, and the AURC intervals include 0.
+
+As a sensitivity result, outside the pre-registered rule, both methods were
+also compared with the entropy score. The AURC difference is then $-0.00325$
+[$-0.00490$, $-0.00168$], in favour of the ensemble. The three-member ensemble
+with the entropy score has the lowest AURC of all methods (0.0519); this value
+was not part of any hypothesis.
+
+\subsection{Temperature Scaling (H4)}
+\label{sec:res-h4}
+All fitted temperatures are above 1 (1.31 to 1.58 over the nine models), so
+every model was over-confident. Table~\ref{tab:temperature} gives the three
+models that the decision uses. Temperature scaling lowers the NLL and the ECE
+for all nine models; the ECE falls by 33\,\% to 56\,\%. The masks do not change.
+The AURC, however, rises a little: by $+0.00065$ [$+0.00002$, $+0.00128$] for
+the baseline and by $+0.00075$ [$+0.00017$, $+0.00129$] for MC dropout. Both
+intervals exclude 0, so H4 is refuted. The change is small, 0.5\,\% to 2.1\,\%
+of the AURC over all models, but every point estimate is positive. The ensemble
+arm of the ranking test was not tested: the ensemble score is the variance,
+which uses unscaled probabilities (Section~\ref{sec:calibration}), so its AURC
+cannot change.
+
+\begin{table}[t]
+\caption{Temperature scaling on the clean test set (seed-1 models). NLL and ECE
+are pixel values before $\rightarrow$ after scaling. $\Delta$AURC is after
+$-$ before, with its 95\,\% interval.}
+\label{tab:temperature}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+Model & $\tau$ & NLL & ECE & $\Delta$AURC \\
+\midrule
+Baseline & 1.372 & 0.111$\to$0.102 & 0.019$\to$0.011 & $+0.00065$ \\
+ & & & & [$+0.00002$, $+0.00128$] \\
+MC dropout & 1.326 & 0.105$\to$0.099 & 0.017$\to$0.012 & $+0.00075$ \\
+ & & & & [$+0.00017$, $+0.00129$] \\
+Ensemble & 1.321 & 0.091$\to$0.087 & 0.013$\to$0.007 & not tested \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cost (H5)}
+\label{sec:res-h5}
+Table~\ref{tab:cost} sets the cost of each method against its reliability. At
+batch size 1, MC dropout with $T=5$ costs 4.43 times the baseline per image,
+and the five-member ensemble 5.22 times. At batch size 16, the ratios are 5.12
+and 5.36, so batching does not hide the extra passes. Training the ensemble
+takes 5.55 times as long as one model, and its checkpoints need five times the
+storage. Every ratio lies within a factor of 2 of $T$ or $M$, so H5 is
+supported. For this extra cost, the ensemble gives the best Dice and NLL, but
+no method accepts clearly fewer bad masks than the baseline.
+
+\begin{table*}[t]
+\caption{Cost against reliability on the clean test set. Time is the median per
+image on the MPS backend. AURC uses each method's frozen score. Bad masks are
+the accepted images with IoU below 0.65 at 80\,\% coverage, out of all bad
+masks of that method.}
+\label{tab:cost}
+\centering
+\footnotesize
+\begin{tabular}{@{}l r r r r r r r r r@{}}
+\toprule
+Method & ms/image (b1) & Ratio (b1) & Ratio (b16) & Train (h) & Storage (MB) & Dice & NLL & AURC & Bad masks at 80\,\% \\
+\midrule
+Baseline & 7.96 & 1.00 & 1.00 & 0.31 & 93 & 0.900 & 0.111 & 0.0538 & 11 / 47 \\
+MC dropout ($T{=}5$) & 35.26 & 4.43 & 5.12 & 0.27 & 93 & 0.901 & 0.105 & 0.0546 & 7 / 47 \\
+Ensemble ($M{=}3$) & 24.73 & 3.11 & 3.25 & 1.08 & 280 & 0.906 & 0.098 & 0.0519 & 8 / 45 \\
+Ensemble ($M{=}5$) & 41.54 & 5.22 & 5.36 & 1.70 & 467 & 0.907 & 0.091 & 0.0542 & 8 / 44 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Corrupted Images (H6)}
+\label{sec:res-h6}
+The models in this experiment use the temperatures from H4, so the clean AURC
+values (0.0544, 0.0554 and 0.0542 for the baseline, MC dropout and the
+ensemble) differ slightly from Table~\ref{tab:cost}. On clean images, the
+ensemble's AURC advantage over the baseline is $+0.00027$ [$-0.00209$,
+$+0.00258$]. Fig.~\ref{fig:severity} shows the AURC at each severity. Under
+blur and the illumination gradient, the AURC of all methods stays below 0.14.
+Under noise and contrast reduction, it rises steeply. At severity 5, the
+advantage grows only for the illumination gradient, by $+0.0086$ [$+0.0002$,
+$+0.0245$]. Under blur, the change is $+0.012$ [$-0.004$, $+0.035$]. Under noise
+and contrast, the ensemble ranks worse than the baseline: $-0.070$ [$-0.096$,
+$-0.048$] and $-0.032$ [$-0.043$, $-0.023$]. The rule is met for three of four
+types, so H6 is refuted.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{06-aurc-vs-severity}
+\caption{AURC against corruption severity (0 is clean) for the four corruption
+types; lower is better. All models use the temperatures fitted on clean
+validation data.}
+\label{fig:severity}
+\end{figure*}
+
+The decision at severity 5 has a limitation. Under noise at severity 5, the
+mean Dice falls to 0.110, 0.0001 and 0.002, and 297, 533 and 541 of the 547
+predicted masks are empty (baseline, MC dropout, ensemble). For an empty
+prediction, the foreground score falls back to the whole-image mean
+(Section~\ref{sec:scores}), which is low for an image that is almost all
+background. The score threshold that accepts 80\,\% of the clean validation
+images then accepts 97.4\,\% of the MC dropout images and 91.8\,\% of the
+ensemble images, with a retained risk of 1.000. At severity 5, the comparison
+therefore shows mainly which model fails least, not which score ranks best.
+At milder severities, the order of the methods depends on the corruption. Under
+noise, the ensemble already ranks worse than the baseline at severity 1
+($-0.078$ [$-0.107$, $-0.048$]). Under blur, it ranks slightly better at
+severities 2 and 3 (up to $+0.005$ [$+0.002$, $+0.008$]).
