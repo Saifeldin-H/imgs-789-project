@@ -18,7 +18,7 @@ Results root for every script: `--results-root`, else the env var `RESULTS_ROOT`
 
 ## Overnight runner: `run_all.py`
 
-`run_all.py` runs every training and evaluation stage of experiments 01 to 06 in sequence, then the summary and the backup. The stage list and its rules are in `src/uncertainty_seg/runner.py` (plan part 3, 5.1 and 5.2).
+`run_all.py` runs every training and evaluation stage of experiments 01 to 06 in sequence, then the summary and the backup. The stage list and its rules are in `src/uncertainty_seg/runner.py`.
 
 Start the night run (the command returns at once and prints the runner pid):
 

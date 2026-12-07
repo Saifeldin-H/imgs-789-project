@@ -1,6 +1,6 @@
 # Results
 
-Git ignores all contents of this folder except this README. Each run writes its outputs to its own subfolder, named after its configuration file in `configs/`.
+Git ignores all contents of this folder except this README. This is the default results root. For real runs, set `RESULTS_ROOT` to a folder outside the repository. Each experiment writes to `<results root>/<NN-short-name>/`, named after its configuration file in `configs/`.
 
 A run folder holds:
 
@@ -8,4 +8,4 @@ A run folder holds:
 - references to model checkpoints (paths and checksums; Git does not store the weights);
 - training and evaluation logs, and a copy of the configuration that the run used.
 
-Final figures do not go here. Make them in `analysis/` and save them in `analysis/figures/`.
+Final figures do not go here. Make them with the scripts in `analysis/` and copy the ones that a document uses to `analysis/figures/`.

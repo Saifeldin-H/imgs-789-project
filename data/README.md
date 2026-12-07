@@ -15,7 +15,7 @@ Split by original ISIC image ID **before** corruption. Every corruption variant 
 
 ## Shared across experiments
 
-Download ISIC 2018 Task 1 once into `data/raw/` and reuse it in every experiment. A download-and-verify script (planned: `scripts/get_isic2018.py`) checks file counts and checksums so each machine holds identical data. The data root can be overridden with the `ISIC_DATA_ROOT` environment variable or the config file, for example to use an external drive.
+Download ISIC 2018 Task 1 once into `data/raw/` and reuse it in every experiment. The download-and-verify script `scripts/get_isic2018.py` checks file counts and checksums so each machine holds identical data. The data root can be overridden with the `ISIC_DATA_ROOT` environment variable or the config file, for example to use an external drive.
 
 Corrupted test images are not stored: they are regenerated on the fly from the clean image, the corruption type, the severity and a fixed seed, so every experiment and machine sees identical pixels. An optional cache in `data/processed/` may speed this up but is never the source of truth.
 
