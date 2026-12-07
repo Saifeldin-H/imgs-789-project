@@ -1,3 +1,113 @@
 \section{Discussion}
 \label{sec:discussion}
-% TODO: interpretation and limitations (single reference mask, synthetic corruptions, no clinical claims).
+
+\subsection{Selective Review with One Model}
+\label{sec:disc-h1}
+The baseline result extends earlier pixel-level evidence to whole images.
+Czolbe et al.\ found that the entropy of a deterministic U-Net follows the
+pixel error on ISIC 2018, but they did not test whether it can select whole
+masks for review~\cite{czolbe2021useful}. Here, the same kind of score has a
+Spearman correlation of 0.717 with the image loss (Section~\ref{sec:res-h1}).
+The choice of the foreground entropy agrees with Mehrtash et al., who report
+correlations of $-0.92$ to $-0.77$ with logit Dice in three MRI
+tasks~\cite{mehrtash2020calibration}; the metrics differ, so the sizes are not
+comparable. The result is the segmentation counterpart of softmax response in
+selective classification~\cite{geifman2017selective}. The failure rate of
+8.6\,\% lies within the 7.9\,\% to 9.3\,\% of the ISIC 2018
+leaders~\cite{codella2019isic}, as context only. A probable reason for the success, which is an inference, is that most
+bad masks miss part of the lesion body and not only a thin rim: on validation,
+the border-band score had a higher AURC than the foreground score (0.0806
+against 0.0654).
+
+\subsection{Why Extra Passes Do Not Improve the Ranking}
+\label{sec:disc-h2h3}
+The null result for MC dropout (H2) agrees with the literature. Czolbe et al.\
+found a weaker relation between entropy and error for MC dropout on skin
+images~\cite{czolbe2021useful}, and Geifman and El-Yaniv found softmax response
+close to MC dropout~\cite{geifman2017selective}. A probable explanation, which
+is an inference, is the configuration. With $p_d=0.1$, dropout only in
+the bottleneck and decoder, and $T=5$, the passes differ little. The mean
+prediction then stays close to the deterministic one, and its entropy orders
+the images in almost the same way; the equal Dice of the two methods supports
+this. The variance measures only this small spread, so it misses confident
+errors. Published studies used $p=0.5$ and 16 to 50
+passes~\cite{czolbe2021useful,mehrtash2020calibration}, and Czolbe et al.\
+trained the skin model with a lower learning rate, so MC dropout may be
+slightly under-tuned here.
+
+The ensemble gains in Dice and NLL have the same direction as in prostate
+MRI~\cite{mehrtash2020calibration} and on ImageNet~\cite{lakshminarayanan2017ensembles},
+but they are smaller. A probable cause, also an inference, is that all members
+share an ImageNet-pretrained encoder, so they are less diverse than the
+randomly initialised members of the original
+recipe~\cite{lakshminarayanan2017ensembles}. The ensemble mainly improves the
+masks: its full-coverage risk is lower than that of the baseline, while the
+curves overlap at most coverages (Fig.~\ref{fig:riskcov}(b)). The score family
+has a larger effect than the number of members. In the sensitivity comparison
+with entropy on both sides (Section~\ref{sec:res-h2h3}), the ensemble ranks
+better than MC dropout, which agrees with the direction of the pixel-level
+correlations of Kutlu and \c{C}olak~\cite{kutlu2026uncerkan}. This comparison
+was not pre-registered and does not change the H3 decision. For H5, the argument that the
+passes can run in parallel assumes spare hardware~\cite{gal2016dropout};
+batching did not remove the cost here.
+
+\subsection{Calibration and Ranking}
+\label{sec:disc-h4}
+The calibration result agrees with Guo et al., who found temperature scaling
+the most effective of the methods they tested, with unchanged
+predictions~\cite{guo2017calibration}. Their tests used classification only.
+Better calibration did not give a better order. A
+probable mechanism, which is an inference, is that $\tau>1$ raises the entropy
+of confident pixels more than that of pixels that are already uncertain. The
+foreground entropy of good masks then moves toward that of bad masks, and the
+score separates them slightly less. The effect is small, 0.5\,\% to 2.1\,\% of
+the AURC (Section~\ref{sec:res-h4}). The refutation of H4 therefore marks a
+change that the test can detect, not one of practical importance. The ensemble
+arm of the ranking test was not tested, because the variance score does not
+use the scaled probabilities.
+
+\subsection{Failure Under Strong Corruption}
+\label{sec:disc-h6}
+At severity 5, the H6 result mainly reflects a failure of the masks, not of the
+scores. The models saw only geometric augmentation in training, and strong
+noise and low contrast push them to predict empty masks
+(Section~\ref{sec:res-h6}). For an empty mask, the foreground score falls back
+to the whole-image mean, which is low for an image of almost only background,
+so a failed image looks safe. This explanation is an inference, but the rise in
+accepted images at the clean threshold supports it. Mehrtash et al.\ do not state how they treat empty
+predictions, and their finding that foreground entropy follows failures under
+acquisition shift~\cite{mehrtash2020calibration} holds here only for mild
+shifts. The result also disagrees with the report that
+ensembles express more uncertainty on unfamiliar
+inputs~\cite{lakshminarayanan2017ensembles}; in that work, the unfamiliar inputs
+are unknown classes, not corrupted images of known classes. The over-confidence
+of MC dropout under shift, in contrast, agrees with the same study. Under noise,
+the ensemble fails faster than the baseline, which is its first member (Dice
+0.529 against 0.673 at severity 3). A possible reason, an inference without
+per-member results on corrupted images, is that averaging adds members that are
+less robust than seed 1. Kutlu and \c{C}olak tested only one mild noise
+level~\cite{kutlu2026uncerkan}, so graded severities on dermoscopic
+images~\cite{hendrycks2019corruptions} have no published reference. A claim about degraded images therefore needs a different treatment of empty
+masks first.
+
+\subsection{Limitations}
+\label{sec:disc-limits}
+The intervals do not include training variation. Each headline model is one
+training run, and the seed standard deviation of the AURC (0.00039 for the
+baseline and 0.00074 for MC dropout) is of the same size as the H2 and H3
+differences. There is one ensemble. The score choice on validation is also noisy: the validation AURC of
+single members ranges from 0.0523 to 0.0793 over seeds, against 0.0538 to
+0.0548 on test. For the data, only 1{,}098 of 2{,}594 images have a lesion
+identifier, so some lesions may appear in two partitions and raise the test
+scores slightly. Each image has one reference mask, which cannot measure
+disagreement between annotators~\cite{mirikharaji2021dlema}. The geometric-only
+augmentation was a design choice, but it makes the corruption results
+incomparable with work that trained with noise and blur~\cite{kutlu2026uncerkan}.
+The four corruptions are synthetic: they do not reproduce real device or
+skin-tone shift, and no result here shows a clinical benefit. All timings come
+from the MPS backend of one laptop, so the ratios transfer better than the
+absolute times, which are not comparable with GPU
+timings~\cite{kutlu2026uncerkan}. Finally, six hypotheses, several metrics and 20 corruption
+conditions were tested at the 95\,\% level without correction, so single
+borderline intervals, such as the illumination result at severity 5 (lower
+bound $+0.0002$), need care.
