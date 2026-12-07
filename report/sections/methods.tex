@@ -1,4 +1,193 @@
 \section{Methods}
 \label{sec:methods}
-% TODO: U-Net baseline, MC dropout, deep ensemble, uncertainty scores
-% (entropy vs. variance), calibration, and image-level selective review.
+
+The study compares three ways to attach an uncertainty score to a skin lesion
+mask: the confidence of one deterministic U-Net, Monte Carlo (MC) dropout, and
+a deep ensemble. Each score orders the test images from most to least
+trustworthy, and the least trustworthy images are deferred to review.
+Fig.~\ref{fig:pipeline} shows the pipeline. All settings were fixed in a shared
+design before training, and each hypothesis in Table~\ref{tab:hypotheses} was
+written down with its decision rule before the test set was used.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=3.5mm and 2mm,
+  box/.style={draw, rounded corners=1pt, align=center, font=\scriptsize,
+              minimum height=6.5mm, inner sep=2pt, text width=#1},
+  box/.default=22mm,
+  >=Stealth]
+\node[box=30mm] (img) {Dermoscopic image ($256\times256$)};
+\node[box=21mm, below=of img] (mc) {MC dropout\\($T{=}5$ passes)};
+\node[box=21mm, left=of mc] (det) {U-Net\\(1 pass)};
+\node[box=21mm, right=of mc] (ens) {Deep ensemble\\($M{=}5$ nets)};
+\node[box=46mm, below=of mc] (prob) {Mean probability $\bar p$ per pixel (Eq.~\ref{eq:mean});\\optional temperature $\tau$ (Eq.~\ref{eq:temp})};
+\node[box=21mm, below=of prob, xshift=-12mm] (mask) {Mask $\bar p>0.5$};
+\node[box=24mm, below=of prob, xshift=12mm] (score) {Image score $s$\\(entropy, variance)};
+\node[box=46mm, below=17mm of prob] (rank) {Sort by $s$: accept the most certain $k$ images, review the rest};
+\node[box=46mm, below=of rank] (eval) {Risk--coverage, AURC, accepted bad masks};
+\draw[->] (img) -- (det); \draw[->] (img) -- (mc); \draw[->] (img) -- (ens);
+\draw[->] (det) -- (prob); \draw[->] (mc) -- (prob); \draw[->] (ens) -- (prob);
+\draw[->] (prob) -- (mask); \draw[->] (prob) -- (score);
+\draw[->] (mask) -- (rank.north -| mask); \draw[->] (score) -- (rank.north -| score);
+\draw[->] (rank) -- (eval);
+\end{tikzpicture}
+\caption{Pipeline. Each method gives a mean foreground probability $\bar p$ per
+pixel. The mask thresholds $\bar p$, and the image score $s$ reduces the pixel
+uncertainty to one number per image. Images are accepted in order of
+increasing $s$; the rest go to review. Temperature scaling rescales $\bar p$
+but does not change the mask.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Data and Split}
+The data is the ISIC 2018 Task~1 training set: 2{,}594 dermoscopic images, each
+with one expert lesion mask~\cite{codella2019isic}. The images were split into
+1{,}500 training, 547 validation and 547 test images, the same sizes as the
+closest prior comparison of these methods on ISIC 2018~\cite{czolbe2021useful}.
+The split used seed 42. Where the ISIC metadata gives a lesion identifier
+(1{,}098 images), all images of one lesion were kept in the same partition.
+Images were resized to $256\times256$ (bilinear; masks nearest neighbour) and
+normalised with ImageNet statistics. Training used geometric augmentation only:
+flips, $90^\circ$ rotations, affine transforms and elastic
+deformation~\cite{ronneberger2015unet,kutlu2026uncerkan}. Appearance
+augmentation (noise, blur, colour, contrast or brightness) was excluded on
+purpose, so that the test corruptions in Section~\ref{sec:corruptions} are a
+true distribution shift.
+
+\subsection{Segmentation Model and Training}
+Every model is a U-Net~\cite{ronneberger2015unet} with an ImageNet-pretrained
+ResNet34 encoder and one output logit per pixel. All models share the same
+recipe: loss $0.5\cdot$soft Dice $+\,0.5\cdot$BCE~\cite{kutlu2026uncerkan};
+Adam with learning rate $10^{-4}$ and weight decay
+$10^{-4}$~\cite{czolbe2021useful}; batch size 16; 32-bit floating point. The
+learning rate halves after six epochs without a gain in validation Dice, and
+training stops after 15 such epochs (cap 100). The checkpoint with the best
+validation Dice is kept~\cite{mehrtash2020calibration}.
+
+\subsection{Uncertainty Methods}
+\label{sec:uq-methods}
+\emph{Deterministic baseline.} One U-Net (seed 1) and one forward pass give the
+probability $p=\sigma(f(x))$.
+
+\emph{MC dropout.} Dropout is placed in the bottleneck and after each decoder
+block, and stays active at test time~\cite{gal2016dropout}. The rate $p_d$ was
+chosen from $\{0.1, 0.3, 0.5\}$ by validation NLL, which gave $p_d=0.1$. The
+number of passes $T$ is the smallest value whose validation NLL lies within
+1\,\% of the NLL at $T=50$, which gave $T=5$.
+
+\emph{Deep ensemble.} Five U-Nets are trained from seeds 1 to 5 with the same
+recipe~\cite{lakshminarayanan2017ensembles}; seed 1 is the baseline model. A
+three-member ensemble (seeds 1 to 3) is reported as context.
+
+For MC dropout and the ensemble, the $K$ predictions ($K=T$ or $K=M$) are
+averaged per pixel:
+\begin{equation}
+\bar p = \frac{1}{K}\sum_{k=1}^{K}\sigma\bigl(f_k(x)\bigr),
+\label{eq:mean}
+\end{equation}
+where $f_k$ is the $k$-th pass or member. For the baseline, $K=1$. The mask is
+$\bar p>0.5$.
+
+\subsection{Uncertainty Scores}
+\label{sec:scores}
+Two pixel uncertainties are used. The predictive entropy, in nats, is defined
+for every method~\cite{czolbe2021useful}:
+\begin{equation}
+H(\bar p) = -\bar p\log\bar p-(1-\bar p)\log(1-\bar p).
+\label{eq:entropy}
+\end{equation}
+The variance across passes or members is defined only for the stochastic
+methods:
+\begin{equation}
+v = \frac{1}{K}\sum_{k=1}^{K}\bigl(\sigma(f_k(x))-\bar p\bigr)^2.
+\label{eq:variance}
+\end{equation}
+A pixel map is reduced to one image score in four ways: the mean over the image;
+the mean over the predicted foreground~\cite{mehrtash2020calibration}; the mean
+in a $\pm5$\,px band around the predicted lesion border; and the 95th
+percentile. When a prediction is empty, the foreground and border scores fall
+back to the whole-image mean. For each method, the score with the lowest AURC
+on validation was frozen before the test set was used. The foreground entropy
+was chosen for the baseline and for MC dropout, and the foreground variance for
+the five-member ensemble. No score uses the reference mask.
+
+\subsection{Calibration}
+\label{sec:calibration}
+Temperature scaling~\cite{guo2017calibration} fits one scalar $\tau>0$ per model
+by minimising the pixel NLL on the clean validation images (L-BFGS on
+$\log\tau$). It is applied to the final averaged probability:
+\begin{equation}
+\bar p_\tau = \sigma\!\left(\operatorname{logit}(\bar p)/\tau\right).
+\label{eq:temp}
+\end{equation}
+The threshold $\bar p>0.5$ does not move, so the masks do not change. The
+variance in~\eqref{eq:variance} uses unscaled probabilities. Image scores were
+selected again on calibrated validation data.
+
+\subsection{Evaluation}
+\label{sec:evaluation}
+The loss of image $i$ is $\ell_i=1-\mathrm{Dice}_i$. Images are sorted by
+increasing score, with ties broken by image identifier. At coverage $k/N$, the
+first $k$ images are accepted, and the retained risk $R_k$ is the mean loss of
+those $k$ images~\cite{geifman2017selective}. The primary outcome is the area
+under the risk--coverage curve:
+\begin{equation}
+\mathrm{AURC} = \frac{1}{N}\sum_{k=1}^{N} R_k,
+\qquad R_k=\frac{1}{k}\sum_{j=1}^{k}\ell_{(j)},
+\label{eq:aurc}
+\end{equation}
+where $\ell_{(j)}$ is the loss of the $j$-th accepted image and $N=547$. Lower
+is better. Two references bound each curve: a random order (its expected value
+is the full-coverage risk) and an oracle order sorted by the true loss. The
+study also reports the risk at 80\,\% and 90\,\% coverage, and the number of
+accepted bad masks, where a bad mask has an IoU below 0.65, the ISIC 2018
+failure rule~\cite{codella2019isic}. Probability quality is measured with the
+pixel NLL and the expected calibration error (ECE) with 15 equal-width
+bins~\cite{guo2017calibration}. All intervals are 95\,\% percentile intervals
+from 10{,}000 paired bootstrap resamples of the test images. In each
+experiment, the test set was opened once, after all choices ($p_d$, $T$,
+$\tau$ and the image score) were frozen on validation.
+
+\subsection{Corruptions}
+\label{sec:corruptions}
+To test robustness, four corruptions were applied to the test images only, at
+five severities each, with the masks unchanged: Gaussian noise
+($\sigma=0.08$ to $0.38$), Gaussian blur ($\sigma=1$ to $6$\,px), contrast
+reduction (factor $0.4$ to $0.05$) and a linear illumination gradient (strength
+$0.1$ to $0.5$), following the ImageNet-C
+protocol~\cite{hendrycks2019corruptions}. Each corrupted image uses a fixed seed
+derived from its identifier, type and severity. The models, temperatures and
+scores are those fitted on clean validation data.
+
+\subsection{Hypotheses and Decision Rules}
+Table~\ref{tab:hypotheses} lists the six hypotheses, one per experiment. H1 to
+H3 compare ranking quality on clean images, H4 tests calibration, H5 tests
+cost, and H6 tests robustness. Each rule names the result that refutes the
+hypothesis.
+
+\begin{table*}[t]
+\caption{Hypotheses and decision rules, fixed before the test set was used.
+$\Delta$ is a paired difference with its 95\,\% bootstrap interval (CI).}
+\label{tab:hypotheses}
+\centering
+\footnotesize
+\begin{tabular}{@{}l p{6.6cm} p{7.4cm}@{}}
+\toprule
+ & Hypothesis & Refuted if \\
+\midrule
+H1 & The baseline's entropy ranks images better than a random order (lower AURC). & The CI of AURC(random) $-$ AURC(baseline) includes 0. \\
+H2 & MC dropout does not rank images better than the baseline. & MC dropout has a lower AURC with a CI that excludes 0, and a lower risk at both 80\,\% and 90\,\% coverage. \\
+H3 & The five-member ensemble beats MC dropout on Dice, NLL and AURC. & On any of the three metrics, the CI of (ensemble $-$ MC dropout) includes 0 or favours MC dropout. \\
+H4 & Temperature scaling lowers NLL and ECE for every method, but does not change AURC. & NLL or ECE gets worse for any method, or the CI of the AURC change excludes 0 for any method. \\
+H5 & MC dropout costs about $T$ times the baseline, and the ensemble about $M$ times. & A measured cost ratio differs from $T$ or $M$ by more than a factor of 2. \\
+H6 & The ensemble's AURC advantage over the baseline grows with corruption severity. & For at least 3 of 4 corruption types, the advantage at severity 5 is not larger than on clean images. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Compute}
+All runs used one Apple M5 Pro laptop (24\,GB) with the PyTorch MPS backend in
+32-bit floating point. Inference cost is the median time per image over 30
+timed batches after 10 warm-up batches, at batch sizes 1 and 16, with device
+synchronisation. Training cost is the wall time of each run.
