@@ -311,3 +311,11 @@ This log records the work completed for the IMGS-789 final project. Entries foll
 - Verification: the deck is rebuilt by `presentation/build_deck.py` (exit 0). Each number was compared with the cited results report and the committed headline files. Link check and tests are listed in the PR.
 - Remaining: open points for the owner: which AURC comparison is primary in 03 (the pre-registered one is kept), whether to test the ensemble entropy score after scaling in 04, and whether to change the empty-mask handling of the foreground score before any claim on degraded images.
 
+
+### 35. 2026-12-08 — Repository cleanup and reproducible README
+
+- Request: make the repository clean and coherent, and make the README explain how to reproduce every experiment. No change to results or experiment logic.
+- Work and result: audited the branches, tags and commit messages (no AI attribution found; no stray files in history). Rewrote the [README](README.md) with setup from the lock file, data, environment variables, one command block per experiment 01–06, expected outputs and run times, and the figure and summary steps. Removed stale wording ("placeholder", "planned", machine-specific text) from [AGENTS.md](AGENTS.md), [Experiments/README.md](Experiments/README.md), [data/README.md](data/README.md), [analysis/README.md](analysis/README.md), [scripts/README.md](scripts/README.md) and [results/README.md](results/README.md). Added `tests/conftest.py`: the tests failed when `ISIC_DATA_ROOT` was set in the shell (11 failures in `test_config.py` and `test_e06.py`); they now clear both environment variables. Removed `tests/.gitkeep`.
+- Files: the files named above, [tests/conftest.py](tests/conftest.py).
+- Verification: from a clean clone, `uv sync --frozen`, `pytest -q` (214 passed, 1 skipped), link check, data verify, split check, `run_all.py --plan`, a 1-epoch training on 32 images with 01 val, test and figures, and the 04, 05 and 06 first stages and all figure stages on copies of the night-1 results. Full-size training and the 02, 03 and 06 test stages were not run.
+- Remaining: owner review of the pull request.
