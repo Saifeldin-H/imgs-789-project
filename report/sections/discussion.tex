@@ -30,7 +30,7 @@ the bottleneck and decoder, and $T=5$, the passes differ little. The mean
 prediction then stays close to the deterministic one, and its entropy orders
 the images in almost the same way; the equal Dice of the two methods supports
 this. The variance measures only this small spread, so it misses confident
-errors. Published studies used $p=0.5$ and 16 to 50
+errors. Published studies used $p_d=0.5$ and 16 to 50
 passes~\cite{czolbe2021useful,mehrtash2020calibration}, and Czolbe et al.\
 trained the skin model with a lower learning rate, so MC dropout may be
 slightly under-tuned here.
