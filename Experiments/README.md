@@ -30,7 +30,7 @@ Every experiment moves through three phases. Each phase ends with saif's sign-of
 
 1. **Plan:** the question, the comparison, and every open choice, each with a cited reason.
 2. **Design:** exact settings (split, hyperparameters, corruptions, metrics, analysis) frozen in the README and a config file.
-3. **Implement and run:** code, tests, runs on the Mac or GPU box, then the Outcome section.
+3. **Implement and run:** code, tests, runs on the training machine, then the Outcome section.
 
 ## Rules
 

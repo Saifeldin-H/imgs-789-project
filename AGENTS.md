@@ -6,7 +6,7 @@ This repository supports Saifeldin Hassan’s IMGS-789 final project: uncertaint
 
 The research question is recorded in [Research question.md](<Research question.md>). The project compares deterministic U-Net confidence, MC dropout, and deep ensembles under controlled image degradation.
 
-Measure mask accuracy, probability calibration, image-level selective review, and computational cost separately. The project contains proposal and literature materials and placeholder scaffolding for the experiment. Model training and experimental results are not yet recorded.
+Measure mask accuracy, probability calibration, image-level selective review, and computational cost separately. The repository holds the proposal, the literature review, the code for experiments 01 to 06, the night-1 results (summarised in `Experiments/` and `analysis/data/`), the final deck, and the report source. The [README](README.md) explains how to reproduce each experiment.
 
 ## Repository map
 
@@ -25,14 +25,14 @@ Measure mask accuracy, probability calibration, image-level selective review, an
 | `literature/review-latex/references.bib` | Bibliography and established citation keys, shared with the report |
 | `literature/review-latex/README.md` | Review scope and build instructions |
 | `literature/IMGS789-Assignment3-Saifeldin_Hassan.pdf` | Compiled literature review (Assignment 3): two body pages and one reference page |
-| `src/uncertainty_seg/` | Python package: `data/`, `models/`, `uncertainty/`, `evaluation/` (placeholders) |
+| `src/uncertainty_seg/` | Python package: `data/`, `models/`, `predictors/`, `uncertainty/`, `evaluation/`, `calibration/`, `experiments/`, and the overnight runner |
 | `Experiments/` | One folder per experiment and hypothesis (`NN-short-name/`) with `README.md` and `log.md`; shared settings in `_shared/design.md`; `_template/` for new ones |
 | `configs/` | `_base.yaml` (shared) plus one YAML file per experiment |
-| `scripts/` | Train, evaluate, and corrupt entry points |
+| `scripts/` | Entry points: data, train, evaluate, experiment stages (`exp02.py` to `exp06.py`), overnight runner (`run_all.py`) |
 | `tests/` | Unit tests for the package |
 | `data/` | ISIC 2018 Task 1 data (gitignored except `README.md`) |
 | `results/` | Run outputs: metrics, checkpoint references, logs (gitignored except `README.md`) |
-| `analysis/` | Notebooks and figure scripts; final figures in `analysis/figures/` |
+| `analysis/` | Figure and table scripts, small result files in `analysis/data/`; final figures in `analysis/figures/` |
 | `presentation/` | Final presentation |
 | `report/main.tex` | Final report preamble; `\input`s each section |
 | `report/sections/` | One `.tex` file per report section (abstract through conclusion, optional appendix) |

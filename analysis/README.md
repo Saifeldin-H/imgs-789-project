@@ -1,5 +1,5 @@
 # Analysis
 
-Notebooks and figure scripts go in this folder. They read run outputs from `results/` and do not change them.
+Figure and table scripts, one per experiment (`NN_*.py`, run with `python -m analysis.NN_name`), and `_common.py`. They read run outputs from the results root and do not change them. [`README.md`](../README.md) lists the command for each experiment.
 
-Save each final figure in `analysis/figures/`, and commit it. The presentation and the report use these figures. Keep the script or notebook that makes each figure, so that the figure can be made again.
+Save each final figure in `analysis/figures/` and commit it. The presentation and the report use copies of these figures. Small committed result files are in `analysis/data/`.
