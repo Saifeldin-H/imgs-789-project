@@ -1,4 +1,25 @@
-% Abstract: problem, method comparison, main quantitative finding, takeaway (~150-200 words).
 \begin{abstract}
-% TODO: write the abstract last.
+A good mean overlap can hide single skin lesion masks that fail. Selective
+review accepts the most certain masks and sends the least certain images to a
+person. This study tests whether Monte Carlo (MC) dropout and a deep ensemble
+identify unreliable masks better than the entropy of one U-Net, at what compute
+cost, and whether selective review lowers the number of accepted inaccurate
+masks. A deterministic U-Net, MC dropout with five passes and a five-member
+ensemble were trained on ISIC 2018 data (2{,}594 images) and compared on 547
+test images with risk--coverage curves, their area (AURC) and the number of
+accepted bad masks (IoU below 0.65). Temperature scaling and four corruptions
+at five severities were also tested, under decision rules fixed in advance. The
+baseline entropy reaches an AURC of 0.0538, against 0.0999 for a random order,
+and at 80\,\% coverage it accepts 11 of 47 bad masks instead of about 38. MC
+dropout and the ensemble cost 4.4 and 5.2 times as much at inference, and
+neither ranks images clearly better. The ensemble gives better masks and
+probabilities. Temperature scaling improves the calibration but makes the
+ranking slightly worse. Under strong noise and contrast loss, most masks are
+empty, and the foreground score marks failed images as safe. For selective
+review, the entropy of one U-Net is sufficient.
 \end{abstract}
+
+\begin{IEEEkeywords}
+Skin lesion segmentation, uncertainty estimation, Monte Carlo dropout, deep
+ensembles, selective prediction, calibration.
+\end{IEEEkeywords}
