@@ -4,7 +4,7 @@
 Skin lesion segmentation finds the lesion pixels in a dermoscopic image. Low
 contrast, uneven illumination, hair and unclear borders can make a mask
 inaccurate, and a good mean overlap does not show these single failures. In the
-ISIC 2018 challenge, the best segmentation entry reached a mean Jaccard index of
+ISIC 2018 challenge, the best segmentation entry reached a mean Jaccard index (IoU) of
 0.838, but 9.3\,\% of its masks had a Jaccard index below
 0.65~\cite{codella2019isic}. The challenge scored such masks as zero. A system
 that uses automatic masks must therefore know which masks to trust. Selective
@@ -60,7 +60,7 @@ baseline, MC dropout and a deep ensemble under one U-Net, one data split, one
 training recipe and pre-registered decision rules, with paired bootstrap
 intervals. Second, it evaluates the methods at the image level, with
 risk--coverage curves, the AURC and the number of accepted bad masks. Third, it
-gives the results. The entropy of one U-Net already ranks masks well: at 80\,\%
+shows that the entropy of one U-Net already ranks masks well: at 80\,\%
 coverage, it accepts 11 of 47 bad masks, against about 38 for a random order.
 MC dropout and the ensemble cost 4.4 and 5.2 times as much at inference, and
 neither ranks images clearly better. The ensemble gives better masks and
@@ -68,7 +68,7 @@ probabilities. Temperature scaling improves the calibration but makes the
 ranking slightly worse. Under strong noise and contrast loss, most masks are
 empty, and the foreground score then marks failed images as safe. The code and
 the experiment configuration are public\footnote{Code:
-\texttt{github.com/Saifeldin-H/imgs-789-project}}.
+\url{https://github.com/Saifeldin-H/imgs-789-project}}.
 
 Section~\ref{sec:methods} describes the data, the methods and the evaluation.
 Section~\ref{sec:results} gives the results for each hypothesis,

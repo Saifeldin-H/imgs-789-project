@@ -4,13 +4,14 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{cite}
+\usepackage{url}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 
-% Report-only figures live in figures/; final analysis figures in ../analysis/figures/.
-\graphicspath{{figures/}{../analysis/figures/}}
+% Report figures live in figures/.
+\graphicspath{{figures/}}
 
-\title{Uncertainty-Aware Skin Lesion Segmentation:\\ Final Report}
+\title{Uncertainty-Aware Skin Lesion Segmentation}
 \author{\IEEEauthorblockN{Saifeldin Hassan}
 \IEEEauthorblockA{IMGS-789 Final Project}}
 
@@ -25,16 +26,8 @@
 \input{sections/discussion}
 \input{sections/conclusion}
 
-% Core references, listed even before the text cites them. BibTeX fails on an
-% empty bibliography, so keep at least one until the sections contain \cite{}.
-\nocite{ronneberger2015unet,gal2016dropout,lakshminarayanan2017ensembles,codella2019isic}
-
 % Shared bibliography with the literature review; keep its citation keys.
 \bibliographystyle{IEEEtran}
 \bibliography{../literature/review-latex/references}
-
-% Optional appendix: uncomment to include.
-% \appendices
-% \input{sections/appendix}
 
 \end{document}
